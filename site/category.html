@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Categories — Kerala Local Finder</title>
+    <meta name="description" content="Browse all 20 local business categories across Kerala — restaurants, hospitals, clinics, IT companies, hotels, home services, and more." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
+</head>
+
+<body>
+    <div id="klf-header"></div>
+
+    <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+        <div class="container">
+            <ol class="breadcrumb">
+                <li><a href="index.html">Home</a></li>
+                <li id="catBreadcrumb" aria-current="page">Categories</li>
+            </ol>
+        </div>
+    </nav>
+
+    <section class="page-hero">
+        <div class="container">
+            <span class="section-tag">Directory Categories</span>
+            <h1 id="catPageTitle">Browse All Business Categories</h1>
+            <p id="catPageDesc">Select a category to discover verified local businesses and services across all 14 districts of Kerala.</p>
+        </div>
+    </section>
+
+    <section class="section" id="filteredBizSection" style="display:none;">
+        <div class="container">
+            <div class="section-head">
+                <div>
+                    <h2 id="filteredBizTitle">Businesses</h2>
+                </div>
+                <a href="category.html" class="link-arrow">View all categories →</a>
+            </div>
+            <div class="grid-3" id="filteredBizGrid"></div>
+        </div>
+    </section>
+
+    <section class="section section-alt">
+        <div class="container">
+            <div class="section-head">
+                <h2>All 20 Categories</h2>
+                <a href="search.html" class="link-arrow">Advanced search →</a>
+            </div>
+            <div class="grid-4" id="allCategoriesGrid"></div>
+        </div>
+    </section>
+
+    <div id="klf-footer"></div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(location.search);
+            const slug = params.get('c');
+            const allGrid = document.getElementById('allCategoriesGrid');
+            if (allGrid) {
+                allGrid.innerHTML = KLF.categories.map(categoryCard).join('');
+            }
+
+            if (slug) {
+                const cat = KLF.categories.find(c => c.slug === slug);
+                const allBiz = [...KLF.businesses, ...KLF.recentBusinesses];
+                const matches = allBiz.filter(b => b.categorySlug === slug);
+
+                if (cat) {
+                    document.title = `${cat.name} in Kerala — Kerala Local Finder`;
+                    document.getElementById('catBreadcrumb').textContent = cat.name;
+                    document.getElementById('catPageTitle').textContent = `${cat.name} in Kerala`;
+                    document.getElementById('catPageDesc').textContent = cat.desc;
+                    document.getElementById('filteredBizTitle').textContent = `${cat.name} (${matches.length} listed)`;
+                }
+
+                const sec = document.getElementById('filteredBizSection');
+                const grid = document.getElementById('filteredBizGrid');
+                sec.style.display = 'block';
+                grid.innerHTML = matches.length
+                    ? matches.map(b => businessCard(b, false)).join('')
+                    : `<div class="empty-state"><p>No sample businesses in this category yet. <a href="search.html">Browse all listings</a>.</p></div>`;
+            }
+        });
+    </script>
+</body>
+
+</html>

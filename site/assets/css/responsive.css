@@ -1,0 +1,27 @@
+/* ============================================================
+KERALA LOCAL FINDER — RESPONSIVE OVERRIDES
+============================================================ */
+@media (max-width: 900px) {
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .footer-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .nav.is-open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        background: #fff;
+        padding: 16px 24px;
+        border-bottom: 1px solid #e3e8f0;
+        z-index: 50;
+    }
+}

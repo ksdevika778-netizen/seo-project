@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Technical SEO Management & SEO Tools Laboratory</title>
+    <style>
+        :root {
+            --bg: #f4f7f9;
+            --card: #ffffff;
+            --text: #17242d;
+            --muted: #5d7280;
+            --border: #d7e1e8;
+            --brand: #0f5f7a;
+            --brand-soft: #e3f0f5;
+            --pass: #1b7f4b;
+            --pass-bg: #e6f5ec;
+            --warn: #9a6a00;
+            --warn-bg: #fff6d9;
+            --err: #b02a2a;
+            --err-bg: #fdeaea;
+            --radius: 10px;
+            --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+        }
+
+        .wrap {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header.top {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 18px 0;
+            margin-bottom: 18px;
+        }
+
+        header.top h1 {
+            font-size: 1.45rem;
+            color: var(--brand);
+        }
+
+        header.top p {
+            color: var(--muted);
+            font-size: .92rem;
+            margin-top: 4px;
+        }
+
+        nav.main {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 18px;
+        }
+
+        nav.main button {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font: inherit;
+            font-size: .9rem;
+            font-weight: 600;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        nav.main button.active {
+            background: var(--brand);
+            color: #fff;
+            border-color: var(--brand);
+        }
+
+        .tool {
+            display: none;
+        }
+
+        .tool.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-bottom: 18px;
+        }
+
+        .card h2 {
+            font-size: 1.2rem;
+            color: var(--brand);
+            margin-bottom: 6px;
+        }
+
+        .card h3 {
+            font-size: 1rem;
+            margin: 18px 0 8px;
+        }
+
+        .card>p.lead {
+            color: var(--muted);
+            font-size: .92rem;
+            margin-bottom: 14px;
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 780px) {
+            .grid2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: .86rem;
+            margin: 10px 0 4px;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font: inherit;
+            font-size: .9rem;
+            background: #fff;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+            font-family: var(--mono);
+            font-size: .84rem;
+        }
+
+        button.btn {
+            background: var(--brand);
+            color: #fff;
+            border: 0;
+            padding: 9px 16px;
+            border-radius: 7px;
+            font: inherit;
+            font-size: .88rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button.btn:hover {
+            background: #0b4a5f;
+        }
+
+        button.btn.ghost {
+            background: #fff;
+            color: var(--brand);
+            border: 1px solid var(--brand);
+        }
+
+        .callout {
+            border-left: 4px solid var(--brand);
+            background: var(--brand-soft);
+            padding: 10px 14px;
+            border-radius: 0 7px 7px 0;
+            font-size: .86rem;
+            color: var(--text);
+            margin: 12px 0;
+        }
+
+        .callout.warn {
+            border-color: var(--warn);
+            background: var(--warn-bg);
+        }
+
+        .callout.err {
+            border-color: var(--err);
+            background: var(--err-bg);
+        }
+
+        .callout strong {
+            color: var(--brand);
+        }
+
+        .callout.warn strong {
+            color: var(--warn);
+        }
+
+        .callout.err strong {
+            color: var(--err);
+        }
+
+        pre.output {
+            background: #0f1c24;
+            color: #d6e9f0;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: var(--mono);
+            font-size: .8rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-top: 10px;
+        }
+
+        .counter {
+            font-size: .78rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .counter.ok {
+            color: var(--pass);
+        }
+
+        .counter.over {
+            color: var(--err);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: .72rem;
+            font-weight: 700;
+        }
+
+        .badge.pass {
+            background: var(--pass-bg);
+            color: var(--pass);
+        }
+
+        .badge.warn {
+            background: var(--warn-bg);
+            color: var(--warn);
+        }
+
+        .badge.err {
+            background: var(--err-bg);
+            color: var(--err);
+        }
+
+        .check-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: .88rem;
+        }
+
+        .check-item .label {
+            font-weight: 600;
+        }
+
+        .check-item .why {
+            color: var(--muted);
+            font-size: .8rem;
+            margin-top: 3px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .86rem;
+            margin-top: 10px;
+        }
+
+        th,
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #f0f5f8;
+            font-weight: 700;
+        }
+
+        .tool-subnav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+
+        .tool-subnav button {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 12px;
+            font: inherit;
+            font-size: .84rem;
+            cursor: pointer;
+        }
+
+        .tool-subnav button.active {
+            background: var(--brand);
+            color: #fff;
+            border-color: var(--brand);
+        }
+
+        .subtool {
+            display: none;
+        }
+
+        .subtool.active {
+            display: block;
+        }
+
+        .serp-preview {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px 16px;
+            background: #fff;
+            margin-top: 10px;
+        }
+
+        .serp-preview .url {
+            color: #1a7f4b;
+            font-size: .82rem;
+        }
+
+        .serp-preview .title {
+            color: #1a0dab;
+            font-size: 1.1rem;
+            font-weight: 500;
+            margin: 2px 0;
+        }
+
+        .serp-preview .desc {
+            color: #4d5156;
+            font-size: .85rem;
+            line-height: 1.4;
+        }
+
+        .og-card {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            max-width: 420px;
+            font-family: sans-serif;
+            margin-top: 10px;
+        }
+
+        .og-card .og-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            background: #e8eef2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            font-size: .8rem;
+        }
+
+        .og-card .og-body {
+            padding: 10px 12px;
+        }
+
+        .og-card .og-site {
+            color: var(--muted);
+            font-size: .74rem;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+
+        .og-card .og-title {
+            font-weight: 700;
+            font-size: .95rem;
+            margin: 3px 0;
+        }
+
+        .og-card .og-desc {
+            color: var(--muted);
+            font-size: .82rem;
+        }
+
+        details.why {
+            margin-top: 8px;
+            font-size: .84rem;
+        }
+
+        details.why summary {
+            cursor: pointer;
+            color: var(--brand);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="top">
+        <div class="wrap">
+            <h1>Technical SEO Management &amp; SEO Tools Laboratory</h1>
+            <p>Practical tools with educational explanations. Every check shows what it can and cannot verify.</p>
+        </div>
+    </header>
+
+    <div class="wrap">
+
+        <nav class="main" id="mainNav">
+            <button data-tool="meta" class="active">A. Meta Tag Generator</button>
+            <button data-tool="robots">B. robots.txt Generator</button>
+            <button data-tool="sitemap">C. XML Sitemap</button>
+            <button data-tool="schema">D. Schema Markup</button>
+            <button data-tool="analyzer">E. Page Analyzer</button>
+            <button data-tool="extra">F. Additional Tools</button>
+        </nav>
+
+        <!-- ================= A. META TAG GENERATOR ================= -->
+        <section class="tool active" id="tool-meta">
+            <div class="card">
+                <h2>A. Meta Tag Generator</h2>
+                <p class="lead">Generate a full head-tag block and see how title and description lengths actually
+                    behave.</p>
+
+                <div class="grid2">
+                    <div>
+                        <label>Page title</label>
+                        <input id="mtTitle" value="Emergency Plumber in Bandra West | QuickFix Plumbing" />
+                        <div class="counter" id="mtTitleCount"></div>
+
+                        <label>Meta description</label>
+                        <textarea
+                            id="mtDesc">Need a plumber in Bandra West? QuickFix handles leaks, blockages, and bathroom fittings with same-day appointments. Call now for a free estimate.</textarea>
+                        <div class="counter" id="mtDescCount"></div>
+
+                        <label>Target keyword (for guidance, not stuffing)</label>
+                        <input id="mtKeyword" value="plumber in Bandra West" />
+
+                        <label>Page URL</label>
+                        <input id="mtUrl" value="https://example.com/plumber-bandra-west" />
+
+                        <label>Author</label>
+                        <input id="mtAuthor" value="QuickFix Plumbing" />
+
+                        <label>OG image URL</label>
+                        <input id="mtImage" value="https://example.com/images/quickfix-cover.jpg" />
+
+                        <label>Robots directive</label>
+                        <select id="mtRobots">
+                            <option value="index, follow">index, follow</option>
+                            <option value="noindex, follow">noindex, follow</option>
+                            <option value="index, nofollow">index, nofollow</option>
+                            <option value="noindex, nofollow">noindex, nofollow</option>
+                            <option value="max-snippet:-1, max-image-preview:large">max-snippet:-1,
+                                max-image-preview:large</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <h3>Generated HTML</h3>
+                        <pre class="output" id="mtOutput"></pre>
+                        <button class="btn" id="mtCopy">Copy HTML</button>
+                        <div class="callout" style="margin-top:14px;">
+                            <strong>Title length:</strong> Google does not enforce a fixed character limit. Titles over
+                            roughly 50–60 characters are often truncated in SERPs, but pixel width and language matter
+                            more than raw characters[reference:4]. Front-load the most important words and put the brand
+                            name at the end.
+                        </div>
+                        <div class="callout">
+                            <strong>Description length:</strong> Google truncates snippets by pixel width (about 960 px
+                            on desktop and 680 px on mobile), not by a fixed character count[reference:5]. Around
+                            150–160 characters is a practical guideline, not a ranking rule. The description is not a
+                            direct ranking factor; it influences click-through rate by matching searcher intent.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= B. ROBOTS.TXT GENERATOR ================= -->
+        <section class="tool" id="tool-robots">
+            <div class="card">
+                <h2>B. robots.txt Generator</h2>
+                <p class="lead">Build valid robots.txt groups. The file must live at the root of the host, be UTF-8, and
+                    apply only to that protocol, host, and port[reference:6].</p>
+
+                <div id="robotsGroups"></div>
+                <button class="btn ghost" id="rbAddGroup">+ Add user-agent group</button>
+
+                <label style="margin-top:16px;">Sitemap URL (optional)</label>
+                <input id="rbSitemap" placeholder="https://example.com/sitemap.xml" />
+
+                <label>Custom rules (one per line, optional)</label>
+                <textarea id="rbCustom" placeholder="Crawl-delay: 10&#10;Host: https://example.com"></textarea>
+
+                <h3>Preview</h3>
+                <pre class="output" id="rbPreview"></pre>
+                <button class="btn" id="rbDownload">Download robots.txt</button>
+
+                <div class="callout warn">
+                    <strong>Google-specific note:</strong> Google supports <code>User-agent</code>, <code>Allow</code>,
+                    <code>Disallow</code>, and <code>Sitemap</code> in robots.txt. Rules are grouped under a
+                    <code>User-agent</code> line, and each group can contain multiple <code>Allow</code> or
+                    <code>Disallow</code> lines[reference:7]. Google ignores <code>Crawl-delay</code>, and a robots.txt
+                    file is not a security mechanism—it only controls crawling, not indexing.
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= C. XML SITEMAP ================= -->
+        <section class="tool" id="tool-sitemap">
+            <div class="card">
+                <h2>C. XML Sitemap Viewer &amp; Generator</h2>
+                <p class="lead">Add URLs, generate valid XML, and download. <code>changefreq</code> and
+                    <code>priority</code> are included only as optional legacy metadata.</p>
+
+                <div id="sitemapRows"></div>
+                <button class="btn ghost" id="smAddRow">+ Add URL</button>
+
+                <h3>Sitemap preview</h3>
+                <pre class="output" id="smPreview"></pre>
+                <button class="btn" id="smDownload">Download sitemap.xml</button>
+                <button class="btn ghost" id="smValidate">Validate structure</button>
+
+                <div id="smValidation" style="margin-top:10px;"></div>
+
+                <div class="callout warn">
+                    <strong>Google ignores <code>&lt;changefreq&gt;</code> and <code>&lt;priority&gt;</code>
+                        completely.</strong> They are not ranking instructions and do not influence crawl scheduling in
+                    Google’s systems[reference:8][reference:9]. Keep them only for legacy compatibility or other
+                    crawlers. <code>&lt;lastmod&gt;</code> can be useful, but only when it reflects a genuinely
+                    significant content change—do not update it on every deploy[reference:10].
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= D. SCHEMA MARKUP ================= -->
+        <section class="tool" id="tool-schema">
+            <div class="card">
+                <h2>D. Schema Markup Generator (JSON-LD)</h2>
+                <p class="lead">Generate, edit, and download JSON-LD. Remember: structured data does not guarantee a
+                    rich result.</p>
+
+                <label>Schema type</label>
+                <select id="scType">
+                    <option value="Organization">Organization</option>
+                    <option value="LocalBusiness">LocalBusiness</option>
+                    <option value="BreadcrumbList">BreadcrumbList</option>
+                    <option value="Article">Article</option>
+                    <option value="Product">Product</option>
+                    <option value="Event">Event</option>
+                    <option value="JobPosting">JobPosting</option>
+                    <option value="Service">Service</option>
+                    <option value="FAQPage">FAQPage</option>
+                </select>
+
+                <div id="scFields"></div>
+
+                <h3>Generated JSON-LD</h3>
+                <textarea id="scOutput" style="min-height:220px;" spellcheck="false"></textarea>
+                <button class="btn" id="scGenerate">Generate</button>
+                <button class="btn ghost" id="scDownload">Download .json</button>
+
+                <div class="callout warn">
+                    <strong>Adding structured data does not guarantee a rich result.</strong> Google requires that
+                    structured data comply with content policies, be relevant to the page, and include all required
+                    properties for the specific feature[reference:11][reference:12]. A syntactically valid JSON-LD block
+                    can still be ineligible if it is misleading, irrelevant, or missing required fields. Validate with
+                    the Rich Results Test before relying on it.
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= E. PAGE ANALYZER ================= -->
+        <section class="tool" id="tool-analyzer">
+            <div class="card">
+                <h2>E. SEO Page Analyzer</h2>
+                <p class="lead">Analyze the current page, a same-origin URL, pasted HTML, or a remote URL where CORS
+                    permits.</p>
+
+                <label>Analysis source</label>
+                <select id="paSource">
+                    <option value="current">Current page (same-origin DOM)</option>
+                    <option value="paste">Paste HTML</option>
+                    <option value="url">Remote URL (CORS-limited)</option>
+                </select>
+
+                <div id="paPasteWrap" style="display:none;">
+                    <label>Paste HTML</label>
+                    <textarea id="paPaste" placeholder="Paste a full HTML document or fragment…"></textarea>
+                </div>
+
+                <div id="paUrlWrap" style="display:none;">
+                    <label>Remote URL</label>
+                    <input id="paUrl" placeholder="https://example.com/page" />
+                </div>
+
+                <button class="btn" id="paRun">Run analysis</button>
+
+                <div id="paReport" style="margin-top:18px;"></div>
+
+                <div class="callout err">
+                    <strong>What this tool cannot do:</strong> a pure browser-based analyzer cannot freely fetch
+                    cross-origin pages. When CORS blocks a request, the tool reports “could not complete” rather than
+                    inventing failures[reference:13][reference:14]. Broken-link checks and image-dimension checks are
+                    also limited to resources the browser can actually access.
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= F. ADDITIONAL TOOLS ================= -->
+        <section class="tool" id="tool-extra">
+            <div class="card">
+                <h2>F. Additional SEO Tools</h2>
+                <div class="tool-subnav" id="extraNav">
+                    <button data-sub="density" class="active">Keyword density</button>
+                    <button data-sub="words">Word counter</button>
+                    <button data-sub="serp">SERP preview</button>
+                    <button data-sub="headings">Heading analyzer</button>
+                    <button data-sub="redirect">Redirect planner</button>
+                    <button data-sub="slug">Slug generator</button>
+                    <button data-sub="imgfile">Image filename optimizer</button>
+                    <button data-sub="alt">Alt text helper</button>
+                    <button data-sub="links">Internal link checker</button>
+                    <button data-sub="canonical">Canonical validator</button>
+                    <button data-sub="og">OG preview</button>
+                    <button data-sub="checklist">SEO checklist</button>
+                </div>
+
+                <div class="subtool active" id="sub-density">
+                    <label>Content</label>
+                    <textarea id="kdText" placeholder="Paste article text…"></textarea>
+                    <label>Keyword or phrase</label>
+                    <input id="kdKeyword" placeholder="e.g. emergency plumber" />
+                    <button class="btn" id="kdRun">Calculate density</button>
+                    <div id="kdResult" style="margin-top:10px;"></div>
+                    <div class="callout">Keyword density is a diagnostic, not a ranking formula. There is no ideal
+                        percentage. Use it to catch accidental over-optimisation or to confirm that the page’s primary
+                        topic actually appears in the copy.</div>
+                </div>
+
+                <div class="subtool" id="sub-words">
+                    <label>Text</label>
+                    <textarea id="wcText" placeholder="Paste text…"></textarea>
+                    <button class="btn" id="wcRun">Count</button>
+                    <div id="wcResult" style="margin-top:10px;"></div>
+                </div>
+
+                <div class="subtool" id="sub-serp">
+                    <div class="grid2">
+                        <div>
+                            <label>Title</label>
+                            <input id="serpTitle" value="Emergency Plumber in Bandra West | QuickFix Plumbing" />
+                            <label>URL</label>
+                            <input id="serpUrl" value="https://example.com/plumber-bandra-west" />
+                            <label>Description</label>
+                            <textarea
+                                id="serpDesc">Need a plumber in Bandra West? QuickFix handles leaks, blockages, and bathroom fittings with same-day appointments. Call now for a free estimate.</textarea>
+                        </div>
+                        <div>
+                            <h3>Desktop preview</h3>
+                            <div class="serp-preview" id="serpDesktop"></div>
+                            <h3>Mobile preview</h3>
+                            <div class="serp-preview" id="serpMobile" style="max-width:360px;"></div>
+                        </div>
+                    </div>
+                    <div class="callout">Pixel width matters more than character count. Titles and descriptions may
+                        truncate differently on desktop and mobile, so front-load the value proposition[reference:15].
+                    </div>
+                </div>
+
+                <div class="subtool" id="sub-headings">
+                    <label>HTML (paste a document or fragment)</label>
+                    <textarea id="hdHtml" placeholder="<h1>…</h1><h2>…</h2>"></textarea>
+                    <button class="btn" id="hdRun">Analyze headings</button>
+                    <div id="hdResult" style="margin-top:10px;"></div>
+                    <div class="callout">A logical heading order (H1 → H2 → H3) helps users and assistive technology
+                        understand the page. Skipped levels are a warning, not an automatic ranking penalty.</div>
+                </div>
+
+                <div class="subtool" id="sub-redirect">
+                    <div id="redirRows"></div>
+                    <button class="btn ghost" id="redirAdd">+ Add redirect</button>
+                    <button class="btn" id="redirExport">Export CSV</button>
+                    <div class="callout warn">Use 301 for permanent moves and 302/307 for temporary ones. Avoid chains
+                        (A → B → C); redirect directly to the final destination. Each hop can dilute link equity and
+                        slow users down.</div>
+                </div>
+
+                <div class="subtool" id="sub-slug">
+                    <label>Title or phrase</label>
+                    <input id="slugInput" value="How to Choose an Emergency Plumber in Bandra West" />
+                    <label><input type="checkbox" id="slugStop" checked style="width:auto; margin-right:6px;" /> Remove
+                        common stop words</label>
+                    <button class="btn" id="slugRun">Generate slug</button>
+                    <pre class="output" id="slugOut"></pre>
+                    <div class="callout">Use hyphens, lowercase letters, and 3–5 meaningful words. Avoid dates and
+                        version numbers that will need to change. Once a URL is published, changing it requires a
+                        redirect.</div>
+                </div>
+
+                <div class="subtool" id="sub-imgfile">
+                    <label>Original filename</label>
+                    <input id="imgFileInput" value="IMG_4832 Final.JPG" />
+                    <label>Image subject</label>
+                    <input id="imgFileSubject" value="red leather wallet" />
+                    <button class="btn" id="imgFileRun">Optimize filename</button>
+                    <pre class="output" id="imgFileOut"></pre>
+                    <div class="callout">Descriptive filenames such as <code>red-leather-wallet.jpg</code> beat
+                        <code>IMG_4832.jpg</code>. Use lowercase words separated by hyphens, and keep the subject
+                        specific.</div>
+                </div>
+
+                <div class="subtool" id="sub-alt">
+                    <label>What the image shows (context)</label>
+                    <textarea id="altContext"
+                        placeholder="e.g. A plumber tightening a valve under a kitchen sink"></textarea>
+                    <label>Page topic (optional)</label>
+                    <input id="altTopic" placeholder="e.g. emergency plumbing services" />
+                    <button class="btn" id="altRun">Suggest alt text</button>
+                    <div id="altOut" style="margin-top:10px;"></div>
+                    <div class="callout">Alt text is primarily an accessibility feature. Describe the image’s function
+                        and content; do not stuff keywords. Use <code>alt=""</code> for purely decorative images.</div>
+                </div>
+
+                <div class="subtool" id="sub-links">
+                    <label>HTML to inspect</label>
+                    <textarea id="linkHtml" placeholder="Paste HTML with links…"></textarea>
+                    <label>Base URL (for resolving relative links)</label>
+                    <input id="linkBase" placeholder="https://example.com" />
+                    <button class="btn" id="linkRun">Analyze links</button>
+                    <div id="linkResult" style="margin-top:10px;"></div>
+                </div>
+
+                <div class="subtool" id="sub-canonical">
+                    <label>Canonical URL</label>
+                    <input id="canCanonical" placeholder="https://example.com/page" />
+                    <label>Page URL</label>
+                    <input id="canPage" placeholder="https://example.com/page" />
+                    <button class="btn" id="canRun">Validate</button>
+                    <div id="canResult" style="margin-top:10px;"></div>
+                    <div class="callout">A canonical URL should be absolute, on the same origin, and point to the
+                        preferred version of the page. It is a hint, not a directive.</div>
+                </div>
+
+                <div class="subtool" id="sub-og">
+                    <div class="grid2">
+                        <div>
+                            <label>OG title</label>
+                            <input id="ogTitle" value="Emergency Plumber in Bandra West" />
+                            <label>OG description</label>
+                            <textarea
+                                id="ogDesc">Same-day plumbing repairs, leaks, and installations in Bandra West.</textarea>
+                            <label>OG image URL</label>
+                            <input id="ogImage" value="https://picsum.photos/seed/og/600/315" />
+                            <label>Site name</label>
+                            <input id="ogSite" value="QuickFix Plumbing" />
+                        </div>
+                        <div>
+                            <h3>Card preview</h3>
+                            <div class="og-card" id="ogCard"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="subtool" id="sub-checklist">
+                    <label>Page type</label>
+                    <select id="clType">
+                        <option value="homepage">Homepage</option>
+                        <option value="blog">Blog post / article</option>
+                        <option value="product">Product page</option>
+                        <option value="category">Category / listing page</option>
+                        <option value="local">Local business page</option>
+                        <option value="service">Service page</option>
+                    </select>
+                    <button class="btn" id="clRun">Generate checklist</button>
+                    <div id="clResult" style="margin-top:14px;"></div>
+                </div>
+
+            </div>
+        </section>
+
+    </div><!-- /wrap -->
+
+    <script>
+        /* ============================================================
+           UTILITY HELPERS
+           ============================================================ */
+        const $ = (sel, root = document) => root.querySelector(sel);
+        const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+        function download(filename, content, mime = "text/plain") {
+            const blob = new Blob([content], { type: mime });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({
+                "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+            }[c]));
+        }
+
+        /* ============================================================
+           NAVIGATION
+           ============================================================ */
+        $("#mainNav").addEventListener("click", e => {
+            const btn = e.target.closest("button[data-tool]");
+            if (!btn) return;
+            $$("#mainNav button").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            $$(".tool").forEach(t => t.classList.remove("active"));
+            $("#tool-" + btn.dataset.tool).classList.add("active");
+            if (btn.dataset.tool === "analyzer") $("#paReport").innerHTML = "";
+        });
+
+        /* ============================================================
+           A. META TAG GENERATOR
+           ============================================================ */
+        const mtFields = ["mtTitle", "mtDesc", "mtKeyword", "mtUrl", "mtAuthor", "mtImage", "mtRobots"];
+
+        function renderMeta() {
+            const title = $("#mtTitle").value.trim();
+            const desc = $("#mtDesc").value.trim();
+            const kw = $("#mtKeyword").value.trim();
+            const url = $("#mtUrl").value.trim();
+            const author = $("#mtAuthor").value.trim();
+            const image = $("#mtImage").value.trim();
+            const robots = $("#mtRobots").value;
+
+            $("#mtTitleCount").textContent = `${title.length} characters`;
+            $("#mtTitleCount").className = "counter " + (title.length > 60 ? "over" : "ok");
+
+            $("#mtDescCount").textContent = `${desc.length} characters`;
+            $("#mtDescCount").className = "counter " + (desc.length > 160 ? "over" : "ok");
+
+            const tags = [
+                `<title>${escapeHtml(title)}</title>`,
+                `<meta name="description" content="${escapeHtml(desc)}" />`,
+                `<link rel="canonical" href="${escapeHtml(url)}" />`,
+                `<meta name="author" content="${escapeHtml(author)}" />`,
+                `<meta name="robots" content="${escapeHtml(robots)}" />`,
+                ``,
+                `<!-- Open Graph -->`,
+                `<meta property="og:type" content="website" />`,
+                `<meta property="og:title" content="${escapeHtml(title)}" />`,
+                `<meta property="og:description" content="${escapeHtml(desc)}" />`,
+                `<meta property="og:url" content="${escapeHtml(url)}" />`,
+                `<meta property="og:image" content="${escapeHtml(image)}" />`,
+                `<meta property="og:site_name" content="${escapeHtml(author)}" />`,
+                ``,
+                `<!-- Twitter Card -->`,
+                `<meta name="twitter:card" content="summary_large_image" />`,
+                `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+                `<meta name="twitter:description" content="${escapeHtml(desc)}" />`,
+                `<meta name="twitter:image" content="${escapeHtml(image)}" />`,
+                ``,
+                `<!-- Target keyword (editorial guidance, not a meta tag) -->`,
+                `<!-- Primary keyword: ${escapeHtml(kw)} -->`
+            ];
+            $("#mtOutput").textContent = tags.join("\n");
+        }
+
+        mtFields.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener("input", renderMeta);
+        });
+        renderMeta();
+
+        $("#mtCopy").addEventListener("click", () => {
+            navigator.clipboard.writeText($("#mtOutput").textContent).then(() => {
+                $("#mtCopy").textContent = "Copied!";
+                setTimeout(() => $("#mtCopy").textContent = "Copy HTML", 1500);
+            });
+        });
+
+        /* ============================================================
+           B. ROBOTS.TXT GENERATOR
+           ============================================================ */
+        let robotsGroups = [
+            { agent: "*", allow: ["/"], disallow: ["/admin/", "/cart", "/search"] }
+        ];
+
+        function renderRobots() {
+            const wrap = $("#robotsGroups");
+            wrap.innerHTML = robotsGroups.map((g, i) => `
+    <div class="check-item" data-group="${i}">
+      <label>User-agent</label>
+      <input data-rb="agent" value="${escapeHtml(g.agent)}" />
+      <label>Allow rules (one per line)</label>
+      <textarea data-rb="allow" style="min-height:56px;">${escapeHtml(g.allow.join("\n"))}</textarea>
+      <label>Disallow rules (one per line)</label>
+      <textarea data-rb="disallow" style="min-height:56px;">${escapeHtml(g.disallow.join("\n"))}</textarea>
+      <button class="btn ghost" data-rb-remove="${i}" style="margin-top:6px;">Remove group</button>
+    </div>
+  `).join("");
+        }
+
+        $("#rbAddGroup").addEventListener("click", () => {
+            robotsGroups.push({ agent: "Googlebot", allow: [], disallow: [] });
+            renderRobots();
+        });
+
+        $("#robotsGroups").addEventListener("input", e => {
+            const groupEl = e.target.closest("[data-group]");
+            if (!groupEl) return;
+            const i = +groupEl.dataset.group;
+            const field = e.target.dataset.rb;
+            if (field === "agent") robotsGroups[i].agent = e.target.value;
+            if (field === "allow") robotsGroups[i].allow = e.target.value.split("\n").map(s => s.trim()).filter(Boolean);
+            if (field === "disallow") robotsGroups[i].disallow = e.target.value.split("\n").map(s => s.trim()).filter(Boolean);
+            renderRobotsPreview();
+        });
+
+        $("#robotsGroups").addEventListener("click", e => {
+            const btn = e.target.closest("[data-rb-remove]");
+            if (!btn) return;
+            robotsGroups.splice(+btn.dataset.rbRemove, 1);
+            renderRobots();
+            renderRobotsPreview();
+        });
+
+        function renderRobotsPreview() {
+            const lines = [];
+            robotsGroups.forEach(g => {
+                lines.push(`User-agent: ${g.agent}`);
+                g.allow.forEach(a => lines.push(`Allow: ${a}`));
+                g.disallow.forEach(d => lines.push(`Disallow: ${d}`));
+                lines.push("");
+            });
+            const sitemap = $("#rbSitemap").value.trim();
+            if (sitemap) lines.push(`Sitemap: ${sitemap}`);
+            const custom = $("#rbCustom").value.trim();
+            if (custom) lines.push(custom);
+
+            $("#rbPreview").textContent = lines.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
+        }
+
+        $("#rbSitemap").addEventListener("input", renderRobotsPreview);
+        $("#rbCustom").addEventListener("input", renderRobotsPreview);
+
+        $("#rbDownload").addEventListener("click", () => {
+            download("robots.txt", $("#rbPreview").textContent);
+        });
+
+        renderRobots();
+        renderRobotsPreview();
+
+        /* ============================================================
+           C. XML SITEMAP
+           ============================================================ */
+        let sitemapRows = [
+            { loc: "https://example.com/", lastmod: "2025-01-15", changefreq: "", priority: "" },
+            { loc: "https://example.com/plumber-bandra-west", lastmod: "2025-01-10", changefreq: "", priority: "" }
+        ];
+
+        function renderSitemapRows() {
+            $("#sitemapRows").innerHTML = sitemapRows.map((r, i) => `
+    <div class="check-item" data-sm="${i}">
+      <label>URL</label>
+      <input data-smf="loc" value="${escapeHtml(r.loc)}" />
+      <div class="grid2">
+        <div><label>Last modified (YYYY-MM-DD)</label><input data-smf="lastmod" value="${escapeHtml(r.lastmod)}" /></div>
+        <div><label>Change frequency (optional legacy)</label>
+          <select data-smf="changefreq">
+            <option value="">— omit —</option>
+            <option value="always">always</option>
+            <option value="hourly">hourly</option>
+            <option value="daily">daily</option>
+            <option value="weekly">weekly</option>
+            <option value="monthly">monthly</option>
+            <option value="yearly">yearly</option>
+            <option value="never">never</option>
+          </select>
+        </div>
+      </div>
+      <label>Priority (optional legacy, 0.0–1.0)</label>
+      <input data-smf="priority" value="${escapeHtml(r.priority)}" placeholder="e.g. 0.8" />
+      <button class="btn ghost" data-sm-remove="${i}" style="margin-top:6px;">Remove</button>
+    </div>
+  `).join("");
+            // restore select values
+            sitemapRows.forEach((r, i) => {
+                const el = $(`[data-sm="${i}"] [data-smf="changefreq"]`);
+                if (el) el.value = r.changefreq;
+            });
+        }
+
+        function renderSitemapPreview() {
+            const urls = sitemapRows.map(r => {
+                let block = `  <url>\n    <loc>${escapeHtml(r.loc)}</loc>`;
+                if (r.lastmod) block += `\n    <lastmod>${escapeHtml(r.lastmod)}</lastmod>`;
+                if (r.changefreq) block += `\n    <changefreq>${escapeHtml(r.changefreq)}</changefreq>`;
+                if (r.priority) block += `\n    <priority>${escapeHtml(r.priority)}</priority>`;
+                block += `\n  </url>`;
+                return block;
+            }).join("\n");
+
+            const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
+            $("#smPreview").textContent = xml;
+            return xml;
+        }
+
+        $("#smAddRow").addEventListener("click", () => {
+            sitemapRows.push({ loc: "", lastmod: "", changefreq: "", priority: "" });
+            renderSitemapRows();
+            renderSitemapPreview();
+        });
+
+        $("#sitemapRows").addEventListener("input", e => {
+            const row = e.target.closest("[data-sm]");
+            if (!row) return;
+            const i = +row.dataset.sm;
+            const f = e.target.dataset.smf;
+            if (f) sitemapRows[i][f] = e.target.value;
+            renderSitemapPreview();
+        });
+
+        $("#sitemapRows").addEventListener("click", e => {
+            const btn = e.target.closest("[data-sm-remove]");
+            if (!btn) return;
+            sitemapRows.splice(+btn.dataset.smRemove, 1);
+            renderSitemapRows();
+            renderSitemapPreview();
+        });
+
+        $("#smDownload").addEventListener("click", () => {
+            download("sitemap.xml", renderSitemapPreview(), "application/xml");
+        });
+
+        $("#smValidate").addEventListener("click", () => {
+            const xml = renderSitemapPreview();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(xml, "application/xml");
+            const err = doc.querySelector("parsererror");
+            if (err) {
+                $("#smValidation").innerHTML = `<div class="callout err"><strong>XML error:</strong> ${escapeHtml(err.textContent)}</div>`;
+            } else {
+                const count = doc.querySelectorAll("url").length;
+                $("#smValidation").innerHTML = `<div class="callout"><strong>Well-formed XML.</strong> ${count} URL${count === 1 ? "" : "s"} found. This checks syntax, not whether Google will index the URLs.</div>`;
+            }
+        });
+
+        renderSitemapRows();
+        renderSitemapPreview();
+
+        /* ============================================================
+           D. SCHEMA MARKUP GENERATOR
+           ============================================================ */
+        const schemaConfig = {
+            Organization: [
+                ["name", "Organization name", "Acme Corp"],
+                ["url", "Website URL", "https://example.com"],
+                ["logo", "Logo URL", "https://example.com/logo.png"],
+                ["sameAs", "Social profile URLs (one per line)", "https://twitter.com/acme\nhttps://linkedin.com/company/acme"],
+                ["contactPoint.telephone", "Contact telephone", "+1-555-0100"],
+                ["contactPoint.contactType", "Contact type", "customer service"]
+            ],
+            LocalBusiness: [
+                ["name", "Business name", "QuickFix Plumbing"],
+                ["address.streetAddress", "Street address", "12 Hill Road"],
+                ["address.addressLocality", "Locality", "Bandra West"],
+                ["address.addressRegion", "Region / district", "Mumbai"],
+                ["address.postalCode", "Postal code", "400050"],
+                ["address.addressCountry", "Country code", "IN"],
+                ["telephone", "Telephone", "+91-22-5555-0100"],
+                ["openingHours", "Opening hours (e.g. Mo-Fr 09:00-18:00)", "Mo-Fr 09:00-18:00"],
+                ["priceRange", "Price range", "$$"],
+                ["geo.latitude", "Latitude", "19.0596"],
+                ["geo.longitude", "Longitude", "72.8295"]
+            ],
+            BreadcrumbList: [
+                ["items", "Breadcrumb items (Name | URL, one per line)", "Home | https://example.com\nServices | https://example.com/services\nPlumbing | https://example.com/services/plumbing"]
+            ],
+            Article: [
+                ["headline", "Headline", "How to Choose an Emergency Plumber"],
+                ["author.name", "Author name", "Jane Doe"],
+                ["datePublished", "Date published (ISO 8601)", "2025-01-15"],
+                ["dateModified", "Date modified (ISO 8601)", "2025-01-20"],
+                ["image", "Image URL", "https://example.com/article.jpg"],
+                ["publisher.name", "Publisher name", "Example Media"],
+                ["publisher.logo.url", "Publisher logo URL", "https://example.com/media-logo.png"]
+            ],
+            Product: [
+                ["name", "Product name", "Red Leather Wallet"],
+                ["image", "Image URL", "https://example.com/wallet.jpg"],
+                ["description", "Description", "Handmade full-grain leather wallet."],
+                ["offers.price", "Price", "49.99"],
+                ["offers.priceCurrency", "Currency", "USD"],
+                ["offers.availability", "Availability", "https://schema.org/InStock"],
+                ["brand.name", "Brand", "Example Brand"]
+            ],
+            Event: [
+                ["name", "Event name", "Local Business Meetup"],
+                ["startDate", "Start date (ISO 8601)", "2025-03-10T18:00:00+05:30"],
+                ["endDate", "End date (ISO 8601)", "2025-03-10T21:00:00+05:30"],
+                ["location.name", "Venue name", "Community Hall"],
+                ["location.address", "Venue address", "45 Main Road, Bandra West, Mumbai"],
+                ["organizer.name", "Organizer", "Local Chamber"],
+                ["offers.url", "Ticket URL", "https://example.com/tickets"]
+            ],
+            JobPosting: [
+                ["title", "Job title", "Senior Plumber"],
+                ["description", "Job description", "Install, repair, and maintain plumbing systems."],
+                ["datePosted", "Date posted (ISO 8601)", "2025-01-15"],
+                ["hiringOrganization.name", "Hiring organization", "QuickFix Plumbing"],
+                ["jobLocation.address", "Job location address", "12 Hill Road, Bandra West, Mumbai"],
+                ["employmentType", "Employment type", "FULL_TIME"]
+            ],
+            Service: [
+                ["name", "Service name", "Emergency Plumbing Repair"],
+                ["provider.name", "Provider name", "QuickFix Plumbing"],
+                ["areaServed", "Area served", "Bandra West, Mumbai"],
+                ["description", "Service description", "24/7 emergency plumbing repairs."]
+            ],
+            FAQPage: [] // handled specially
+        };
+
+        function setNested(obj, path, value) {
+            const parts = path.split(".");
+            let cur = obj;
+            parts.forEach((p, i) => {
+                if (i === parts.length - 1) {
+                    cur[p] = value;
+                } else {
+                    cur[p] = cur[p] || {};
+                    cur = cur[p];
+                }
+            });
+        }
+
+        function renderSchemaFields() {
+            const type = $("#scType").value;
+            const wrap = $("#scFields");
+            if (type === "FAQPage") {
+                wrap.innerHTML = `
+      <label>FAQ pairs (question | answer, one per line)</label>
+      <textarea id="scFaqPairs" style="min-height:110px;">What are your opening hours? | We are open Monday to Friday, 9am to 6pm.
+Do you offer emergency callouts? | Yes, 24/7 emergency callouts are available.</textarea>
+    `;
+                return;
+            }
+            const fields = schemaConfig[type] || [];
+            wrap.innerHTML = fields.map(([path, label, def]) => `
+    <label>${escapeHtml(label)}</label>
+    <input data-scpath="${escapeHtml(path)}" value="${escapeHtml(def)}" />
+  `).join("");
+        }
+
+        function generateSchema() {
+            const type = $("#scType").value;
+            const out = { "@context": "https://schema.org", "@type": type };
+
+            if (type === "FAQPage") {
+                const lines = ($("#scFaqPairs")?.value || "").split("\n").filter(Boolean);
+                out.mainEntity = lines.map(line => {
+                    const [q, a] = line.split("|").map(s => s.trim());
+                    return {
+                        "@type": "Question",
+                        name: q,
+                        acceptedAnswer: { "@type": "Answer", text: a }
+                    };
+                });
+            } else if (type === "BreadcrumbList") {
+                const lines = ($("[data-scpath='items']")?.value || "").split("\n").filter(Boolean);
+                out.itemListElement = lines.map((line, i) => {
+                    const [name, url] = line.split("|").map(s => s.trim());
+                    return { "@type": "ListItem", position: i + 1, name, item: url };
+                });
+            } else {
+                $$("[data-scpath]").forEach(el => {
+                    const path = el.dataset.scpath;
+                    let val = el.value.trim();
+                    if (!val) return;
+                    if (path === "sameAs") val = val.split("\n").map(s => s.trim()).filter(Boolean);
+                    setNested(out, path, val);
+                });
+                // flatten simple contactPoint / geo / offers / publisher etc.
+                if (out.contactPoint) out.contactPoint = { "@type": "ContactPoint", ...out.contactPoint };
+                if (out.geo) out.geo = { "@type": "GeoCoordinates", ...out.geo };
+                if (out.offers) out.offers = { "@type": "Offer", ...out.offers };
+                if (out.publisher) out.publisher = { "@type": "Organization", ...out.publisher };
+                if (out.author) out.author = { "@type": "Person", ...out.author };
+                if (out.location) out.location = { "@type": "Place", ...out.location };
+                if (out.hiringOrganization) out.hiringOrganization = { "@type": "Organization", ...out.hiringOrganization };
+                if (out.jobLocation) out.jobLocation = { "@type": "Place", ...out.jobLocation };
+                if (out.brand) out.brand = { "@type": "Brand", ...out.brand };
+            }
+
+            $("#scOutput").value = JSON.stringify(out, null, 2);
+        }
+
+        $("#scType").addEventListener("change", () => { renderSchemaFields(); generateSchema(); });
+        $("#scGenerate").addEventListener("click", generateSchema);
+        $("#scDownload").addEventListener("click", () => {
+            download("schema.json", $("#scOutput").value, "application/json");
+        });
+
+        renderSchemaFields();
+        generateSchema();
+
+        /* ============================================================
+           E. PAGE ANALYZER
+           ============================================================ */
+        $("#paSource").addEventListener("change", () => {
+            const v = $("#paSource").value;
+            $("#paPasteWrap").style.display = v === "paste" ? "" : "none";
+            $("#paUrlWrap").style.display = v === "url" ? "" : "none";
+        });
+
+        function analyzeDoc(doc, baseUrl, sourceLabel) {
+            const report = [];
+            const add = (status, label, detail, why) => report.push({ status, label, detail, why });
+
+            const title = doc.querySelector("title");
+            const titleText = title ? title.textContent.trim() : "";
+            add(titleText ? "pass" : "err", "Page title", titleText || "Missing", "Titles are a primary relevance signal and appear as the clickable headline in search results.");
+
+            const metaDesc = doc.querySelector('meta[name="description"]');
+            const desc = metaDesc ? metaDesc.getAttribute("content")?.trim() || "" : "";
+            add(desc ? "pass" : "warn", "Meta description", desc || "Missing", "Not a direct ranking factor, but affects click-through rate. Google may rewrite it.");
+
+            const h1s = [...doc.querySelectorAll("h1")].map(h => h.textContent.trim()).filter(Boolean);
+            add(h1s.length === 1 ? "pass" : h1s.length === 0 ? "err" : "warn", "H1 heading", h1s.length ? `${h1s.length} H1(s): ${h1s.join(" | ")}` : "No H1", "A single clear H1 helps users and search engines identify the page topic.");
+
+            const h2s = [...doc.querySelectorAll("h2")].map(h => h.textContent.trim()).filter(Boolean);
+            add(h2s.length ? "pass" : "warn", "H2 headings", `${h2s.length} H2(s)`, "H2s structure subsections and can capture secondary queries.");
+
+            const imgs = [...doc.querySelectorAll("img")];
+            const missingAlt = imgs.filter(img => !img.hasAttribute("alt") || img.getAttribute("alt").trim() === "");
+            add(imgs.length === 0 ? "warn" : missingAlt.length === 0 ? "pass" : "warn", "Image alt attributes", imgs.length ? `${missingAlt.length} of ${imgs.length} images lack alt text` : "No images found", "Alt text is essential for accessibility and helps image search understand the image.");
+
+            const canonical = doc.querySelector('link[rel="canonical"]');
+            const canonHref = canonical ? canonical.getAttribute("href") : "";
+            add(canonHref ? "pass" : "warn", "Canonical URL", canonHref || "Missing", "Consolidates duplicate versions of a page. It is a hint, not a directive.");
+
+            const robots = doc.querySelector('meta[name="robots"]');
+            const robotsContent = robots ? robots.getAttribute("content") : "";
+            add(robotsContent ? "pass" : "warn", "Robots meta tag", robotsContent || "Not set (defaults to index, follow)", "Controls whether the page may appear in search results. Use with caution.");
+
+            const ogTitle = doc.querySelector('meta[property="og:title"]');
+            const ogDesc = doc.querySelector('meta[property="og:description"]');
+            const ogImage = doc.querySelector('meta[property="og:image"]');
+            const ogCount = [ogTitle, ogDesc, ogImage].filter(Boolean).length;
+            add(ogCount === 3 ? "pass" : ogCount > 0 ? "warn" : "warn", "Open Graph data", `${ogCount} of 3 core OG tags found`, "OG tags control how links look when shared on social platforms.");
+
+            const links = [...doc.querySelectorAll("a[href]")];
+            let internal = 0, external = 0;
+            links.forEach(a => {
+                try {
+                    const u = new URL(a.getAttribute("href"), baseUrl || "https://example.com");
+                    if (u.origin === new URL(baseUrl || "https://example.com").origin) internal++;
+                    else external++;
+                } catch { }
+            });
+            add(internal ? "pass" : "warn", "Internal links", `${internal} internal, ${external} external`, "Internal links distribute authority and help crawlers discover pages.");
+
+            // duplicate headings
+            const headingTexts = [...doc.querySelectorAll("h1,h2,h3,h4,h5,h6")].map(h => h.textContent.trim()).filter(Boolean);
+            const dupes = headingTexts.filter((t, i) => headingTexts.indexOf(t) !== i);
+            add(dupes.length === 0 ? "pass" : "warn", "Duplicate headings", dupes.length ? [...new Set(dupes)].join(" | ") : "None", "Duplicate headings can confuse topic structure; they are not automatically harmful but are worth reviewing.");
+
+            // image dimensions (current DOM only)
+            let imgDimNote = "Not checkable for pasted or remote HTML.";
+            if (sourceLabel === "current") {
+                const missingDims = imgs.filter(img => !img.getAttribute("width") || !img.getAttribute("height"));
+                imgDimNote = missingDims.length ? `${missingDims.length} image(s) without explicit width/height attributes` : "All images have width/height attributes";
+                add(missingDims.length === 0 ? "pass" : "warn", "Image dimensions", imgDimNote, "Explicit width and height reduce layout shift (CLS).");
+            } else {
+                add("warn", "Image dimensions", imgDimNote, "Explicit width and height reduce layout shift (CLS).");
+            }
+
+            return report;
+        }
+
+        $("#paRun").addEventListener("click", async () => {
+            const source = $("#paSource").value;
+            const reportEl = $("#paReport");
+            reportEl.innerHTML = "";
+
+            try {
+                let doc, baseUrl, sourceLabel;
+
+                if (source === "current") {
+                    doc = document;
+                    baseUrl = location.href;
+                    sourceLabel = "current";
+                } else if (source === "paste") {
+                    const html = $("#paPaste").value;
+                    if (!html.trim()) throw new Error("Paste some HTML first.");
+                    doc = new DOMParser().parseFromString(html, "text/html");
+                    baseUrl = location.href;
+                    sourceLabel = "paste";
+                } else {
+                    const url = $("#paUrl").value.trim();
+                    if (!url) throw new Error("Enter a URL.");
+                    const res = await fetch(url, { mode: "cors" });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const html = await res.text();
+                    doc = new DOMParser().parseFromString(html, "text/html");
+                    baseUrl = url;
+                    sourceLabel = "remote";
+                }
+
+                const report = analyzeDoc(doc, baseUrl, sourceLabel);
+                const passed = report.filter(r => r.status === "pass").length;
+                const warns = report.filter(r => r.status === "warn").length;
+                const errs = report.filter(r => r.status === "err").length;
+
+                reportEl.innerHTML = `
+      <div class="card" style="margin-bottom:12px;">
+        <strong>Summary:</strong> ${passed} passed · ${warns} warnings · ${errs} errors
+        ${sourceLabel === "remote" ? `<div class="callout warn" style="margin-top:8px;">Remote analysis succeeded because CORS allowed it. If it had failed, the tool would have reported “could not complete” rather than false failures.</div>` : ""}
+      </div>
+      ${report.map(r => `
+        <div class="check-item">
+          <span class="badge ${r.status}">${r.status.toUpperCase()}</span>
+          <span class="label">${escapeHtml(r.label)}</span>
+          <div>${escapeHtml(r.detail)}</div>
+          <div class="why">${escapeHtml(r.why)}</div>
+        </div>
+      `).join("")}
+    `;
+            } catch (err) {
+                reportEl.innerHTML = `
+      <div class="callout err">
+        <strong>Could not complete the analysis.</strong> ${escapeHtml(err.message)}. This usually means the browser blocked the cross-origin request. Try the “Paste HTML” option or run the tool on the same origin.
+      </div>
+    `;
+            }
+        });
+
+        /* ============================================================
+           F. ADDITIONAL TOOLS
+           ============================================================ */
+        $("#extraNav").addEventListener("click", e => {
+            const btn = e.target.closest("button[data-sub]");
+            if (!btn) return;
+            $$("#extraNav button").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            $$(".subtool").forEach(s => s.classList.remove("active"));
+            $("#sub-" + btn.dataset.sub).classList.add("active");
+        });
+
+        /* --- Keyword density --- */
+        $("#kdRun").addEventListener("click", () => {
+            const text = $("#kdText").value.toLowerCase();
+            const keyword = $("#kdKeyword").value.trim().toLowerCase();
+            if (!keyword) { $("#kdResult").innerHTML = `<div class="callout warn">Enter a keyword or phrase.</div>`; return; }
+            const words = text.match(/\b[\p{L}\p{N}'-]+\b/gu) || [];
+            const kwWords = keyword.match(/\b[\p{L}\p{N}'-]+\b/gu) || [];
+            let count = 0;
+            if (kwWords.length === 1) {
+                count = words.filter(w => w === keyword).length;
+            } else {
+                const escaped = keyword.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                const re = new RegExp(`\\b${escaped}\\b`, "gi");
+                count = (text.match(re) || []).length;
+            }
+            const density = words.length ? ((count / words.length) * 100).toFixed(2) : "0.00";
+            $("#kdResult").innerHTML = `
+    <div class="check-item"><strong>${count}</strong> occurrence(s) · <strong>${density}%</strong> density · ${words.length} total words</div>
+    <div class="callout">Density is a diagnostic, not a target. If the phrase feels unnatural, rewrite for clarity. Search engines use semantic relevance, not a fixed keyword percentage.</div>
+  `;
+        });
+
+        /* --- Word counter --- */
+        $("#wcRun").addEventListener("click", () => {
+            const text = $("#wcText").value.trim();
+            const words = text ? text.match(/\b[\p{L}\p{N}'-]+\b/gu) || [] : [];
+            const sentences = text ? text.split(/[.!?]+/).filter(s => s.trim()).length : 0;
+            const paragraphs = text ? text.split(/\n\s*\n/).filter(p => p.trim()).length : 0;
+            const reading = Math.ceil(words.length / 200);
+            $("#wcResult").innerHTML = `
+    <div class="check-item"><strong>${words.length}</strong> words · ${text.length} characters · ${sentences} sentences · ${paragraphs} paragraphs</div>
+    <div class="check-item">Estimated reading time: <strong>${reading} min</strong> (200 wpm)</div>
+  `;
+        });
+
+        /* --- SERP preview --- */
+        function renderSerp() {
+            const t = $("#serpTitle").value || "Title";
+            const u = $("#serpUrl").value || "https://example.com";
+            const d = $("#serpDesc").value || "Description";
+            const html = `
+    <div class="url">${escapeHtml(u)}</div>
+    <div class="title">${escapeHtml(t)}</div>
+    <div class="desc">${escapeHtml(d)}</div>
+  `;
+            $("#serpDesktop").innerHTML = html;
+            $("#serpMobile").innerHTML = html;
+        }
+        ["serpTitle", "serpUrl", "serpDesc"].forEach(id => document.getElementById(id).addEventListener("input", renderSerp));
+        renderSerp();
+
+        /* --- Heading analyzer --- */
+        $("#hdRun").addEventListener("click", () => {
+            const html = $("#hdHtml").value;
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const hs = [...doc.querySelectorAll("h1,h2,h3,h4,h5,h6")];
+            if (!hs.length) { $("#hdResult").innerHTML = `<div class="callout warn">No headings found.</div>`; return; }
+            let prev = 0;
+            let htmlOut = "<table><tr><th>Level</th><th>Text</th><th>Note</th></tr>";
+            hs.forEach(h => {
+                const lvl = +h.tagName[1];
+                let note = "";
+                if (prev && lvl > prev + 1) note = `Skipped from H${prev} to H${lvl}`;
+                htmlOut += `<tr><td>H${lvl}</td><td>${escapeHtml(h.textContent.trim())}</td><td>${note}</td></tr>`;
+                prev = lvl;
+            });
+            htmlOut += "</table>";
+            $("#hdResult").innerHTML = htmlOut;
+        });
+
+        /* --- Redirect planner --- */
+        let redirects = [{ old: "", new: "", type: "301", note: "" }];
+        function renderRedirects() {
+            $("#redirRows").innerHTML = redirects.map((r, i) => `
+    <div class="check-item" data-rd="${i}">
+      <label>Old URL</label><input data-rdf="old" value="${escapeHtml(r.old)}" />
+      <label>New URL</label><input data-rdf="new" value="${escapeHtml(r.new)}" />
+      <div class="grid2">
+        <div><label>Type</label>
+          <select data-rdf="type">
+            <option value="301" ${r.type === "301" ? "selected" : ""}>301 Permanent</option>
+            <option value="302" ${r.type === "302" ? "selected" : ""}>302 Temporary</option>
+            <option value="307" ${r.type === "307" ? "selected" : ""}>307 Temporary (method preserved)</option>
+            <option value="308" ${r.type === "308" ? "selected" : ""}>308 Permanent (method preserved)</option>
+          </select>
+        </div>
+        <div><label>Note</label><input data-rdf="note" value="${escapeHtml(r.note)}" /></div>
+      </div>
+      <button class="btn ghost" data-rd-remove="${i}" style="margin-top:6px;">Remove</button>
+    </div>
+  `).join("");
+        }
+        $("#redirAdd").addEventListener("click", () => { redirects.push({ old: "", new: "", type: "301", note: "" }); renderRedirects(); });
+        $("#redirRows").addEventListener("input", e => {
+            const row = e.target.closest("[data-rd]"); if (!row) return;
+            const i = +row.dataset.rd; const f = e.target.dataset.rdf; if (f) redirects[i][f] = e.target.value;
+        });
+        $("#redirRows").addEventListener("click", e => {
+            const btn = e.target.closest("[data-rd-remove]"); if (!btn) return;
+            redirects.splice(+btn.dataset.rdRemove, 1); renderRedirects();
+        });
+        $("#redirExport").addEventListener("click", () => {
+            const csv = "Old URL,New URL,Type,Note\n" + redirects.map(r => `"${r.old}","${r.new}",${r.type},"${r.note}"`).join("\n");
+            download("redirect-map.csv", csv, "text/csv");
+        });
+        renderRedirects();
+
+        /* --- Slug generator --- */
+        $("#slugRun").addEventListener("click", () => {
+            let s = $("#slugInput").value.toLowerCase().trim();
+            if ($("#slugStop").checked) {
+                const stops = new Set(["a", "an", "the", "and", "or", "to", "of", "in", "on", "for", "with", "is", "are", "how", "what", "why"]);
+                s = s.split(/\s+/).filter(w => !stops.has(w)).join(" ");
+            }
+            s = s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-");
+            $("#slugOut").textContent = "/" + s;
+        });
+
+        /* --- Image filename optimizer --- */
+        $("#imgFileRun").addEventListener("click", () => {
+            const subject = $("#imgFileSubject").value.toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
+            const ext = ($("#imgFileInput").value.split(".").pop() || "jpg").toLowerCase();
+            const base = subject || "image";
+            $("#imgFileOut").textContent = `${base}.${ext}\n\nAvoid: ${$("#imgFileInput").value}\nPrefer descriptive, hyphenated, lowercase filenames.`;
+        });
+
+        /* --- Alt text helper --- */
+        $("#altRun").addEventListener("click", () => {
+            const ctx = $("#altContext").value.trim();
+            const topic = $("#altTopic").value.trim();
+            if (!ctx) { $("#altOut").innerHTML = `<div class="callout warn">Describe what the image shows.</div>`; return; }
+            let alt = ctx.replace(/^(image|picture|photo) of\s+/i, "");
+            alt = alt.charAt(0).toUpperCase() + alt.slice(1);
+            if (!alt.endsWith(".")) alt += ".";
+            $("#altOut").innerHTML = `
+    <div class="check-item"><strong>Suggested alt text:</strong><br>${escapeHtml(alt)}</div>
+    ${topic ? `<div class="check-item"><strong>Context note:</strong> The page topic is “${escapeHtml(topic)}”. Make sure the alt text describes the image, not the page keyword.</div>` : ""}
+    <div class="callout">Keep alt text specific and concise. Do not start with “image of”. Use <code>alt=""</code> for decorative images.</div>
+  `;
+        });
+
+        /* --- Internal link checker --- */
+        $("#linkRun").addEventListener("click", () => {
+            const html = $("#linkHtml").value;
+            const base = $("#linkBase").value.trim() || "https://example.com";
+            let baseOrigin;
+            try { baseOrigin = new URL(base).origin; } catch { $("#linkResult").innerHTML = `<div class="callout err">Invalid base URL.</div>`; return; }
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const links = [...doc.querySelectorAll("a[href]")];
+            let internal = [], external = [];
+            links.forEach(a => {
+                try {
+                    const u = new URL(a.getAttribute("href"), base);
+                    if (u.origin === baseOrigin) internal.push({ text: a.textContent.trim() || "(no text)", href: u.href });
+                    else external.push(u.href);
+                } catch { }
+            });
+            $("#linkResult").innerHTML = `
+    <div class="check-item"><strong>${internal.length}</strong> internal · <strong>${external.length}</strong> external</div>
+    ${internal.length ? `<table><tr><th>Anchor text</th><th>Internal URL</th></tr>${internal.map(l => `<tr><td>${escapeHtml(l.text)}</td><td>${escapeHtml(l.href)}</td></tr>`).join("")}</table>` : ""}
+  `;
+        });
+
+        /* --- Canonical validator --- */
+        $("#canRun").addEventListener("click", () => {
+            const c = $("#canCanonical").value.trim();
+            const p = $("#canPage").value.trim();
+            const out = [];
+            try {
+                const cu = new URL(c); const pu = new URL(p);
+                out.push({ ok: true, msg: "Canonical is an absolute URL." });
+                out.push({ ok: cu.origin === pu.origin, msg: cu.origin === pu.origin ? "Same origin." : "Different origin — verify this is intentional." });
+                out.push({ ok: !cu.search, msg: cu.search ? "Canonical contains query parameters." : "No query parameters." });
+                out.push({ ok: cu.pathname === pu.pathname, msg: cu.pathname === pu.pathname ? "Same path." : "Different path — canonical points elsewhere." });
+            } catch {
+                out.push({ ok: false, msg: "One or both URLs are invalid." });
+            }
+            $("#canResult").innerHTML = out.map(o => `<div class="check-item"><span class="badge ${o.ok ? "pass" : "warn"}">${o.ok ? "OK" : "CHECK"}</span> ${escapeHtml(o.msg)}</div>`).join("");
+        });
+
+        /* --- OG preview --- */
+        function renderOg() {
+            const t = $("#ogTitle").value, d = $("#ogDesc").value, img = $("#ogImage").value, site = $("#ogSite").value;
+            $("#ogCard").innerHTML = `
+    <div class="og-img">${img ? `<img src="${escapeHtml(img)}" alt="OG preview" style="width:100%;height:100%;object-fit:cover;" />` : "No image"}</div>
+    <div class="og-body">
+      <div class="og-site">${escapeHtml(site)}</div>
+      <div class="og-title">${escapeHtml(t)}</div>
+      <div class="og-desc">${escapeHtml(d)}</div>
+    </div>
+  `;
+        }
+        ["ogTitle", "ogDesc", "ogImage", "ogSite"].forEach(id => document.getElementById(id).addEventListener("input", renderOg));
+        renderOg();
+
+        /* --- SEO checklist generator --- */
+        const checklists = {
+            homepage: [
+                ["Title includes primary brand and value proposition", "The homepage title is often the first thing searchers see."],
+                ["Single H1 describing the site", "Clarifies the site’s purpose for users and crawlers."],
+                ["Meta description written for click-through", "Not a ranking factor, but drives CTR."],
+                ["Organization or LocalBusiness schema (where applicable)", "Helps search engines understand the entity."],
+                ["Core navigation is crawlable HTML links", "Crawlers need real links to discover pages."],
+                ["XML sitemap submitted and referenced in robots.txt", "Speeds discovery of important URLs."],
+                ["Canonical points to the preferred homepage URL", "Prevents duplicate-host issues."]
+            ],
+            blog: [
+                ["One descriptive H1 matching search intent", "The H1 should reflect the article’s core topic."],
+                ["Article schema with author and dates", "Can enable article rich results when eligible."],
+                ["Internal links to related content", "Distributes authority and improves discovery."],
+                ["Images have descriptive alt text", "Accessibility and image search."],
+                ["Canonical is self-referencing unless syndicated", "Consolidates ranking signals."],
+                ["Title and description front-load the answer", "Snippets truncate by pixel width."]
+            ],
+            product: [
+                ["Product schema with name, image, and offers", "Required for product rich results."],
+                ["Price and availability are visible in HTML", "Structured data must match visible content."],
+                ["Unique product description", "Avoid manufacturer boilerplate."],
+                ["Canonical handles variant URLs", "Prevents duplicate product pages."],
+                ["Images have descriptive filenames and alt text", "Supports image search and accessibility."]
+            ],
+            category: [
+                ["Category page has a unique H1 and introduction", "Differentiates it from thin listing pages."],
+                ["Products are linked with crawlable HTML", "Crawlers must be able to reach product URLs."],
+                ["Pagination is crawlable", "Prevents orphaned deep pages."],
+                ["Canonical points to the canonical category URL", "Avoids duplicate filter/sort URLs."]
+            ],
+            local: [
+                ["Name, address, and phone match the Business Profile exactly", "NAP consistency is a core local signal."],
+                ["LocalBusiness schema with address and telephone", "Required for local business rich results."],
+                ["Embedded map and a separate directions link", "Users need both context and one-click navigation."],
+                ["Opening hours are visible and structured", "Matches user intent and schema."],
+                ["Locality and district are named naturally in copy", "Reinforces geographic relevance."]
+            ],
+            service: [
+                ["Service schema with provider and areaServed", "Clarifies what is offered and where."],
+                ["Clear H1 naming the service and location", "Matches local service queries."],
+                ["Internal links to related services and locations", "Builds topical and geographic relevance."],
+                ["FAQ section addresses real customer questions", "Can be eligible for FAQ rich results when policies are met."]
+            ]
+        };
+
+        $("#clRun").addEventListener("click", () => {
+            const type = $("#clType").value;
+            const items = checklists[type] || [];
+            $("#clResult").innerHTML = `
+    <div class="callout">This checklist is a starting point, not a ranking guarantee. Different page types require different schema and content structures.</div>
+    ${items.map(([label, why], i) => `
+      <label class="check-item" style="display:block;cursor:pointer;">
+        <input type="checkbox" style="width:auto;margin-right:8px;" />
+        <span class="label">${escapeHtml(label)}</span>
+        <div class="why">${escapeHtml(why)}</div>
+      </label>
+    `).join("")}
+  `;
+        });
+        $("#clRun").click();
+    </script>
+
+</body>
+
+</html>

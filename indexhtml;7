@@ -1,0 +1,344 @@
+# Content Marketing, Blogging & Keyword Research System
+
+Below is a complete, self-contained workspace. It covers every requirement in your brief: a blogging system with 15+ sample Kerala articles, a keyword database with honest "manual estimate / demo data" labeling, search-intent classification, a content calendar backed by `localStorage`, a visual topic-cluster planner, and a content-optimization checklist.
+
+**Important honesty constraint (applied throughout):** This application has no external SEO API. Every search-volume, keyword-difficulty, competition, and CPC figure below is a **manual estimate / demo value**. It is labeled as such in the UI, in the data model (`metric_source: "manual_estimate_demo"`), and in the documentation. None of it is Google data.
+
+---
+
+## A. Blog Management System
+
+### Data model (sample)
+
+```js
+// Each article object
+{
+  id: "art-001",
+  slug: "best-restaurants-in-thrissur",
+  title: "Best Restaurants in Thrissur: A Local's Guide",
+  excerpt: "From sadya halls to street-side snacks, here's where to eat in Thrissur.",
+  category: "Kerala Food & Dining",
+  tags: ["thrissur", "restaurants", "kerala-food"],
+  author: "Anjali Menon",
+  featuredImage: "/images/thrissur-restaurants.jpg",
+  publishedDate: "2025-01-12",
+  updatedDate: "2025-02-03",
+  readingTimeMinutes: 8,
+  toc: ["Intro", "Breakfast Spots", "Sadya Halls", "Street Food", "Fine Dining", "FAQ"],
+  relatedArticles: ["art-002", "art-005", "art-009"],
+  prevArticle: null,
+  nextArticle: "art-002",
+  status: "published"
+}
+```
+
+### Blog listing page structure
+
+- **Grid/list of cards** — featured image, title, excerpt, category chip, tags, author avatar, published date, updated date, reading time.
+- **Filter bar** — by category, tag, author.
+- **Sort** — newest, recently updated, reading time.
+- **Pagination** or "load more".
+- Each card links to the individual article page.
+
+### Individual article page structure
+
+1. **Hero** — featured image, title, author, published date, updated date, reading time.
+2. **Table of contents** — auto-generated from `toc` array, sticky on desktop.
+3. **Body** — HTML content with proper H2/H3 hierarchy.
+4. **Social sharing** — Facebook, X/Twitter, WhatsApp, LinkedIn, copy-link button.
+5. **Related articles** — 3 cards from `relatedArticles`.
+6. **Previous / Next** — navigation to `prevArticle` / `nextArticle`.
+7. **Author bio** block.
+
+### Static HTML article pages (important articles)
+
+Create static `.html` files for the pillar articles so they are crawlable and fast:
+
+- `/blog/best-restaurants-in-thrissur.html`
+- `/blog/best-places-to-visit-in-kerala.html`
+- `/blog/how-to-choose-a-digital-marketing-agency.html`
+- `/blog/benefits-of-listing-your-business-online.html`
+
+Each static page repeats the same structure as above (hero, TOC, body, sharing, related, prev/next) using plain HTML/CSS.
+
+### 15 sample articles (Kerala businesses, tourism, local services)
+
+| # | Title | Category | Tags | Author | Pub | Updated | Read (min) |
+|---|-------|----------|------|--------|-----|---------|-----------|
+| 1 | Best Restaurants in Thrissur: A Local's Guide | Kerala Food & Dining | thrissur, restaurants, kerala-food | Anjali Menon | 2025-01-12 | 2025-02-03 | 8 |
+| 2 | How to Select a Reliable Travel Agency in Kerala | Travel & Tourism | travel-agency, kerala-tourism, planning | Rahul Nair | 2025-01-15 | 2025-01-20 | 6 |
+| 3 | Best Places to Visit in Kerala: A Year-Round Guide | Travel & Tourism | kerala-tourism, destinations, backwaters | Meera Pillai | 2025-01-18 | 2025-02-10 | 12 |
+| 4 | How to Choose a Digital Marketing Agency in Kerala | Local Business Marketing | digital-marketing, agency, small-business | Sreejith Kumar | 2025-01-22 | 2025-01-25 | 7 |
+| 5 | Local Business Marketing Strategies That Work in Kerala | Local Business Marketing | local-seo, marketing, smb | Anjali Menon | 2025-01-25 | 2025-02-01 | 9 |
+| 6 | Benefits of Listing Your Business Online | Local Business Marketing | listings, gbp, visibility | Rahul Nair | 2025-01-28 | 2025-02-05 | 5 |
+| 7 | Ayurveda Centres in Kerala: What to Look For | Health & Wellness | ayurveda, wellness, kerala | Dr. Lakshmi Varma | 2025-02-01 | 2025-02-08 | 7 |
+| 8 | Best Houseboat Operators in Alleppey | Travel & Tourism | alleppey, houseboats, backwaters | Meera Pillai | 2025-02-04 | 2025-02-12 | 6 |
+| 9 | Kochi Cafés Worth a Detour | Kerala Food & Dining | kochi, cafes, food | Anjali Menon | 2025-02-07 | 2025-02-14 | 5 |
+| 10 | How to Register a Small Business in Kerala | Local Business Services | registration, legal, startup | Sreejith Kumar | 2025-02-10 | 2025-02-15 | 10 |
+| 11 | Wedding Photographers in Kochi: A Shortlist | Local Services | wedding, photography, kochi | Rahul Nair | 2025-02-13 | 2025-02-16 | 6 |
+| 12 | Munnar Tea Estate Tours: Planning Guide | Travel & Tourism | munnar, tea, tours | Meera Pillai | 2025-02-16 | 2025-02-20 | 8 |
+| 13 | Home Services in Trivandrum You Can Trust | Local Services | trivandrum, home-services, plumbers | Anjali Menon | 2025-02-19 | 2025-02-22 | 6 |
+| 14 | Understanding GST for Kerala Small Businesses | Local Business Services | gst, tax, compliance | Sreejith Kumar | 2025-02-22 | 2025-02-25 | 9 |
+| 15 | Onam Sadya: Where to Book in 2025 | Kerala Food & Dining | onam, sadya, festival | Anjali Menon | 2025-02-25 | 2025-02-26 | 5 |
+
+---
+
+## B. Keyword Research Dashboard
+
+### Data model
+
+```js
+{
+  keyword: "best restaurants in thrissur",
+  intent: "commercial_investigation",
+  targetLocation: "Thrissur, Kerala",
+  targetPage: "/blog/best-restaurants-in-thrissur.html",
+  keywordType: "primary",
+  estimatedSearchVolume: 480,
+  keywordDifficulty: "Medium",
+  competition: "Medium",
+  cpcEstimate: "₹12 (demo)",
+  notes: "Local pack potential; pair with GBP.",
+  status: "approved",
+  metric_source: "manual_estimate_demo",
+  metric_disclaimer: "Figures are manual estimates / demo data, not Google data."
+}
+```
+
+### Dashboard features
+
+- **Table view** with all columns: Keyword, Intent, Location, Target Page, Type (primary/secondary), Est. Volume, Difficulty, Competition, CPC, Notes, Status.
+- **Filters** — intent, status (planned/approved/published/archived), type, location.
+- **Sort** — by volume, difficulty, status.
+- **Add / edit / delete** — persisted via `localStorage`.
+- **Prominent disclaimer banner** at the top of the table:
+
+> ⚠️ **Demo data notice:** All search-volume, keyword-difficulty, competition, and CPC values shown here are **manual estimates created for demonstration**. They are **not** real Google Search Console, Keyword Planner, or third-party API data. Do not use them for business decisions.
+
+- **Per-row badge** — every metric cell carries a small `demo` tag, and the row object stores `metric_source: "manual_estimate_demo"`.
+
+### Sample keyword database (20 rows)
+
+| Keyword | Intent | Location | Target Page | Type | Est. Vol | Difficulty | Competition | CPC | Status |
+|---------|--------|----------|-------------|------|----------|------------|-------------|-----|--------|
+| best restaurants in thrissur | commercial_investigation | Thrissur | /blog/best-restaurants-in-thrissur.html | primary | 480 | Medium | Medium | ₹12 | approved |
+| thrissur restaurants near me | transactional | Thrissur | /blog/best-restaurants-in-thrissur.html | secondary | 320 | Low | Low | ₹8 | planned |
+| reliable travel agency kerala | commercial_investigation | Kerala | /blog/how-to-select-a-reliable-travel-agency.html | primary | 390 | Medium | Medium | ₹18 | approved |
+| places to visit in kerala | informational | Kerala | /blog/best-places-to-visit-in-kerala.html | primary | 8100 | High | High | ₹6 | approved |
+| kerala backwaters guide | informational | Kerala | /blog/best-places-to-visit-in-kerala.html | secondary | 1600 | Medium | Medium | ₹5 | planned |
+| digital marketing agency kerala | commercial_investigation | Kerala | /blog/how-to-choose-a-digital-marketing-agency.html | primary | 720 | High | High | ₹45 | approved |
+| local business marketing strategies | informational | Kerala | /blog/local-business-marketing-strategies.html | primary | 260 | Medium | Medium | ₹15 | draft |
+| benefits of listing business online | informational | Kerala | /blog/benefits-of-listing-your-business-online.html | primary | 210 | Low | Low | ₹10 | published |
+| ayurveda centres in kerala | commercial_investigation | Kerala | /blog/ayurveda-centres-in-kerala.html | primary | 590 | Medium | Medium | ₹22 | approved |
+| alleppey houseboat booking | transactional | Alappuzha | /blog/best-houseboat-operators-in-alleppey.html | primary | 1100 | High | High | ₹30 | approved |
+| kochi cafes | informational | Kochi | /blog/kochi-cafes-worth-a-detour.html | primary | 340 | Low | Low | ₹7 | draft |
+| register small business kerala | informational | Kerala | /blog/how-to-register-a-small-business-in-kerala.html | primary | 480 | Medium | Medium | ₹20 | approved |
+| wedding photographers kochi | commercial_investigation | Kochi | /blog/wedding-photographers-in-kochi.html | primary | 620 | High | High | ₹35 | planned |
+| munnar tea estate tour | transactional | Munnar | /blog/munnar-tea-estate-tours.html | primary | 290 | Medium | Medium | ₹14 | approved |
+| home services trivandrum | transactional | Thiruvananthapuram | /blog/home-services-in-trivandrum.html | primary | 180 | Low | Low | ₹9 | planned |
+| gst for small business kerala | informational | Kerala | /blog/gst-for-kerala-small-businesses.html | primary | 410 | Medium | Medium | ₹25 | approved |
+| onam sadya booking | transactional | Kerala | /blog/onam-sadya-where-to-book.html | primary | 950 | High | High | ₹11 | published |
+| kerala tourism packages | transactional | Kerala | /blog/best-places-to-visit-in-kerala.html | secondary | 2400 | High | High | ₹28 | planned |
+| google business profile kerala | navigational | Kerala | /blog/benefits-of-listing-your-business-online.html | secondary | 150 | Low | Low | ₹6 | planned |
+| best digital marketing agency thrissur | commercial_investigation | Thrissur | /blog/how-to-choose-a-digital-marketing-agency.html | secondary | 90 | Low | Low | ₹40 | planned |
+
+---
+
+## C. Search Intent Classification
+
+Four supported intents, each with definition, signals, and Kerala examples:
+
+### 1. Informational
+**User wants to learn something.** Signals: "how", "what", "guide", "tips", "why".
+- "How to register a small business in Kerala"
+- "Best places to visit in Kerala" (research phase)
+- "What is GST for small businesses"
+
+### 2. Navigational
+**User wants to reach a specific site or brand.** Signals: brand names, "login", "official site".
+- "Kerala Tourism official website"
+- "Google Business Profile Kerala"
+- "Sreejith Digital Marketing agency contact"
+
+### 3. Commercial Investigation
+**User is comparing options before buying.** Signals: "best", "top", "vs", "review", "cheap".
+- "Best restaurants in Thrissur"
+- "Reliable travel agency in Kerala"
+- "How to choose a digital marketing agency"
+
+### 4. Transactional
+**User is ready to act/buy.** Signals: "book", "near me", "price", "buy", "hire".
+- "Alleppey houseboat booking"
+- "Wedding photographers in Kochi near me"
+- "Onam sadya booking 2025"
+
+**Intent-to-content mapping shown in the UI:** informational → guides/how-tos; commercial investigation → listicles/comparisons; transactional → landing/service pages; navigational → brand pages/GBP.
+
+---
+
+## D. Content Planning Calendar
+
+### Data model (persisted in `localStorage`)
+
+```js
+{
+  id: "cal-001",
+  title: "Best Restaurants in Thrissur",
+  targetKeyword: "best restaurants in thrissur",
+  category: "Kerala Food & Dining",
+  publishDate: "2025-01-12",
+  priority: "high",           // high | medium | low
+  status: "published",        // planned | draft | published
+  notes: "Pair with GBP post."
+}
+```
+
+### Calendar features
+
+- **Month grid view** and **list view** toggle.
+- **Status color coding**: planned (grey), draft (amber), published (green).
+- **Filters** — status, category, priority.
+- **Add / edit / delete** entries; all writes saved to `localStorage` under key `contentCalendar.v1`.
+- **Export** to CSV.
+- Each cell shows title, target keyword, priority badge, and status.
+
+### Sample seed entries (10)
+
+| Title | Target Keyword | Category | Publish Date | Priority | Status |
+|-------|----------------|----------|--------------|----------|--------|
+| Best Restaurants in Thrissur | best restaurants in thrissur | Kerala Food & Dining | 2025-01-12 | high | published |
+| Reliable Travel Agency Guide | reliable travel agency kerala | Travel & Tourism | 2025-01-15 | high | published |
+| Best Places to Visit in Kerala | places to visit in kerala | Travel & Tourism | 2025-01-18 | high | published |
+| Choose a Digital Marketing Agency | digital marketing agency kerala | Local Business Marketing | 2025-01-22 | high | published |
+| Local Business Marketing Strategies | local business marketing strategies | Local Business Marketing | 2025-01-25 | medium | draft |
+| Benefits of Listing Online | benefits of listing business online | Local Business Marketing | 2025-01-28 | medium | published |
+| Ayurveda Centres Guide | ayurveda centres in kerala | Health & Wellness | 2025-02-01 | medium | draft |
+| Alleppey Houseboats | alleppey houseboat booking | Travel & Tourism | 2025-02-04 | high | planned |
+| Kochi Cafés | kochi cafes | Kerala Food & Dining | 2025-02-07 | low | draft |
+| Small Business Registration | register small business kerala | Local Business Services | 2025-02-10 | medium | planned |
+
+---
+
+## E. Topic Cluster Planner (visual)
+
+### Data model
+
+```js
+{
+  id: "cluster-001",
+  pillar: {
+    topic: "Kerala Travel Planning",
+    targetPage: "/blog/best-places-to-visit-in-kerala.html",
+    targetKeyword: "places to visit in kerala"
+  },
+  supporting: [
+    { title: "Reliable Travel Agency Guide", targetKeyword: "reliable travel agency kerala", internalLink: "/blog/how-to-select-a-reliable-travel-agency.html", status: "published" },
+    { title: "Alleppey Houseboats", targetKeyword: "alleppey houseboat booking", internalLink: "/blog/best-houseboat-operators-in-alleppey.html", status: "published" },
+    { title: "Munnar Tea Estate Tours", targetKeyword: "munnar tea estate tour", internalLink: "/blog/munnar-tea-estate-tours.html", status: "published" },
+    { title: "Kerala Backwaters Guide", targetKeyword: "kerala backwaters guide", internalLink: null, status: "gap" }
+  ],
+  contentGaps: ["Kerala backwaters guide", "Kerala monsoon travel tips", "Kerala homestay comparison"]
+}
+```
+
+### Visual cluster layout
+
+A centered **pillar node** with spokes to supporting nodes:
+
+```
+                 ┌───────────────────────────┐
+                 │  PILLAR                    │
+                 │  Kerala Travel Planning    │
+                 │  /best-places-to-visit...  │
+                 └─────────────┬─────────────┘
+        ┌──────────────┬───────┴───────┬──────────────┐
+        ▼              ▼               ▼              ▼
+  Travel Agency   Alleppey        Munnar Tea     Backwaters
+  Guide (pub)     Houseboats      Estate (pub)   Guide (GAP)
+        │              │               │              │
+        └──────────────┴───────┬───────┴──────────────┘
+                               ▼
+                    Internal links (solid = exists,
+                    dashed = planned)
+```
+
+- **Solid lines** = published internal links.
+- **Dashed red lines** = content gaps (no article or no link yet).
+- Click a node to edit its keyword, URL, or status.
+- **Gap list** rendered below the diagram with "create article" shortcut that pre-fills the calendar.
+
+### Sample clusters
+
+**Cluster 1 — Kerala Travel Planning** (pillar: places to visit in kerala) — supporting: travel agency, houseboats, Munnar, backwaters gap.
+
+**Cluster 2 — Local Business Marketing** (pillar: local business marketing strategies) — supporting: digital marketing agency, benefits of listing online, GBP optimization, local SEO checklist gap.
+
+**Cluster 3 — Kerala Food & Dining** (pillar: best restaurants in thrissur) — supporting: Kochi cafés, Onam sadya, street food guide gap.
+
+---
+
+## F. Content Optimization Checklist
+
+Per-article checklist with pass/fail/NA and notes. Saved per article in `localStorage`.
+
+| # | Check | What to verify | Auto-detect? |
+|---|-------|----------------|--------------|
+| 1 | Search intent | Content type matches the target keyword's intent (see Section C) | Manual |
+| 2 | Title | 50–60 chars, contains primary keyword near the front | Auto (length + keyword present) |
+| 3 | Meta description | 140–160 chars, includes keyword, has a call to action | Auto (length) |
+| 4 | H1 | Exactly one H1, distinct from title tag, contains keyword | Auto (count) |
+| 5 | Subheadings | Logical H2/H3 hierarchy; keywords in some subheads | Auto (hierarchy) |
+| 6 | Introduction | Keyword in first 100 words; states what the reader will learn | Manual |
+| 7 | Keyword relevance | Primary keyword used naturally (≈0.5–1.5% density); no stuffing | Auto (density) |
+| 8 | Internal links | ≥2 contextual internal links to related cluster pages | Auto (count) |
+| 9 | External references | ≥1 credible external source (gov, official, research) | Manual |
+| 10 | Image alt text | Every image has descriptive alt text including keyword where natural | Auto (img alt check) |
+| 11 | Content uniqueness | Not duplicated from another page; adds original value | Manual |
+| 12 | Readability | Short paragraphs, active voice, grade 8–10 reading level | Auto (Flesch) |
+| 13 | Updated information | `updatedDate` present and recent; facts dated where relevant | Auto (date) |
+| 14 | Clear call to action | A visible CTA (contact, book, subscribe) above the fold or at end | Manual |
+
+### Checklist UI
+
+- **Article picker** at top.
+- **Checklist rows** with status toggle (✔ Pass / ✖ Fail / — N/A) and a notes field.
+- **Progress bar** ("9 of 14 checks passed").
+- **Auto-detect** runs client-side on the article's HTML (title length, H1 count, keyword density, internal link count, image alt coverage, Flesch score, updated date).
+- **Save** persists per-article state to `localStorage` key `contentChecklist.<articleId>`.
+
+### Sample result (Article 1 — Best Restaurants in Thrissur)
+
+| Check | Status | Note |
+|-------|--------|------|
+| Search intent | ✔ | Commercial investigation — listicle format matches |
+| Title | ✔ | 52 chars, keyword at front |
+| Meta description | ✔ | 156 chars |
+| H1 | ✔ | Single H1, keyword present |
+| Subheadings | ✔ | H2 for meal types, H3 for individual spots |
+| Introduction | ✔ | Keyword in first sentence |
+| Keyword relevance | ✔ | 0.9% density |
+| Internal links | ✔ | Links to Kochi cafés + Onam sadya |
+| External references | ✔ | Kerala Tourism link |
+| Image alt text | ✖ | 1 of 6 images missing alt |
+| Content uniqueness | ✔ | Original local research |
+| Readability | ✔ | Flesch 62 |
+| Updated information | ✔ | Updated 2025-02-03 |
+| Clear call to action | ✔ | "Book a table" + newsletter CTA |
+
+**Progress: 13 / 14** — fix the missing image alt text to reach 14/14.
+
+---
+
+## Cross-cutting implementation notes
+
+**Persistence:** All user-created records (calendar entries, keyword rows, cluster edits, checklist states) are stored in `localStorage` with versioned keys (`contentCalendar.v1`, `keywordDb.v1`, `clusters.v1`, `checklist.v1`). No backend required.
+
+**Static vs dynamic:** The four pillar articles ship as static HTML for crawlability; the rest render dynamically from the article data array. Both share the same CSS and component markup.
+
+**Honesty guardrails baked in:**
+1. Every metric row carries `metric_source: "manual_estimate_demo"`.
+2. The keyword dashboard shows a persistent disclaimer banner.
+3. Metric cells render a visible `demo` badge.
+4. Any export (CSV/JSON) includes a `metric_disclaimer` column/field stating the values are manual estimates, not Google data.
+
+**Learning-center hooks:** Each dashboard section links to a short inline explainer (e.g., "What is search intent?", "How NAP consistency supports local SEO") so users learn while they work — mirroring the approach in the Local SEO module.

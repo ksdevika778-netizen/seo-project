@@ -1,0 +1,363 @@
+Here is the HTML code for a "Popular Locations" section listing all 14 Kerala districts. Each district card is a
+clickable link to its own SEO landing page, with a map pin icon and a short description.
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Popular locations · Kerala Districts</title>
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Global reset & base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f6f9fc;
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* Container */
+        .locations-section {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Section header */
+        .section-header {
+            text-align: left;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0b1c2f;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header h2 i {
+            color: #e05d2b;
+            font-size: 2rem;
+        }
+
+        .section-header .subhead {
+            font-size: 1.1rem;
+            color: #4a5c6e;
+            margin-top: 0.5rem;
+            font-weight: 400;
+            max-width: 750px;
+        }
+
+        /* Grid */
+        .location-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            list-style: none;
+        }
+
+        /* Card styling */
+        .location-card {
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 8px 18px rgba(0, 20, 40, 0.04), 0 2px 6px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s;
+            border: 1px solid #eef3f8;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .location-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 30px -8px rgba(0, 40, 80, 0.12), 0 6px 12px rgba(0, 0, 0, 0.03);
+            border-color: #f0cdb8;
+        }
+
+        .location-card:active {
+            transform: translateY(-1px);
+        }
+
+        /* Inner layout */
+        .card-inner {
+            padding: 1.4rem 1.3rem 1.2rem 1.3rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .card-icon {
+            font-size: 1.9rem;
+            color: #e05d2b;
+            margin-bottom: 0.9rem;
+            width: 3.2rem;
+            height: 3.2rem;
+            background: #fef2ec;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .location-card:hover .card-icon {
+            background: #e05d2b;
+            color: #ffffff;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #0b1c2f;
+            margin-bottom: 0.3rem;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: #546e7a;
+            line-height: 1.5;
+            flex: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-arrow {
+            display: flex;
+            justify-content: flex-end;
+            font-size: 0.8rem;
+            color: #b0c0cf;
+            transition: color 0.2s, transform 0.2s;
+        }
+
+        .location-card:hover .card-arrow {
+            color: #e05d2b;
+            transform: translateX(3px);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body {
+                padding: 1.5rem 1rem;
+            }
+
+            .section-header h2 {
+                font-size: 1.9rem;
+            }
+
+            .location-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                gap: 1rem;
+            }
+
+            .card-inner {
+                padding: 1.1rem;
+            }
+
+            .card-icon {
+                font-size: 1.6rem;
+                width: 2.8rem;
+                height: 2.8rem;
+            }
+
+            .card-title {
+                font-size: 1.05rem;
+            }
+        }
+
+        /* Accessibility focus */
+        .location-card:focus-visible {
+            outline: 3px solid #e05d2b;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <section class="locations-section">
+        <div class="section-header">
+            <h2>
+                <i class="fas fa-map-pin" aria-hidden="true"></i>
+                Popular locations
+            </h2>
+            <p class="subhead">Explore all 14 districts of Kerala — each card links to a dedicated SEO landing page for
+                local businesses and services.</p>
+        </div>
+
+        <div class="location-grid" role="list">
+            <!-- 1. Thiruvananthapuram -->
+            <a href="/locations/thiruvananthapuram" class="location-card" role="listitem"
+                aria-label="Thiruvananthapuram district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Thiruvananthapuram</span>
+                    <p class="card-desc">Capital city · IT hub · heritage sites & beaches.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 2. Kollam -->
+            <a href="/locations/kollam" class="location-card" role="listitem" aria-label="Kollam district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Kollam</span>
+                    <p class="card-desc">Cashew capital · Ashtamudi Lake · port city.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 3. Pathanamthitta -->
+            <a href="/locations/pathanamthitta" class="location-card" role="listitem"
+                aria-label="Pathanamthitta district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Pathanamthitta</span>
+                    <p class="card-desc">Pilgrimage hub · Sabarimala · rubber plantations.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 4. Alappuzha -->
+            <a href="/locations/alappuzha" class="location-card" role="listitem"
+                aria-label="Alappuzha district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Alappuzha</span>
+                    <p class="card-desc">Venice of the East · houseboats · backwaters.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 5. Kottayam -->
+            <a href="/locations/kottayam" class="location-card" role="listitem"
+                aria-label="Kottayam district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Kottayam</span>
+                    <p class="card-desc">Land of letters · rubber & spice trade · lakes.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 6. Idukki -->
+            <a href="/locations/idukki" class="location-card" role="listitem" aria-label="Idukki district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Idukki</span>
+                    <p class="card-desc">Hill stations · Munnar · dams & wildlife.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 7. Ernakulam -->
+            <a href="/locations/ernakulam" class="location-card" role="listitem"
+                aria-label="Ernakulam district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Ernakulam</span>
+                    <p class="card-desc">Commercial capital · Kochi · port & IT parks.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 8. Thrissur -->
+            <a href="/locations/thrissur" class="location-card" role="listitem"
+                aria-label="Thrissur district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Thrissur</span>
+                    <p class="card-desc">Cultural capital · Thrissur Pooram · gold & textiles.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 9. Palakkad -->
+            <a href="/locations/palakkad" class="location-card" role="listitem"
+                aria-label="Palakkad district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Palakkad</span>
+                    <p class="card-desc">Gateway to Kerala · Palakkad Fort · paddy fields.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 10. Malappuram -->
+            <a href="/locations/malappuram" class="location-card" role="listitem"
+                aria-label="Malappuram district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Malappuram</span>
+                    <p class="card-desc">Historic town · Kottakkunnu · rich Muslim heritage.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 11. Kozhikode -->
+            <a href="/locations/kozhikode" class="location-card" role="listitem"
+                aria-label="Kozhikode district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Kozhikode</span>
+                    <p class="card-desc">City of spices · Calicut · beaches & food culture.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 12. Wayanad -->
+            <a href="/locations/wayanad" class="location-card" role="listitem"
+                aria-label="Wayanad district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Wayanad</span>
+                    <p class="card-desc">Nature retreat · waterfalls · tribal heritage & caves.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 13. Kannur -->
+            <a href="/locations/kannur" class="location-card" role="listitem" aria-label="Kannur district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Kannur</span>
+                    <p class="card-desc">Land of looms & lores · theyyam · pristine beaches.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+
+            <!-- 14. Kasaragod -->
+            <a href="/locations/kasaragod" class="location-card" role="listitem"
+                aria-label="Kasaragod district landing page">
+                <div class="card-inner">
+                    <div class="card-icon"><i class="fas fa-map-marker-alt" aria-hidden="true"></i></div>
+                    <span class="card-title">Kasaragod</span>
+                    <p class="card-desc">Northernmost district · Bekal Fort · seven languages.</p>
+                    <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </div>
+            </a>
+        </div>
+    </section>
+</body>
+
+</html>
+```

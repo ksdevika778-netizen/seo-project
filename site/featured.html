@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Featured Businesses — Kerala Local Finder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Global reset & base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f6f9fc;
+            min-height: 100vh;
+        }
+
+        /* Container */
+        .featured-section {
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+
+        /* Section header */
+        .section-header {
+            text-align: left;
+            margin-bottom: 2.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0b1c2f;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .section-header h2 i {
+            color: #1e8e5a;
+            font-size: 2rem;
+        }
+
+        .section-header .subhead {
+            font-size: 1.1rem;
+            color: #4a5c6e;
+            margin-top: 0.5rem;
+            font-weight: 400;
+            max-width: 750px;
+        }
+
+        /* Grid */
+        .business-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.75rem;
+            list-style: none;
+        }
+
+        /* Card */
+        .business-card {
+            background: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 20, 40, 0.05), 0 2px 6px rgba(0, 0, 0, 0.02);
+            border: 1px solid #eef3f8;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s;
+        }
+
+        .business-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 22px 35px -10px rgba(0, 40, 80, 0.14), 0 6px 14px rgba(0, 0, 0, 0.03);
+            border-color: #cdddec;
+        }
+
+        /* Image */
+        .card-image {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            background: #e9f0f7;
+            position: relative;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.3s ease;
+        }
+
+        .business-card:hover .card-image img {
+            transform: scale(1.02);
+        }
+
+        /* Status badges overlay on image */
+        .badges {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.25rem 0.7rem;
+            border-radius: 40px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .badge-verified {
+            background: #e3f5ea;
+            color: #0e6b3e;
+            border: 1px solid #b6e0c9;
+        }
+
+        .badge-open {
+            background: #e6f2fa;
+            color: #0b6296;
+            border: 1px solid #b8d9f0;
+        }
+
+        .badge-closed {
+            background: #f1f3f5;
+            color: #5e6e7c;
+            border: 1px solid #d5dde4;
+        }
+
+        /* Card content */
+        .card-content {
+            padding: 1.3rem 1.5rem 1.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .business-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0b1c2f;
+            line-height: 1.3;
+            margin-bottom: 0.3rem;
+        }
+
+        /* Category & location row */
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem 1rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.82rem;
+            color: #4b677b;
+            font-weight: 500;
+        }
+
+        .meta-item i {
+            font-size: 0.8rem;
+            color: #7b93a6;
+            width: 1rem;
+            text-align: center;
+        }
+
+        .category-tag {
+            background: #eef4fe;
+            color: #1f5dbb;
+            padding: 0.2rem 0.65rem;
+            border-radius: 30px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: #546e7a;
+            line-height: 1.5;
+            margin-bottom: 1.2rem;
+            flex: 1;
+        }
+
+        /* Buttons */
+        .card-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.25rem;
+        }
+
+        .btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.6rem 0.5rem;
+            border-radius: 40px;
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.1s;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary {
+            background: #1e8e5a;
+            color: #ffffff;
+            border-color: #1e8e5a;
+        }
+
+        .btn-primary:hover {
+            background: #177a4c;
+            border-color: #177a4c;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #1e8e5a;
+            border-color: #b8d9c9;
+        }
+
+        .btn-outline:hover {
+            background: #f0faf5;
+            border-color: #1e8e5a;
+        }
+
+        .btn i {
+            font-size: 0.8rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 700px) {
+            body {
+                padding: 1.5rem 1rem;
+            }
+
+            .section-header h2 {
+                font-size: 1.9rem;
+            }
+
+            .business-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 1.2rem;
+            }
+
+            .card-image {
+                height: 160px;
+            }
+
+            .card-content {
+                padding: 1.1rem 1.2rem 1.2rem 1.2rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .card-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="klf-header"></div>
+    <section class="featured-section">
+        <div class="section-header">
+            <h2>
+                <i class="fas fa-store" aria-hidden="true"></i>
+                Featured businesses
+            </h2>
+            <p class="subhead">Handpicked local businesses — verified listings and live opening status based on their
+                current operating hours.</p>
+        </div>
+
+        <div class="business-grid" role="list">
+
+            <!-- 1. Vembanad Spice Kitchen -->
+            <article class="business-card" role="listitem">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600&h=400&fit=crop&auto=format"
+                        alt="Dining area at Vembanad Spice Kitchen" loading="lazy">
+                    <div class="badges">
+                        <span class="badge badge-verified"><i class="fas fa-check-circle" aria-hidden="true"></i>
+                            Verified</span>
+                        <span class="badge badge-open"><i class="fas fa-door-open" aria-hidden="true"></i> Open
+                            now</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="business-name">Vembanad Spice Kitchen</h3>
+                    <div class="meta-row">
+                        <span class="meta-item"><i class="fas fa-utensils" aria-hidden="true"></i><span
+                                class="category-tag">Restaurants</span></span>
+                        <span class="meta-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Kochi,
+                            Ernakulam</span>
+                    </div>
+                    <p class="card-desc">Authentic Kerala seafood and traditional sadya served in a warm,
+                        family-friendly setting overlooking the backwaters.</p>
+                    <div class="card-actions">
+                        <a href="business-profile.html" class="btn btn-primary"><i class="fas fa-eye"
+                                aria-hidden="true"></i> View business</a>
+                        <a href="business-profile.html#contact" class="btn btn-outline"><i class="fas fa-phone-alt"
+                                aria-hidden="true"></i> Contact</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 2. Munnar Mist Resort -->
+            <article class="business-card" role="listitem">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&h=400&fit=crop&auto=format"
+                        alt="Exterior view of Munnar Mist Resort" loading="lazy">
+                    <div class="badges">
+                        <span class="badge badge-verified"><i class="fas fa-check-circle" aria-hidden="true"></i>
+                            Verified</span>
+                        <span class="badge badge-open"><i class="fas fa-door-open" aria-hidden="true"></i> Open
+                            now</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="business-name">Munnar Mist Resort</h3>
+                    <div class="meta-row">
+                        <span class="meta-item"><i class="fas fa-hotel" aria-hidden="true"></i><span
+                                class="category-tag">Hotels</span></span>
+                        <span class="meta-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Munnar,
+                            Idukki</span>
+                    </div>
+                    <p class="card-desc">Boutique hill resort with panoramic tea-garden views, a spa, and cosy cottages
+                        for a peaceful highland retreat.</p>
+                    <div class="card-actions">
+                        <a href="business-profile.html" class="btn btn-primary"><i class="fas fa-eye"
+                                aria-hidden="true"></i> View business</a>
+                        <a href="business-profile.html#contact" class="btn btn-outline"><i class="fas fa-phone-alt"
+                                aria-hidden="true"></i> Contact</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 3. Lakeshore Multispeciality Hospital -->
+            <article class="business-card" role="listitem">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?w=600&h=400&fit=crop&auto=format"
+                        alt="Front facade of Lakeshore Multispeciality Hospital" loading="lazy">
+                    <div class="badges">
+                        <span class="badge badge-verified"><i class="fas fa-check-circle" aria-hidden="true"></i>
+                            Verified</span>
+                        <span class="badge badge-open"><i class="fas fa-door-open" aria-hidden="true"></i> Open
+                            24/7</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="business-name">Lakeshore Multispeciality Hospital</h3>
+                    <div class="meta-row">
+                        <span class="meta-item"><i class="fas fa-hospital" aria-hidden="true"></i><span
+                                class="category-tag">Hospitals</span></span>
+                        <span class="meta-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Alappuzha</span>
+                    </div>
+                    <p class="card-desc">NABH-accredited hospital offering 24/7 emergency care, cardiology, orthopaedics
+                        and advanced diagnostic services.</p>
+                    <div class="card-actions">
+                        <a href="business-profile.html" class="btn btn-primary"><i class="fas fa-eye"
+                                aria-hidden="true"></i> View business</a>
+                        <a href="business-profile.html#contact" class="btn btn-outline"><i class="fas fa-phone-alt"
+                                aria-hidden="true"></i> Contact</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 4. Nila Tech Solutions -->
+            <article class="business-card" role="listitem">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=600&h=400&fit=crop&auto=format"
+                        alt="Modern office interior of Nila Tech Solutions" loading="lazy">
+                    <div class="badges">
+                        <span class="badge badge-verified"><i class="fas fa-check-circle" aria-hidden="true"></i>
+                            Verified</span>
+                        <span class="badge badge-closed"><i class="fas fa-door-closed" aria-hidden="true"></i>
+                            Closed</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="business-name">Nila Tech Solutions</h3>
+                    <div class="meta-row">
+                        <span class="meta-item"><i class="fas fa-laptop-code" aria-hidden="true"></i><span
+                                class="category-tag">IT Companies</span></span>
+                        <span class="meta-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Technopark,
+                            Thiruvananthapuram</span>
+                    </div>
+                    <p class="card-desc">Custom software development, cloud consulting and digital transformation for
+                        startups and enterprises.</p>
+                    <div class="card-actions">
+                        <a href="business-profile.html" class="btn btn-primary"><i class="fas fa-eye"
+                                aria-hidden="true"></i> View business</a>
+                        <a href="business-profile.html#contact" class="btn btn-outline"><i class="fas fa-phone-alt"
+                                aria-hidden="true"></i> Contact</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 5. Backwater Trails Travel Co. -->
+            <article class="business-card" role="listitem">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600&h=400&fit=crop&auto=format"
+                        alt="Houseboat cruising through Kerala backwaters" loading="lazy">
+                    <div class="badges">
+                        <span class="badge badge-open"><i class="fas fa-door-open" aria-hidden="true"></i> Open
+                            now</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="business-name">Backwater Trails Travel Co.</h3>
+                    <div class="meta-row">
+                        <span class="meta-item"><i class="fas fa-plane" aria-hidden="true"></i><span
+                                class="category-tag">Travel Agencies</span></span>
+                        <span class="meta-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Kumarakom,
+                            Kottayam</span>
+                    </div>
+                    <p class="card-desc">Curated Kerala itineraries, houseboat stays and responsible eco-tourism
+                        experiences across the backwaters.</p>
+                    <div class="card-actions">
+                        <a href="business-profile.html" class="btn btn-primary"><i class="fas fa-eye"
+                                aria-hidden="true"></i> View business</a>
+                        <a href="business-profile.html#contact" class="btn btn-outline"><i class="fas fa-phone-alt"
+                                aria-hidden="true"></i> Contact</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 6. Glow & Grace Salon -->
+            <article class="business-card" role="listitem">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=600&h=400&fit=crop&auto=format"
+                        alt="Interior of Glow and Grace Salon" loading="lazy">
+                    <div class="badges">
+                        <span class="badge badge-verified"><i class="fas fa-check-circle" aria-hidden="true"></i>
+                            Verified</span>
+                        <span class="badge badge-open"><i class="fas fa-door-open" aria-hidden="true"></i> Open
+                            now</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="business-name">Glow &amp; Grace Salon</h3>
+                    <div class="meta-row">
+                        <span class="meta-item"><i class="fas fa-cut" aria-hidden="true"></i><span
+                                class="category-tag">Salons</span></span>
+                        <span class="meta-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Kozhikode</span>
+                    </div>
+                    <p class="card-desc">Premium unisex salon offering hair styling, bridal makeup, skincare and spa
+                        therapies by certified professionals.</p>
+                    <div class="card-actions">
+                        <a href="business-profile.html" class="btn btn-primary"><i class="fas fa-eye"
+                                aria-hidden="true"></i> View business</a>
+                        <a href="business-profile.html#contact" class="btn btn-outline"><i class="fas fa-phone-alt"
+                                aria-hidden="true"></i> Contact</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 7. Malabar Auto Care -->
+            <article class="business-card" role="listitem">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=600&h=400&fit=crop&auto=format"
+                        alt="Mechanic working at Malabar Auto Care" loading="lazy">
+                    <div class="badges">
+                        <span class="badge badge-closed"><i class="fas fa-door-closed" aria-hidden="true"></i>
+                            Closed</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="business-name">Malabar Auto Care</h3>
+                    <div class="meta-row">
+                        <span class="meta-item"><i class="fas fa-car" aria-hidden="true"></i><span
+                                class="category-tag">Automobile Services</span></span>
+                        <span class="meta-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Kannur</span>
+                    </div>
+                    <p class="card-desc">Multi-brand car service centre with certified mechanics, genuine spare parts
+                        and doorstep pick-up &amp; drop.</p>
+                    <div class="card-actions">
+                        <a href="business-profile.html" class="btn btn-primary"><i class="fas fa-eye"
+                                aria-hidden="true"></i> View business</a>
+                        <a href="business-profile.html#contact" class="btn btn-outline"><i class="fas fa-phone-alt"
+                                aria-hidden="true"></i> Contact</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 8. Green Acres Realty -->
+            <article class="business-card" role="listitem">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=600&h=400&fit=crop&auto=format"
+                        alt="Residential property listed by Green Acres Realty" loading="lazy">
+                    <div class="badges">
+                        <span class="badge badge-verified"><i class="fas fa-check-circle" aria-hidden="true"></i>
+                            Verified</span>
+                        <span class="badge badge-open"><i class="fas fa-door-open" aria-hidden="true"></i> Open
+                            now</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="business-name">Green Acres Realty</h3>
+                    <div class="meta-row">
+                        <span class="meta-item"><i class="fas fa-building" aria-hidden="true"></i><span
+                                class="category-tag">Real Estate</span></span>
+                        <span class="meta-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Thrissur</span>
+                    </div>
+                    <p class="card-desc">Trusted property consultants for residential plots, villas and commercial
+                        spaces with transparent documentation.</p>
+                    <div class="card-actions">
+                        <a href="business-profile.html" class="btn btn-primary"><i class="fas fa-eye"
+                                aria-hidden="true"></i> View business</a>
+                        <a href="business-profile.html#contact" class="btn btn-outline"><i class="fas fa-phone-alt"
+                                aria-hidden="true"></i> Contact</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 9. Focus Frame Photography -->
+            <article class="business-card" role="listitem">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1537633552985-df8429e8048b?w=600&h=400&fit=crop&auto=format"
+                        alt="Photographer capturing a wedding moment" loading="lazy">
+                    <div class="badges">
+                        <span class="badge badge-verified"><i class="fas fa-check-circle" aria-hidden="true"></i>
+                            Verified</span>
+                        <span class="badge badge-closed"><i class="fas fa-door-closed" aria-hidden="true"></i>
+                            Closed</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="business-name">Focus Frame Photography</h3>
+                    <div class="meta-row">
+                        <span class="meta-item"><i class="fas fa-camera" aria-hidden="true"></i><span
+                                class="category-tag">Photography</span></span>
+                        <span class="meta-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Kollam</span>
+                    </div>
+                    <p class="card-desc">Wedding, pre-wedding and event photography with candid storytelling and premium
+                        album design.</p>
+                    <div class="card-actions">
+                        <a href="business-profile.html" class="btn btn-primary"><i class="fas fa-eye"
+                                aria-hidden="true"></i> View business</a>
+                        <a href="business-profile.html#contact" class="btn btn-outline"><i class="fas fa-phone-alt"
+                                aria-hidden="true"></i> Contact</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 10. FreshCart Supermarket -->
+            <article class="business-card" role="listitem">
+                <div class="card-image">
+                    <img src="https://images.unsplash.com/photo-1583258292688-d0213dc5a3a8?w=600&h=400&fit=crop&auto=format"
+                        alt="Fresh produce aisle at FreshCart Supermarket" loading="lazy">
+                    <div class="badges">
+                        <span class="badge badge-open"><i class="fas fa-door-open" aria-hidden="true"></i> Open
+                            now</span>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <h3 class="business-name">FreshCart Supermarket</h3>
+                    <div class="meta-row">
+                        <span class="meta-item"><i class="fas fa-shopping-cart" aria-hidden="true"></i><span
+                                class="category-tag">Supermarkets</span></span>
+                        <span class="meta-item"><i class="fas fa-map-marker-alt" aria-hidden="true"></i>Palakkad</span>
+                    </div>
+                    <p class="card-desc">Daily groceries, fresh produce and household essentials with home delivery
+                        across the city.</p>
+                    <div class="card-actions">
+                        <a href="business-profile.html" class="btn btn-primary"><i class="fas fa-eye"
+                                aria-hidden="true"></i> View business</a>
+                        <a href="business-profile.html#contact" class="btn btn-outline"><i class="fas fa-phone-alt"
+                                aria-hidden="true"></i> Contact</a>
+                    </div>
+                </div>
+            </article>
+
+        </div>
+    </section>
+    <div id="klf-footer"></div>
+    <script src="assets/js/layout.js"></script>
+</body>
+
+</html>

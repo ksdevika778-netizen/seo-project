@@ -1,0 +1,547 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discover Kerala · Local Business Hero</title>
+    <!-- Font & icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            line-height: 1.5;
+            background: #ffffff;
+            color: #1f2a3a;
+        }
+
+        /* Hero container with attractive illustration (SVG pattern + gradient) */
+        .hero {
+            position: relative;
+            isolation: isolate;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 2rem 1.5rem 4rem;
+            background: linear-gradient(145deg, #f0f9ff 0%, #e6f2fa 100%);
+            overflow: hidden;
+        }
+
+        /* Decorative background illustration — layered waves + subtle icons */
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(168, 216, 240, 0.3) 0%, transparent 35%),
+                radial-gradient(circle at 90% 70%, rgba(110, 190, 220, 0.25) 0%, transparent 40%),
+                url('data:image/svg+xml;utf8,<svg width="100" height="100" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M10 70 Q 30 40 50 60 Q 70 80 90 50" stroke="%23a0c8e0" stroke-width="1.2" fill="none" opacity="0.25"/><circle cx="25" cy="30" r="6" fill="%2382b6d9" opacity="0.2"/><circle cx="75" cy="80" r="10" fill="%236ba6c7" opacity="0.15"/><path d="M40 90 L 45 70 L 55 70 L 60 90" stroke="%23649bb5" stroke-width="1.2" fill="none" opacity="0.2"/></svg>');
+            background-repeat: repeat;
+            background-size: 280px 280px, 300px 300px, 140px 140px;
+            background-position: 0 0, 0 0, 0 0;
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: url('data:image/svg+xml;utf8,<svg width="800" height="600" viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg"><path d="M0 500 Q 200 380 400 450 Q 600 520 800 400 L 800 600 L 0 600 Z" fill="%23cbe2f0" opacity="0.35"/><path d="M0 550 Q 250 480 500 530 Q 700 580 800 500 L 800 600 L 0 600 Z" fill="%23b2d1e5" opacity="0.3"/><circle cx="150" cy="180" r="48" fill="%23b0d0e5" opacity="0.15"/><circle cx="650" cy="130" r="70" fill="%23aac9dd" opacity="0.15"/><path d="M600 380 L 630 360 L 660 380 L 630 400 Z" fill="%238eb9d1" opacity="0.2"/><path d="M200 450 L 220 430 L 240 450 L 220 470 Z" fill="%238eb9d1" opacity="0.2"/></svg>');
+            background-repeat: no-repeat;
+            background-position: bottom;
+            background-size: cover;
+            pointer-events: none;
+        }
+
+        .hero__container {
+            max-width: 1320px;
+            margin: 0 auto;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 2.5rem;
+        }
+
+        .hero__content {
+            flex: 1 1 480px;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(3px);
+            padding: 2rem 2rem 2rem 2rem;
+            border-radius: 2rem;
+            box-shadow: 0 25px 40px -12px rgba(0, 40, 60, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+        }
+
+        /* SEO-friendly H1 */
+        .hero__title {
+            font-size: clamp(2.2rem, 6vw, 3.6rem);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            color: #0b2b3c;
+            margin-bottom: 1rem;
+            text-wrap: balance;
+        }
+
+        .hero__title span {
+            background: linear-gradient(135deg, #1d6f8c, #0f4b66);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .hero__description {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #1d3b4e;
+            max-width: 600px;
+            margin-bottom: 2rem;
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+        }
+
+        /* Search card */
+        .search-card {
+            background: #ffffff;
+            border-radius: 2rem;
+            padding: 1.75rem 1.8rem 1.8rem;
+            box-shadow: 0 12px 30px -8px rgba(0, 30, 50, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            margin-bottom: 1.7rem;
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 0.9rem;
+        }
+
+        .search-field-group {
+            flex: 2 1 210px;
+            min-width: 0;
+        }
+
+        .search-field-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #2e5b73;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: #f5faff;
+            border-radius: 60px;
+            border: 1.5px solid #d3e6f2;
+            transition: 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #1d6f8c;
+            box-shadow: 0 0 0 4px rgba(29, 111, 140, 0.15);
+            background: #ffffff;
+        }
+
+        .input-wrapper i {
+            padding-left: 1.2rem;
+            color: #4f7f98;
+            font-size: 1.1rem;
+        }
+
+        .input-wrapper input,
+        .input-wrapper select {
+            width: 100%;
+            padding: 1rem 1.2rem 1rem 0.7rem;
+            border: none;
+            background: transparent;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #0b2b3c;
+            outline: none;
+            border-radius: 60px;
+            cursor: pointer;
+        }
+
+        .input-wrapper select {
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="%234f7f98" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>');
+            background-repeat: no-repeat;
+            background-position: right 1.2rem center;
+            background-size: 16px;
+            padding-right: 2.5rem;
+        }
+
+        .input-wrapper select option {
+            font-weight: 400;
+        }
+
+        .search-btn {
+            flex: 0 0 auto;
+            background: linear-gradient(145deg, #1a6b88, #0d4d65);
+            border: none;
+            border-radius: 60px;
+            padding: 1rem 2.4rem;
+            font-weight: 700;
+            font-size: 1rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 10px 20px -7px #0a3b4e;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            letter-spacing: 0.01em;
+            white-space: nowrap;
+        }
+
+        .search-btn i {
+            font-size: 1rem;
+        }
+
+        .search-btn:hover {
+            background: linear-gradient(145deg, #0f5b77, #073d52);
+            transform: scale(1.02);
+            box-shadow: 0 14px 25px -8px #0a3b4e;
+        }
+
+        .search-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Popular keywords */
+        .popular-keywords {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem 0.9rem;
+        }
+
+        .popular-keywords span {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #2b5b73;
+            letter-spacing: 0.01em;
+        }
+
+        .keyword-tag {
+            background: #ffffffd9;
+            border: 1px solid #cde0ec;
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #0f4d66;
+            text-decoration: none;
+            transition: 0.15s;
+            backdrop-filter: blur(2px);
+            display: inline-block;
+        }
+
+        .keyword-tag:hover {
+            background: #e2f0f9;
+            border-color: #1d6f8c;
+            color: #0a3b4e;
+            transform: translateY(-1px);
+        }
+
+        /* Trust indicators */
+        .trust-indicators {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.5rem 2rem;
+            margin-top: 1.8rem;
+        }
+
+        .trust-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1f465a;
+            background: rgba(255, 255, 255, 0.55);
+            padding: 0.5rem 1.2rem 0.5rem 0.9rem;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        .trust-item i {
+            font-size: 1.3rem;
+            color: #1b7c9c;
+            width: 1.8rem;
+            text-align: center;
+        }
+
+        .trust-item strong {
+            font-weight: 800;
+            color: #0e3d52;
+            margin-right: 0.15rem;
+        }
+
+        /* Right side graphic — illustration for visual appeal */
+        .hero__illustration {
+            flex: 0 1 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            min-height: 300px;
+        }
+
+        .illustration-card {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(6px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 30px 40px -15px rgba(0, 40, 60, 0.3);
+            transform: rotate(1deg);
+            transition: 0.3s;
+        }
+
+        .illustration-card svg {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 1rem;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 950px) {
+            .hero__container {
+                flex-direction: column-reverse;
+                gap: 1.5rem;
+            }
+
+            .hero__content {
+                flex: 1 1 100%;
+                width: 100%;
+                padding: 1.8rem;
+            }
+
+            .hero__illustration {
+                flex: 0 1 auto;
+                max-width: 280px;
+                margin: 0 auto;
+            }
+
+            .hero {
+                padding-top: 1.5rem;
+                padding-bottom: 3rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero__content {
+                padding: 1.5rem 1.2rem;
+            }
+
+            .search-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-btn {
+                justify-content: center;
+                padding: 1rem 1.5rem;
+            }
+
+            .trust-indicators {
+                gap: 0.8rem;
+            }
+
+            .trust-item {
+                flex: 1 1 100%;
+                justify-content: center;
+            }
+
+            .hero__illustration {
+                display: none;
+            }
+        }
+
+        /* accessibility & focus */
+        a:focus-visible,
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid #1d6f8c;
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero__container">
+            <!-- Left: Content + search + trust -->
+            <div class="hero__content">
+                <!-- Large SEO-friendly H1 -->
+                <h1 id="hero-heading" class="hero__title">
+                    Discover the <span>Best Local Businesses</span> in Kerala
+                </h1>
+                <!-- Supporting description -->
+                <p class="hero__description">
+                    Explore trusted local businesses, restaurants, hotels, service providers and professionals across
+                    Kerala.
+                </p>
+
+                <!-- Search card with business search, location, category, button -->
+                <div class="search-card">
+                    <form class="search-form" action="#" method="get" role="search" aria-label="Business search">
+                        <!-- Business search field -->
+                        <div class="search-field-group">
+                            <label for="business-search">Business or keyword</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-search" aria-hidden="true"></i>
+                                <input type="text" id="business-search" name="q"
+                                    placeholder="e.g. restaurant, plumber, hotel..." autocomplete="off">
+                            </div>
+                        </div>
+
+                        <!-- Location selector -->
+                        <div class="search-field-group">
+                            <label for="location-select">Location</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                                <select id="location-select" name="location" aria-label="Choose location">
+                                    <option value="">All Kerala</option>
+                                    <option value="kochi">Kochi</option>
+                                    <option value="trivandrum">Thiruvananthapuram</option>
+                                    <option value="kozhikode">Kozhikode</option>
+                                    <option value="thrissur">Thrissur</option>
+                                    <option value="kollam">Kollam</option>
+                                    <option value="kannur">Kannur</option>
+                                    <option value="alappuzha">Alappuzha</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Category selector -->
+                        <div class="search-field-group">
+                            <label for="category-select">Category</label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-tag" aria-hidden="true"></i>
+                                <select id="category-select" name="category" aria-label="Choose category">
+                                    <option value="">All categories</option>
+                                    <option value="restaurants">Restaurants & Cafes</option>
+                                    <option value="hotels">Hotels & Resorts</option>
+                                    <option value="health">Health & Wellness</option>
+                                    <option value="services">Home Services</option>
+                                    <option value="shopping">Shopping</option>
+                                    <option value="professionals">Professionals</option>
+                                    <option value="education">Education</option>
+                                    <option value="automotive">Automotive</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Search button -->
+                        <button type="submit" class="search-btn" aria-label="Search businesses">
+                            <i class="fas fa-arrow-right" aria-hidden="true"></i> Search
+                        </button>
+                    </form>
+
+                    <!-- Popular search keywords -->
+                    <div class="popular-keywords">
+                        <span>Popular:</span>
+                        <a href="#" class="keyword-tag">Restaurants in Kochi</a>
+                        <a href="#" class="keyword-tag">Budget hotels</a>
+                        <a href="#" class="keyword-tag">Plumbers near me</a>
+                        <a href="#" class="keyword-tag">Ayurveda clinics</a>
+                        <a href="#" class="keyword-tag">Cafes in Trivandrum</a>
+                        <a href="#" class="keyword-tag">Home tutors</a>
+                    </div>
+                </div>
+
+                <!-- Trust indicators -->
+                <div class="trust-indicators">
+                    <div class="trust-item">
+                        <i class="fas fa-check-circle" aria-hidden="true"></i>
+                        <span><strong>12,500+</strong> verified businesses</span>
+                    </div>
+                    <div class="trust-item">
+                        <i class="fas fa-star" aria-hidden="true"></i>
+                        <span><strong>4.8</strong> average rating</span>
+                    </div>
+                    <div class="trust-item">
+                        <i class="fas fa-users" aria-hidden="true"></i>
+                        <span><strong>1M+</strong> happy users</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right side illustration (attractive) -->
+            <div class="hero__illustration" aria-hidden="true">
+                <div class="illustration-card">
+                    <!-- Abstract illustrated map / local business vibe -->
+                    <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="150" cy="150" r="120" fill="url(#gradCircle)" fill-opacity="0.2" />
+                        <circle cx="150" cy="150" r="90" stroke="#1b7c9c" stroke-width="1.2" stroke-dasharray="6 6"
+                            opacity="0.5" />
+                        <!-- buildings -->
+                        <rect x="65" y="130" width="28" height="55" rx="4" fill="#206f8a" opacity="0.75" />
+                        <rect x="105" y="110" width="32" height="75" rx="4" fill="#2c839b" opacity="0.8" />
+                        <rect x="150" y="120" width="26" height="65" rx="4" fill="#1e6a84" opacity="0.75" />
+                        <rect x="185" y="140" width="30" height="45" rx="4" fill="#318da6" opacity="0.7" />
+                        <rect x="225" y="150" width="20" height="35" rx="4" fill="#19657d" opacity="0.7" />
+                        <!-- windows dots -->
+                        <circle cx="76" cy="145" r="2.2" fill="#e1f0f7" />
+                        <circle cx="76" cy="155" r="2.2" fill="#e1f0f7" />
+                        <circle cx="116" cy="125" r="2.2" fill="#e1f0f7" />
+                        <circle cx="128" cy="125" r="2.2" fill="#e1f0f7" />
+                        <circle cx="116" cy="140" r="2.2" fill="#e1f0f7" />
+                        <circle cx="159" cy="135" r="2.2" fill="#e1f0f7" />
+                        <circle cx="196" cy="155" r="2.2" fill="#e1f0f7" />
+                        <!-- trees / location pins -->
+                        <circle cx="90" cy="95" r="12" fill="#479e7a" opacity="0.45" />
+                        <circle cx="190" cy="85" r="14" fill="#3f9c80" opacity="0.4" />
+                        <path d="M150 80 L 153 95 L 147 95 L 150 80 Z" fill="#da7a4b" opacity="0.9" />
+                        <circle cx="150" cy="78" r="5" fill="#da7a4b" opacity="0.9" />
+                        <!-- small dots / stars -->
+                        <circle cx="45" cy="200" r="3" fill="#5c9eb3" opacity="0.5" />
+                        <circle cx="250" cy="210" r="4" fill="#5c9eb3" opacity="0.4" />
+                        <path
+                            d="M260 90 L 263 98 L 271 98 L 265 103 L 268 111 L 260 106 L 252 111 L 255 103 L 249 98 L 257 98 Z"
+                            fill="#d9a066" opacity="0.6" />
+                        <defs>
+                            <radialGradient id="gradCircle" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#b3dff5" />
+                                <stop offset="100%" stop-color="#8cc2dd" stop-opacity="0.1" />
+                            </radialGradient>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- No extra scripts needed; purely visual + semantic -->
+</body>
+
+</html>

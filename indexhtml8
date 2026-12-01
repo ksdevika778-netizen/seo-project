@@ -1,0 +1,94 @@
+# Digital Marketing Management Section
+
+> **⚠️ SIMULATION NOTICE:** All figures, metrics, campaigns, and performance data below are **sample/simulated data** created for demonstration and template purposes only. They do not represent real analytics from any live account. Replace with actual data from your analytics tools (e.g., GA4, Google Ads, Meta Business Suite) before use in decision-making.
+
+---
+
+## A. Marketing Dashboard
+
+**Reporting Period (Simulated):** January 1 – March 31, 2026
+**Data Source (Simulated):** GA4-style analytics, CRM enquiry log, WhatsApp Business click tracking, call-tracking platform
+
+### Key Performance Metrics
+
+| # | Metric | Jan 2026 | Feb 2026 | Mar 2026 | Q1 Total / Avg | MoM Trend |
+|---|--------|----------|----------|----------|----------------|-----------|
+| 1 | Website Sessions | 18,420 | 19,850 | 22,310 | **60,580** | ▲ +12.4% |
+| 2 | Organic Traffic | 7,210 | 7,940 | 9,120 | **24,270** (40.1%) | ▲ +14.9% |
+| 3 | Direct Traffic | 4,180 | 4,320 | 4,690 | **13,190** (21.8%) | ▲ +8.6% |
+| 4 | Referral Traffic | 1,950 | 2,110 | 2,380 | **6,440** (10.6%) | ▲ +12.8% |
+| 5 | Social Traffic | 3,460 | 3,720 | 4,150 | **11,330** (18.7%) | ▲ +11.6% |
+| 6 | Total Enquiries | 412 | 448 | 521 | **1,381** | ▲ +16.3% |
+| 7 | WhatsApp Clicks | 684 | 742 | 865 | **2,291** | ▲ +16.6% |
+| 8 | Phone Clicks | 318 | 341 | 389 | **1,048** | ▲ +14.1% |
+| 9 | Email Clicks | 226 | 248 | 271 | **745** | ▲ +10.1% |
+| 10 | Newsletter Signups | 142 | 158 | 187 | **487** | ▲ +18.4% |
+| 11 | Landing Page Conversions | 196 | 214 | 249 | **659** | ▲ +16.4% |
+
+### Derived KPIs (Simulated)
+
+| KPI | Calculation | Q1 Value |
+|-----|-------------|----------|
+| Overall Session-to-Enquiry Rate | 1,381 ÷ 60,580 | **2.28%** |
+| Landing Page Conversion Rate | 659 ÷ 60,580 | **1.09%** |
+| Enquiry-to-LP-Conversion Ratio | 1,381 ÷ 659 | **2.10x** |
+| WhatsApp Share of Direct Contact | 2,291 ÷ (2,291+1,048+745) | **56.1%** |
+| Social Share of Total Traffic | 11,330 ÷ 60,580 | **18.7%** |
+| Organic Share of Total Traffic | 24,270 ÷ 60,580 | **40.1%** |
+
+### Dashboard Notes
+- Traffic mix (Simulated): Organic 40.1% · Direct 21.8% · Social 18.7% · Referral 10.6% · other/paid remainder ~8.8%.
+- WhatsApp is the dominant contact channel (56.1% of tracked contact clicks) — prioritize WhatsApp Business API response SLAs.
+- All channel metrics show consistent MoM growth; March is the strongest month across every metric.
+
+---
+
+## B. Campaign Management
+
+### Campaign Register (8 Campaigns — Simulated Records)
+
+| # | Campaign Name | Platform | Objective | Budget (Simulated) | Start Date | End Date | Target Audience | Landing Page | Target Keywords | UTM Campaign Parameter |
+|---|---------------|----------|-----------|--------------------|------------|----------|-----------------|--------------|-----------------|------------------------|
+| 1 | `GSearch_Brand_LeadGen_Q1` | Google Search Ads | Lead generation | $3,500/mo | 2026-01-05 | 2026-03-31 | Brand + high-intent searchers, metro cities, 25–55 | `/lp/free-consultation` | "best [service] near me", "[brand name]", "[service] pricing" | `utm_campaign=gsearch_brand_leadgen_q1` |
+| 2 | `GDisplay_Retarget_Awareness_Q1` | Google Display Ads | Awareness / retargeting | $1,800/mo | 2026-01-10 | 2026-03-31 | Site visitors (30-day window), lookalike audiences | `/lp/why-us` | N/A (contextual + audience targeting) | `utm_campaign=gdisplay_retarget_q1` |
+| 3 | `SocialAds_LeadGen_Meta_Q1` | Social Media Ads (Meta) | Lead generation | $2,600/mo | 2026-01-12 | 2026-03-31 | Interest + lookalike, 28–50, tier-1/2 cities | `/lp/lead-magnet-guide` | N/A (interest targeting) | `utm_campaign=socialads_leadgen_meta_q1` |
+| 4 | `FB_LeadForm_Spring_Q1` | Facebook Campaigns | Lead capture (instant forms) | $1,500/mo | 2026-02-01 | 2026-03-31 | Broad + lookalike 1–3%, 30–55 | `/lp/spring-offer` | N/A | `utm_campaign=fb_leadform_spring_q1` |
+| 5 | `IG_Reels_Traffic_Q1` | Instagram Campaigns | Traffic + profile visits | $1,200/mo | 2026-01-15 | 2026-03-31 | 22–40, interest-based, Reels viewers | `/lp/instagram-offer` | N/A (hashtag/interest) | `utm_campaign=ig_reels_traffic_q1` |
+| 6 | `Email_Nurture_Welcome_Q1` | Email Marketing | Nurture + conversion | $400/mo (tooling) | 2026-01-01 | 2026-03-31 | New subscribers, past enquiries, segmented list | `/lp/newsletter-welcome` | N/A | `utm_campaign=email_nurture_welcome_q1` |
+| 7 | `WhatsApp_Broadcast_Offers_Q1` | WhatsApp Marketing | Re-engagement + offers | $300/mo (API) | 2026-01-20 | 2026-03-31 | Opt-in contacts, past customers, segmented by tag | `/lp/whatsapp-offer` | N/A | `utm_campaign=whatsapp_broadcast_offers_q1` |
+| 8 | `Content_Blog_SEO_Q1` | Content Marketing | Organic traffic + authority | $900/mo (content) | 2026-01-01 | 2026-03-31 | Organic searchers, top-funnel researchers | `/blog/` + `/lp/guide-download` | "[how-to] guides", "[industry] trends 2026", "best [category]" | `utm_campaign=content_blog_seo_q1` |
+
+### Campaign Field Definitions
+- **Campaign name:** Unique internal identifier (snake_case recommended for consistency with UTM).
+- **Platform:** Ad network or channel where the campaign runs.
+- **Objective:** Primary KPI the campaign optimizes for (awareness, traffic, leads, conversions).
+- **Budget:** Simulated monthly spend (replace with actual allocated budget).
+- **Start/End date:** Flight dates (YYYY-MM-DD).
+- **Target audience:** Demographic, geographic, interest, or behavioral targeting.
+- **Landing page:** Destination URL path (append UTMs).
+- **Target keywords:** For search/content campaigns; mark N/A for audience-based channels.
+- **UTM campaign parameter:** Consistent naming for attribution in GA4/CRM.
+
+### Simulated Campaign Performance Snapshot (Q1)
+
+| Campaign | Spend (Sim.) | Leads (Sim.) | CPL (Sim.) | Notes |
+|----------|--------------|--------------|------------|-------|
+| GSearch_Brand_LeadGen_Q1 | $10,500 | 214 | $49.07 | Highest lead volume |
+| GDisplay_Retarget_Awareness_Q1 | $5,400 | 38 | $142.11 | Awareness-led; low direct CPL expected |
+| SocialAds_LeadGen_Meta_Q1 | $7,800 | 126 | $61.90 | Strong lookalike performance |
+| FB_LeadForm_Spring_Q1 | $4,500 | 88 | $51.14 | Instant forms lower friction |
+| IG_Reels_Traffic_Q1 | $3,600 | 41 | $87.80 | Traffic objective; leads secondary |
+| Email_Nurture_Welcome_Q1 | $1,200 | 92 | $13.04 | Lowest CPL (owned channel) |
+| WhatsApp_Broadcast_Offers_Q1 | $900 | 74 | $12.16 | Highest engagement rate (sim.) |
+| Content_Blog_SEO_Q1 | $2,700 | 47 | $57.45 | Compounding organic asset |
+
+**Total Simulated Spend:** $36,600 · **Total Simulated Leads:** 720 · **Blended CPL:** ~$50.83
+
+### UTM Naming Convention (Standard)
+```
+?utm_source={platform}&utm_medium={channel}&utm_campaign={campaign_name}&utm_content={ad_variant}&utm_term={keyword}
+```
+Example (Simulated): `?utm_source=google&utm_medium=cpc&utm_campaign=gsearch_brand_leadgen_q1&utm_term=best+service+near+me`
+
+---
+

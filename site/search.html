@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Explore Businesses — Kerala Local Finder</title>
+    <meta name="description" content="Search and filter verified local businesses across all 14 districts of Kerala." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
+</head>
+
+<body>
+    <div id="klf-header"></div>
+
+    <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+        <div class="container">
+            <ol class="breadcrumb">
+                <li><a href="index.html">Home</a></li>
+                <li aria-current="page">Explore Directory</li>
+            </ol>
+        </div>
+    </nav>
+
+    <section class="page-hero">
+        <div class="container">
+            <span class="section-tag">Explore Kerala</span>
+            <h1>Search Local Businesses</h1>
+            <p>Filter by keyword, category, district, verification status, or opening hours.</p>
+
+            <form class="filter-bar" id="filterForm">
+                <input type="search" id="qInput" class="filter-input" placeholder="Search business name, service, or city..." />
+                <select id="catSelect" class="filter-select">
+                    <option value="">All Categories</option>
+                </select>
+                <select id="distSelect" class="filter-select">
+                    <option value="">All 14 Districts</option>
+                </select>
+                <label class="filter-check">
+                    <input type="checkbox" id="verifiedOnly" /> Verified only
+                </label>
+                <label class="filter-check">
+                    <input type="checkbox" id="openNowOnly" /> Open now
+                </label>
+                <button type="button" id="resetFilters" class="btn btn-ghost">Reset</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container">
+            <div class="section-head">
+                <h2 id="resultsCount">All Businesses</h2>
+                <a href="featured.html" class="link-arrow">View featured directory →</a>
+            </div>
+            <div class="grid-3" id="searchResultsGrid"></div>
+        </div>
+    </section>
+
+    <div id="klf-footer"></div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/components.js"></script>
+    <script src="assets/js/layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const qInput = document.getElementById('qInput');
+            const catSelect = document.getElementById('catSelect');
+            const distSelect = document.getElementById('distSelect');
+            const verifiedOnly = document.getElementById('verifiedOnly');
+            const openNowOnly = document.getElementById('openNowOnly');
+            const grid = document.getElementById('searchResultsGrid');
+            const countEl = document.getElementById('resultsCount');
+
+            KLF.categories.forEach(c => {
+                const o = document.createElement('option');
+                o.value = c.slug;
+                o.textContent = c.name;
+                catSelect.appendChild(o);
+            });
+            KLF.districts.forEach(d => {
+                const o = document.createElement('option');
+                o.value = d.slug;
+                o.textContent = d.name;
+                distSelect.appendChild(o);
+            });
+
+            const params = new URLSearchParams(location.search);
+            if (params.get('q')) qInput.value = params.get('q');
+            if (params.get('category')) {
+                const rawCat = params.get('category').toLowerCase();
+                const foundCat = KLF.categories.find(c => c.slug === rawCat || c.name.toLowerCase() === rawCat);
+                catSelect.value = foundCat ? foundCat.slug : rawCat;
+            }
+            if (params.get('district')) {
+                const rawDist = params.get('district').toLowerCase();
+                const foundDist = KLF.districts.find(d => d.slug === rawDist || d.name.toLowerCase() === rawDist || d.city.toLowerCase() === rawDist);
+                distSelect.value = foundDist ? foundDist.slug : rawDist;
+            }
+
+            const allBiz = [...KLF.businesses, ...KLF.recentBusinesses];
+
+            function applyFilters() {
+                const q = qInput.value.trim().toLowerCase();
+                const cat = catSelect.value;
+                const dist = distSelect.value;
+                const ver = verifiedOnly.checked;
+                const open = openNowOnly.checked;
+
+                const filtered = allBiz.filter(b => {
+                    if (q) {
+                        const hay = `${b.name} ${b.category} ${b.district} ${b.desc}`.toLowerCase();
+                        if (!hay.includes(q)) return false;
+                    }
+                    if (cat && b.categorySlug !== cat) return false;
+                    if (dist && b.districtSlug !== dist) return false;
+                    if (ver && !b.verified) return false;
+                    if (open && !getOpenStatus(b.hours).open) return false;
+                    return true;
+                });
+
+                countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'Business' : 'Businesses'} Found`;
+                grid.innerHTML = filtered.length
+                    ? filtered.map(b => businessCard(b, false)).join('')
+                    : `<div class="empty-state"><p>No businesses match your current filters. Try clearing one of the filters.</p></div>`;
+            }
+
+            [qInput, catSelect, distSelect, verifiedOnly, openNowOnly].forEach(el => {
+                el.addEventListener('input', applyFilters);
+                el.addEventListener('change', applyFilters);
+            });
+
+            document.getElementById('resetFilters').addEventListener('click', () => {
+                qInput.value = '';
+                catSelect.value = '';
+                distSelect.value = '';
+                verifiedOnly.checked = false;
+                openNowOnly.checked = false;
+                applyFilters();
+            });
+
+            applyFilters();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,686 @@
+# Admin Dashboard, Business Management & SEO Control Center
+
+Below is a complete frontend-only demonstration build using **HTML, CSS, and Vanilla JavaScript** — no frameworks, no
+fake authentication, no backend claims.
+
+> **⚠️ DEMONSTRATION NOTICE**
+> This is a **frontend-only demo**. There is **no authentication, authorization, or data protection**. `localStorage`
+here is a demo persistence layer only — it does **not** secure private information and must never be treated as access
+control. Editing SEO metadata, redirects, or sitemap entries **does not modify any real HTML files or server
+configuration**. All exports are downloads you must apply manually.
+
+---
+
+## 1. File Structure
+
+```
+admin-demo/
+├── index.html
+├── css/
+│ └── styles.css
+├── js/
+│ ├── data.js ← initial seed dataset
+│ ├── store.js ← localStorage persistence layer
+│ ├── dashboard.js ← overview cards + SVG charts
+│ ├── businesses.js ← CRUD, filter, CSV import/export
+│ ├── seo.js ← SEO page inventory
+│ ├── redirects.js ← redirect manager
+│ ├── sitemap.js ← sitemap manager
+│ ├── content.js ← content manager
+│ ├── backup.js ← JSON import/export + reset
+│ └── app.js ← navigation/router bootstrap
+└── README.md
+```
+
+---
+
+## 2. `index.html`
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Demo — Dashboard, Business & SEO Control Center</title>
+    <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+    <div class="demo-banner">
+        DEMO ONLY — frontend demonstration. No authentication, no server control.
+        localStorage is a demo layer, NOT a security mechanism.
+    </div>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <h1 class="brand">Admin Demo</h1>
+            <nav id="mainNav">
+                <button class="nav-btn active" data-view="dashboard">📊 Dashboard</button>
+                <button class="nav-btn" data-view="businesses">🏢 Businesses</button>
+                <button class="nav-btn" data-view="seo">🔍 SEO Control Center</button>
+                <button class="nav-btn" data-view="redirects">↪️ Redirect Manager</button>
+                <button class="nav-btn" data-view="sitemap">🗺️ Sitemap Manager</button>
+                <button class="nav-btn" data-view="content">📝 Content Manager</button>
+                <button class="nav-btn" data-view="backup">💾 Backup & Restore</button>
+            </nav>
+        </aside>
+
+        <main class="content">
+            <section id="view-dashboard" class="view active">
+                <h2>Dashboard Overview</h2>
+                <p class="muted">All figures are simulated demo data.</p>
+                <div id="summaryCards" class="card-grid"></div>
+                <div class="chart-row">
+                    <div class="chart-box">
+                        <h3>Listings by Status</h3>
+                        <div id="chartStatus" class="svg-chart"></div>
+                    </div>
+                    <div class="chart-box">
+                        <h3>Listings by Category (top 6)</h3>
+                        <div id="chartCategory" class="svg-chart"></div>
+                    </div>
+                </div>
+                <div class="chart-row">
+                    <div class="chart-box">
+                        <h3>Enquiries — last 6 months (demo)</h3>
+                        <div id="chartEnquiries" class="svg-chart"></div>
+                    </div>
+                    <div class="chart-box">
+                        <h3>SEO Page Content Status</h3>
+                        <div id="chartSeo" class="svg-chart"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-businesses" class="view">
+                <h2>Business Management</h2>
+                <div class="toolbar">
+                    <input id="bizSearch" type="search" placeholder="Search name / category / district…" />
+                    <select id="bizDistrict">
+                        <option value="">All districts</option>
+                    </select>
+                    <select id="bizCategory">
+                        <option value="">All categories</option>
+                    </select>
+                    <select id="bizStatus">
+                        <option value="">All statuses</option>
+                        <option value="active">Active</option>
+                        <option value="pending">Pending</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                    <button id="bizAddBtn" class="btn primary">+ Add Business</button>
+                    <button id="bizImportBtn" class="btn">Import CSV</button>
+                    <button id="bizExportBtn" class="btn">Export CSV</button>
+                    <input type="file" id="bizImportFile" accept=".csv" hidden />
+                </div>
+                <div class="table-wrap">
+                    <table id="bizTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>District</th>
+                                <th>Status</th>
+                                <th>Featured</th>
+                                <th>Contact</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <p id="bizEmpty" class="muted" hidden>No businesses match the current filters.</p>
+            </section>
+
+            <section id="view-seo" class="view">
+                <h2>SEO Control Center</h2>
+                <div class="notice">
+                    Editing metadata here updates only the demo dataset. Export the CSV and apply
+                    changes to your static HTML source files manually. This dashboard does NOT write
+                    to HTML files.
+                </div>
+                <div class="toolbar">
+                    <button id="seoExportBtn" class="btn">Export SEO Records (CSV)</button>
+                </div>
+                <div class="table-wrap">
+                    <table id="seoTable">
+                        <thead>
+                            <tr>
+                                <th>Page URL</th>
+                                <th>Title</th>
+                                <th>Meta Description</th>
+                                <th>H1</th>
+                                <th>Canonical</th>
+                                <th>Indexable</th>
+                                <th>Schema</th>
+                                <th>Sitemap</th>
+                                <th>Content Status</th>
+                                <th>Last Reviewed</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="view-redirects" class="view">
+                <h2>Redirect Manager</h2>
+                <div class="notice">
+                    Saving a redirect record here does NOT configure a server redirect. Export the CSV
+                    and implement redirects at your host (examples below).
+                </div>
+                <div class="toolbar">
+                    <button id="redirAddBtn" class="btn primary">+ Add Redirect</button>
+                    <button id="redirExportBtn" class="btn">Export Redirects (CSV)</button>
+                    <button id="redirExportNginx" class="btn">Download Nginx Example</button>
+                    <button id="redirExportApache" class="btn">Download .htaccess Example</button>
+                </div>
+                <div class="table-wrap">
+                    <table id="redirTable">
+                        <thead>
+                            <tr>
+                                <th>Old URL</th>
+                                <th>New URL</th>
+                                <th>Type</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="view-sitemap" class="view">
+                <h2>Sitemap Manager</h2>
+                <div class="notice">
+                    Exported XML sitemap is a downloadable file. Upload it to your host to publish it.
+                    noindex entries are excluded automatically.
+                </div>
+                <div class="toolbar">
+                    <input id="sitemapNewUrl" type="url" placeholder="https://example.com/new-page" />
+                    <button id="sitemapAddBtn" class="btn primary">Add URL</button>
+                    <button id="sitemapExportBtn" class="btn">Export XML Sitemap</button>
+                </div>
+                <div class="table-wrap">
+                    <table id="sitemapTable">
+                        <thead>
+                            <tr>
+                                <th>URL</th>
+                                <th>Indexable</th>
+                                <th>In Sitemap</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <h3>Excluded URLs (noindex — not exported)</h3>
+                <ul id="sitemapExcluded" class="excluded-list"></ul>
+            </section>
+
+            <section id="view-content" class="view">
+                <h2>Content Manager</h2>
+                <div class="toolbar">
+                    <button id="contentAddArticle" class="btn primary">+ Add Article</button>
+                    <button id="contentAddPage" class="btn">+ Add Page</button>
+                    <button id="contentExportBtn" class="btn">Export Content CSV</button>
+                </div>
+                <div class="table-wrap">
+                    <table id="contentTable">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Title</th>
+                                <th>Target Keyword</th>
+                                <th>Meta Title</th>
+                                <th>Meta Description</th>
+                                <th>Status</th>
+                                <th>Publish Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                <h3>Editorial Calendar (demo)</h3>
+                <ul id="calendarList" class="calendar-list"></ul>
+            </section>
+
+            <section id="view-backup" class="view">
+                <h2>Backup & Restore</h2>
+                <div class="backup-grid">
+                    <div class="backup-card">
+                        <h3>Export application data</h3>
+                        <p class="muted">Download the entire demo dataset as JSON.</p>
+                        <button id="backupExportJson" class="btn primary">Download JSON</button>
+                    </div>
+                    <div class="backup-card">
+                        <h3>Import application data</h3>
+                        <p class="muted">Restore from a previously exported JSON file.</p>
+                        <input type="file" id="backupImportFile" accept=".json" />
+                        <button id="backupImportBtn" class="btn">Import JSON</button>
+                    </div>
+                    <div class="backup-card">
+                        <h3>Download CSV reports</h3>
+                        <button id="reportBusinesses" class="btn">Businesses CSV</button>
+                        <button id="reportSeo" class="btn">SEO CSV</button>
+                        <button id="reportRedirects" class="btn">Redirects CSV</button>
+                    </div>
+                    <div class="backup-card danger">
+                        <h3>Restore / reset demo data</h3>
+                        <p class="muted">Wipes localStorage and reloads the original seed dataset.</p>
+                        <button id="backupReset" class="btn danger">Reset Demo Data</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Business form modal -->
+    <div id="bizModal" class="modal" hidden>
+        <div class="modal-inner">
+            <h3 id="bizModalTitle">Add Business</h3>
+            <form id="bizForm" class="form-grid">
+                <input type="hidden" id="bizId" />
+                <label>Name <input id="bizName" required /></label>
+                <label>Category <input id="bizCategoryInput" required /></label>
+                <label>District <input id="bizDistrictInput" required /></label>
+                <label>Phone <input id="bizPhone" /></label>
+                <label>Status
+                    <select id="bizStatusInput">
+                        <option>active</option>
+                        <option>pending</option>
+                        <option>inactive</option>
+                    </select>
+                </label>
+                <label>Featured
+                    <select id="bizFeaturedInput">
+                        <option value="false">No</option>
+                        <option value="true">Yes</option>
+                    </select>
+                </label>
+                <div class="modal-actions">
+                    <button type="button" id="bizCancel" class="btn">Cancel</button>
+                    <button type="submit" class="btn primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Generic prompt modal reused for other editors -->
+    <div id="promptModal" class="modal" hidden>
+        <div class="modal-inner">
+            <h3 id="promptTitle">Edit</h3>
+            <form id="promptForm" class="form-grid"></form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/businesses.js"></script>
+    <script src="js/seo.js"></script>
+    <script src="js/redirects.js"></script>
+    <script src="js/sitemap.js"></script>
+    <script src="js/content.js"></script>
+    <script src="js/backup.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>
+```
+
+---
+
+## 3. `css/styles.css`
+
+```css
+:root {
+--bg:#0f172a; --panel:#111c33; --panel-2:#16233f; --border:#233252;
+--text:#e2e8f0; --muted:#94a3b8; --accent:#3b82f6; --accent-2:#22d3ee;
+--danger:#ef4444; --ok:#22c55e; --warn:#f59e0b;
+--radius:10px; --shadow:0 4px 18px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;
+background:var(--bg);color:var(--text);font-size:14px}
+.demo-banner{background:#422006;color:#fde68a;padding:8px 16px;font-size:12px;
+text-align:center;border-bottom:1px solid #92400e}
+.layout{display:flex;min-height:calc(100vh - 36px)}
+.sidebar{width:240px;background:var(--panel);padding:16px;border-right:1px solid var(--border);
+flex-shrink:0}
+.brand{font-size:18px;margin:0 0 16px}
+#mainNav{display:flex;flex-direction:column;gap:6px}
+.nav-btn{background:transparent;border:1px solid transparent;color:var(--text);
+text-align:left;padding:10px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+.nav-btn:hover{background:var(--panel-2)}
+.nav-btn.active{background:var(--accent);color:#fff}
+.content{flex:1;padding:24px;overflow-x:auto}
+.view{display:none}
+.view.active{display:block}
+h2{margin-top:0}
+.muted{color:var(--muted)}
+.notice{background:#1e3a5f;border-left:4px solid var(--accent-2);padding:10px 14px;
+border-radius:6px;margin:10px 0 16px;font-size:12.5px;color:#c7e7f5}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.toolbar input,.toolbar select{padding:8px 10px;background:var(--panel-2);
+border:1px solid var(--border);color:var(--text);border-radius:6px;font-size:13px}
+.btn{background:var(--panel-2);color:var(--text);border:1px solid var(--border);
+padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+.btn:hover{background:var(--border)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+.table-wrap{overflow-x:auto;background:var(--panel);border-radius:var(--radius);
+border:1px solid var(--border);box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:var(--panel-2);font-weight:600;white-space:nowrap}
+tr:hover td{background:#16233f}
+td .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px}
+.badge.ok{background:#14532d;color:#86efac}
+.badge.warn{background:#4a2c05;color:#fcd34d}
+.badge.err{background:#4c0519;color:#fda4af}
+.badge.info{background:#1e3a5f;color:#93c5fd}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+gap:12px;margin-bottom:20px}
+.card{background:var(--panel);padding:16px;border-radius:var(--radius);
+border:1px solid var(--border);box-shadow:var(--shadow)}
+.card .label{font-size:12px;color:var(--muted)}
+.card .value{font-size:26px;font-weight:700;margin-top:4px}
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:1000px){.chart-row{grid-template-columns:1fr}}
+.chart-box{background:var(--panel);padding:14px;border-radius:var(--radius);
+border:1px solid var(--border);box-shadow:var(--shadow)}
+.chart-box h3{margin:0 0 12px;font-size:14px}
+.svg-chart svg{width:100%;height:auto}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;
+align-items:center;justify-content:center;z-index:1000;padding:16px}
+.modal[hidden]{display:none}
+.modal-inner{background:var(--panel);padding:20px;border-radius:var(--radius);
+border:1px solid var(--border);width:min(560px,100%);max-height:90vh;overflow:auto}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-grid label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:4px}
+.form-grid input,.form-grid select,.form-grid textarea{
+padding:8px 10px;background:var(--panel-2);border:1px solid var(--border);
+color:var(--text);border-radius:6px;font-size:13px}
+.form-grid .full{grid-column:1/-1}
+.modal-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--panel-2);
+border:1px solid var(--border);padding:12px 18px;border-radius:8px;
+box-shadow:var(--shadow);font-size:13px;z-index:2000}
+.backup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.backup-card{background:var(--panel);padding:16px;border-radius:var(--radius);
+border:1px solid var(--border);box-shadow:var(--shadow)}
+.backup-card.danger{border-color:var(--danger)}
+.backup-card h3{margin-top:0;font-size:14px}
+.calendar-list,.excluded-list{list-style:none;padding:0;margin:0}
+.calendar-list li,.excluded-list li{background:var(--panel);padding:8px 12px;
+border:1px solid var(--border);border-radius:6px;margin-bottom:6px;font-size:12.5px}
+```
+
+---
+
+## 4. `js/data.js` — Seed dataset
+
+```js
+// SIMULATED SEED DATA — replace with your own dataset.
+window.SEED_DATA = {
+businesses: [
+{ id:"b1", name:"Alpha Cafe", category:"Food & Drink", district:"Central", status:"active", featured:true,
+phone:"555-0101" },
+{ id:"b2", name:"Beta Bakery", category:"Food & Drink", district:"Central", status:"active", featured:false,
+phone:"555-0102" },
+{ id:"b3", name:"Gamma Fitness", category:"Health", district:"North", status:"active", featured:true, phone:"555-0103"
+},
+{ id:"b4", name:"Delta Plumbing", category:"Services", district:"North", status:"pending", featured:false,
+phone:"555-0104" },
+{ id:"b5", name:"Epsilon Books", category:"Retail", district:"South", status:"active", featured:false, phone:"555-0105"
+},
+{ id:"b6", name:"Zeta Salon", category:"Beauty", district:"South", status:"inactive", featured:false, phone:"555-0106"
+},
+{ id:"b7", name:"Eta Auto Repair", category:"Services", district:"East", status:"active", featured:true,
+phone:"555-0107" },
+{ id:"b8", name:"Theta Travel", category:"Travel", district:"East", status:"active", featured:false, phone:"555-0108" },
+{ id:"b9", name:"Iota Clinic", category:"Health", district:"West", status:"pending", featured:false, phone:"555-0109" },
+{ id:"b10", name:"Kappa Studio", category:"Retail", district:"West", status:"active", featured:true, phone:"555-0110" }
+],
+
+seo: [
+{ id:"s1", url:"https://example.com/", title:"Home — Example", description:"Find local businesses.", h1:"Welcome",
+canonical:"https://example.com/", indexable:"yes", schema:"Organization", sitemap:"yes", contentStatus:"published",
+lastReviewed:"2026-03-01" },
+{ id:"s2", url:"https://example.com/about", title:"About Us", description:"Learn about our mission.", h1:"About",
+canonical:"https://example.com/about", indexable:"yes", schema:"AboutPage", sitemap:"yes", contentStatus:"published",
+lastReviewed:"2026-02-20" },
+{ id:"s3", url:"https://example.com/contact", title:"Contact Us", description:"Get in touch.", h1:"Contact",
+canonical:"https://example.com/contact", indexable:"yes", schema:"ContactPage", sitemap:"yes",
+contentStatus:"published", lastReviewed:"2026-02-25" },
+{ id:"s4", url:"https://example.com/blog", title:"Blog", description:"Latest articles.", h1:"Blog",
+canonical:"https://example.com/blog", indexable:"yes", schema:"Blog", sitemap:"yes", contentStatus:"published",
+lastReviewed:"2026-03-10" },
+{ id:"s5", url:"https://example.com/blog/local-seo-tips", title:"Local SEO Tips", description:"Boost local visibility.",
+h1:"Local SEO Tips", canonical:"https://example.com/blog/local-seo-tips", indexable:"yes", schema:"Article",
+sitemap:"yes", contentStatus:"draft", lastReviewed:"2026-03-15" },
+{ id:"s6", url:"https://example.com/listing/alpha-cafe", title:"Alpha Cafe", description:"Cafe in Central district.",
+h1:"Alpha Cafe", canonical:"https://example.com/listing/alpha-cafe", indexable:"yes", schema:"LocalBusiness",
+sitemap:"yes", contentStatus:"published", lastReviewed:"2026-03-05" },
+{ id:"s7", url:"https://example.com/staging-page", title:"Staging", description:"Internal only.", h1:"Staging",
+canonical:"https://example.com/staging-page", indexable:"no", schema:"none", sitemap:"no", contentStatus:"noindex",
+lastReviewed:"2026-01-10" }
+],
+
+redirects: [
+{ id:"r1", oldUrl:"https://example.com/old-contact", newUrl:"https://example.com/contact", type:301, reason:"Page
+renamed", status:"active" },
+{ id:"r2", oldUrl:"https://example.com/old-about", newUrl:"https://example.com/about", type:301, reason:"URL
+restructure", status:"active" },
+{ id:"r3", oldUrl:"https://example.com/promo-2024", newUrl:"https://example.com/", type:302, reason:"Seasonal campaign
+ended", status:"inactive" }
+],
+
+sitemap: [
+{ id:"m1", url:"https://example.com/", indexable:true },
+{ id:"m2", url:"https://example.com/about", indexable:true },
+{ id:"m3", url:"https://example.com/contact", indexable:true },
+{ id:"m4", url:"https://example.com/blog", indexable:true },
+{ id:"m5", url:"https://example.com/blog/local-seo-tips", indexable:true },
+{ id:"m6", url:"https://example.com/listing/alpha-cafe", indexable:true },
+{ id:"m7", url:"https://example.com/staging-page", indexable:false }
+],
+
+content: [
+{ id:"c1", type:"article", title:"10 Local SEO Tips", targetKeyword:"local seo tips", metaTitle:"10 Local SEO Tips for
+Small Business", metaDescription:"Actionable local SEO tips.", status:"published", publishDate:"2026-03-15" },
+{ id:"c2", type:"article", title:"How to Rank in 2026", targetKeyword:"rank in 2026", metaTitle:"How to Rank in 2026",
+metaDescription:"Search ranking guide.", status:"draft", publishDate:"2026-04-01" },
+{ id:"c3", type:"page", title:"Services Overview", targetKeyword:"local services", metaTitle:"Our Services",
+metaDescription:"Discover our services.", status:"published", publishDate:"2026-02-10" }
+],
+
+enquiries: [32, 41, 38, 52, 47, 61], // last 6 months, demo
+demoConversions: 128
+};
+```
+
+---
+
+## 5. `js/store.js` — persistence
+
+```js
+// localStorage is a DEMO persistence layer only. It provides NO security.
+const STORE_KEY = "admin_demo_v1";
+
+const Store = {
+state: null,
+
+load() {
+try {
+const raw = localStorage.getItem(STORE_KEY);
+this.state = raw ? JSON.parse(raw) : structuredClone(window.SEED_DATA);
+} catch {
+this.state = structuredClone(window.SEED_DATA);
+}
+if (!this.state) this.state = structuredClone(window.SEED_DATA);
+return this.state;
+},
+
+save() {
+localStorage.setItem(STORE_KEY, JSON.stringify(this.state));
+},
+
+reset() {
+this.state = structuredClone(window.SEED_DATA);
+this.save();
+},
+
+replaceState(newState) {
+this.state = newState;
+this.save();
+},
+
+nextId(prefix) {
+return prefix + "_" + Math.random().toString(36).slice(2, 8);
+}
+};
+
+// --- small shared helpers ---
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+function toast(msg) {
+const t = $("#toast");
+t.textContent = msg;
+t.hidden = false;
+clearTimeout(t._timer);
+t._timer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+function download(filename, content, mime = "text/plain") {
+const blob = new Blob([content], { type: mime });
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = filename;
+a.click();
+setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// --- CSV helpers ---
+function toCSV(rows, headers) {
+const escape = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+const head = headers.join(",");
+const body = rows.map(r => headers.map(h => escape(r[h])).join(",")).join("\n");
+return head + "\n" + body;
+}
+
+// Simple CSV parser that handles quoted fields and embedded commas/newlines.
+function parseCSV(text) {
+const rows = [];
+let cur = [], field = "", inQuotes = false;
+for (let i = 0; i < text.length; i++) { const ch=text[i]; if (inQuotes) { if (ch==='"' && text[i+1]==='"' ) { field
+    +='"' ; i++; } else if (ch==='"' ) inQuotes=false; else field +=ch; } else { if (ch==='"' ) inQuotes=true; else if
+    (ch==="," ) { cur.push(field); field="" ; } else if (ch==="\n" ) { cur.push(field); rows.push(cur); cur=[]; field=""
+    ; } else if (ch==="\r" ) { /* skip */ } else field +=ch; } } if (field !=="" || cur.length) { cur.push(field);
+    rows.push(cur); } const headers=rows.shift() || []; return rows.filter(r=> r.some(v => v !== "")).map(r => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h.trim()] = (r[i] ?? "").trim());
+    return obj;
+    });
+    }
+    ```
+
+    ---
+
+    ## 6. `js/dashboard.js`
+
+    ```js
+    const Dashboard = {
+    render() {
+    const s = Store.state;
+    const cards = [
+    ["Total businesses", s.businesses.length],
+    ["Active listings", s.businesses.filter(b => b.status === "active").length],
+    ["Featured listings", s.businesses.filter(b => b.featured).length],
+    ["Categories", new Set(s.businesses.map(b => b.category)).size],
+    ["Locations (districts)", new Set(s.businesses.map(b => b.district)).size],
+    ["Blog articles", s.content.filter(c => c.type === "article").length],
+    ["SEO landing pages", s.seo.length],
+    ["Keyword records", s.content.filter(c => c.targetKeyword).length],
+    ["Enquiries (total)", s.enquiries.reduce((a,b)=>a+b,0)],
+    ["Demo conversions", s.demoConversions]
+    ];
+    $("#summaryCards").innerHTML = cards.map(([label, value]) =>
+    `<div class="card">
+        <div class="label">${label}</div>
+        <div class="value">${value}</div>
+    </div>`).join("");
+
+    this.barChart("#chartStatus",
+    Object.entries(this.countBy(s.businesses, "status")).map(([k,v]) => ({ label:k, value:v })),
+    "#3b82f6");
+
+    this.barChart("#chartCategory",
+    Object.entries(this.countBy(s.businesses, "category"))
+    .sort((a,b)=>b[1]-a[1]).slice(0,6)
+    .map(([k,v]) => ({ label:k, value:v })),
+    "#22d3ee");
+
+    this.lineChart("#chartEnquiries",
+    s.enquiries.map((v,i)=>({ label:["Oct","Nov","Dec","Jan","Feb","Mar"][i], value:v })),
+    "#22c55e");
+
+    this.barChart("#chartSeo",
+    Object.entries(this.countBy(s.content, "status")).map(([k,v]) => ({ label:k, value:v })),
+    "#f59e0b");
+    },
+
+    countBy(arr, key) {
+    return arr.reduce((acc, item) => {
+    const k = item[key] || "unknown";
+    acc[k] = (acc[k] || 0) + 1;
+    return acc;
+    }, {});
+    },
+
+    barChart(sel, data, color) {
+    const max = Math.max(1, ...data.map(d => d.value));
+    const w = 400, h = 220, pad = 30, barW = (w - pad*2) / data.length * 0.7;
+    const gap = (w - pad*2) / data.length;
+    const bars = data.map((d, i) => {
+    const bh = (d.value / max) * (h - pad*2);
+    const x = pad + i*gap + (gap - barW)/2;
+    const y = h - pad - bh;
+    return `
+    <rect x="${x}" y="${y}" width="${barW}" height="${bh}" fill="${color}" rx="4" />
+    <text x="${x+barW/2}" y="${h-pad+14}" text-anchor="middle" font-size="10" fill="#94a3b8">${d.label}</text>
+    <text x="${x+barW/2}" y="${y-4}" text-anchor="middle" font-size="10" fill="#e2e8f0">${d.value}</text>`;
+    }).join("");
+    $(sel).innerHTML = `<svg viewBox="0 0 ${w} ${h}">
+        <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#233252" />
+        ${bars}
+    </svg>`;
+    },
+
+    lineChart(sel, data, color) {
+    const w = 400, h = 220, pad = 30;
+    const max = Math.max(1, ...data.map(d => d.value));
+    const step = (w - pad*2) / Math.max(1, data.length - 1);
+    const pts = data.map((d, i) => {
+    const x = pad + i*step;
+    const y = h - pad - (d.value / max) * (h - pad*2);
+    return { x, y, ...d };
+    });
+    const path = pts.map((p,i)=>(i?"L":"M")+p.x+","+p.y).join(" ");
+    const dots = pts.map(p =>
+    `
+    <circle cx="${p.x}" cy="${p.y}" r="4" fill="${color}" />
+    <text x="${p.x}" y="${h-pad+14}" text-anchor="middle" font-size="10" fill="#94a3b8">${p.label}</text>
+    <text x="${p.x}" y="${p.y-8}" text-anchor="middle" font-size="10" fill="#e2e8f0">${p.value}</text>`).join("");
+    $(sel).innerHTML = `<svg viewBox="0 0 ${w} ${h}">
+        <line x1="${pad}" y1="${h-pad}" x2="${w-pad}" y2="${h-pad}" stroke="#233252" />

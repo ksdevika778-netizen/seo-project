@@ -1,0 +1,410 @@
+Here is the HTML code for a popular categories directory page. It displays a grid of clickable cards, each with an icon, title, and description for various business types.
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Popular categories · Directory</title>
+  <!-- Font Awesome 6 (free icons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* Global reset & base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      background: #f6f9fc;
+      padding: 2.5rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    /* Container for the entire section */
+    .categories-section {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Section header */
+    .section-header {
+      text-align: left;
+      margin-bottom: 2.5rem;
+    }
+
+    .section-header h2 {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #0b1c2f;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .section-header h2 i {
+      color: #2a6df4;
+      font-size: 2rem;
+    }
+
+    .section-header .subhead {
+      font-size: 1.1rem;
+      color: #4a5c6e;
+      margin-top: 0.5rem;
+      font-weight: 400;
+      max-width: 700px;
+    }
+
+    /* Grid */
+    .category-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    /* Card styling */
+    .category-card {
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 8px 18px rgba(0, 20, 40, 0.04), 0 2px 6px rgba(0, 0, 0, 0.02);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.2s;
+      border: 1px solid #eef3f8;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      text-decoration: none;
+      color: inherit;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .category-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 30px -8px rgba(0, 40, 80, 0.12), 0 6px 12px rgba(0, 0, 0, 0.03);
+      border-color: #cdddec;
+    }
+
+    .category-card:active {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0, 20, 40, 0.08);
+    }
+
+    /* Inner layout: icon + text */
+    .card-inner {
+      padding: 1.5rem 1.5rem 1.2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-icon {
+      font-size: 2.2rem;
+      color: #2a6df4;
+      margin-bottom: 1rem;
+      width: 3.5rem;
+      height: 3.5rem;
+      background: #eef4fe;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .category-card:hover .card-icon {
+      background: #2a6df4;
+      color: #ffffff;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: #0b1c2f;
+      margin-bottom: 0.4rem;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: #546e7a;
+      line-height: 1.5;
+      flex: 1;
+      margin-bottom: 0.6rem;
+    }
+
+    /* Decorative arrow hint */
+    .card-arrow {
+      display: flex;
+      justify-content: flex-end;
+      font-size: 0.85rem;
+      color: #9aabbb;
+      margin-top: 0.2rem;
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    .category-card:hover .card-arrow {
+      color: #2a6df4;
+      transform: translateX(3px);
+    }
+
+    /* Responsive touches */
+    @media (max-width: 600px) {
+      body {
+        padding: 1.5rem 1rem;
+      }
+
+      .section-header h2 {
+        font-size: 1.9rem;
+      }
+
+      .category-grid {
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+        gap: 1rem;
+      }
+
+      .card-inner {
+        padding: 1.2rem;
+      }
+
+      .card-icon {
+        font-size: 1.8rem;
+        width: 3rem;
+        height: 3rem;
+      }
+
+      .card-title {
+        font-size: 1.2rem;
+      }
+    }
+
+    /* Accessibility focus */
+    .category-card:focus-visible {
+      outline: 3px solid #2a6df4;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <section class="categories-section">
+    <div class="section-header">
+      <h2>
+        <i class="fas fa-th-large" aria-hidden="true"></i>
+        Popular categories
+      </h2>
+      <p class="subhead">Browse top-rated businesses and services — each card leads you directly to a curated landing page.</p>
+    </div>
+
+    <div class="category-grid" role="list">
+      <!-- 1. Restaurants -->
+      <a href="#/restaurants" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-utensils" aria-hidden="true"></i></div>
+          <span class="card-title">Restaurants</span>
+          <p class="card-desc">Fine dining, casual eateries, cafés & local favorites.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 2. Hotels -->
+      <a href="#/hotels" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-hotel" aria-hidden="true"></i></div>
+          <span class="card-title">Hotels</span>
+          <p class="card-desc">Luxury stays, boutique inns, budget-friendly rooms & resorts.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 3. Hospitals -->
+      <a href="#/hospitals" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-hospital" aria-hidden="true"></i></div>
+          <span class="card-title">Hospitals</span>
+          <p class="card-desc">Multi-specialty hospitals, emergency care & advanced treatment.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 4. Clinics -->
+      <a href="#/clinics" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-stethoscope" aria-hidden="true"></i></div>
+          <span class="card-title">Clinics</span>
+          <p class="card-desc">General practitioners, specialists & walk-in medical centers.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 5. Educational Institutions -->
+      <a href="#/education" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-graduation-cap" aria-hidden="true"></i></div>
+          <span class="card-title">Educational Institutions</span>
+          <p class="card-desc">Schools, colleges, universities & skill-development centers.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 6. IT Companies -->
+      <a href="#/it-companies" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-laptop-code" aria-hidden="true"></i></div>
+          <span class="card-title">IT Companies</span>
+          <p class="card-desc">Software development, IT consulting & tech support firms.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 7. Travel Agencies -->
+      <a href="#/travel" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-plane" aria-hidden="true"></i></div>
+          <span class="card-title">Travel Agencies</span>
+          <p class="card-desc">Holiday packages, flight booking & custom travel itineraries.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 8. Salons -->
+      <a href="#/salons" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-cut" aria-hidden="true"></i></div>
+          <span class="card-title">Salons</span>
+          <p class="card-desc">Hair styling, spa, beauty treatments & grooming services.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 9. Automobile Services -->
+      <a href="#/automobile" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-car" aria-hidden="true"></i></div>
+          <span class="card-title">Automobile Services</span>
+          <p class="card-desc">Car repair, servicing, detailing & authorized workshops.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 10. Real Estate -->
+      <a href="#/real-estate" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-building" aria-hidden="true"></i></div>
+          <span class="card-title">Real Estate</span>
+          <p class="card-desc">Buy, sell or rent residential & commercial properties.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 11. Construction -->
+      <a href="#/construction" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-hard-hat" aria-hidden="true"></i></div>
+          <span class="card-title">Construction</span>
+          <p class="card-desc">General contractors, renovation experts & building material suppliers.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 12. Electrical Services -->
+      <a href="#/electrical" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-bolt" aria-hidden="true"></i></div>
+          <span class="card-title">Electrical Services</span>
+          <p class="card-desc">Licensed electricians, wiring, repairs & lighting installation.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 13. Photography -->
+      <a href="#/photography" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-camera" aria-hidden="true"></i></div>
+          <span class="card-title">Photography</span>
+          <p class="card-desc">Wedding, portrait, event & commercial photographers.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 14. Wedding Services -->
+      <a href="#/wedding" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-heart" aria-hidden="true"></i></div>
+          <span class="card-title">Wedding Services</span>
+          <p class="card-desc">Planners, decorators, caterers & complete wedding solutions.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 15. Supermarkets -->
+      <a href="#/supermarkets" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-shopping-cart" aria-hidden="true"></i></div>
+          <span class="card-title">Supermarkets</span>
+          <p class="card-desc">Grocery stores, daily needs & fresh produce markets.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 16. Home Services -->
+      <a href="#/home-services" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-tools" aria-hidden="true"></i></div>
+          <span class="card-title">Home Services</span>
+          <p class="card-desc">Plumbing, cleaning, pest control, painting & handyman services.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 17. Digital Marketing Agencies -->
+      <a href="#/digital-marketing" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-bullhorn" aria-hidden="true"></i></div>
+          <span class="card-title">Digital Marketing Agencies</span>
+          <p class="card-desc">SEO, social media, PPC & full-funnel marketing partners.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 18. Professional Services -->
+      <a href="#/professional-services" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-briefcase" aria-hidden="true"></i></div>
+          <span class="card-title">Professional Services</span>
+          <p class="card-desc">Legal, accounting, consulting & business advisory firms.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 19. Shopping -->
+      <a href="#/shopping" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-shopping-bag" aria-hidden="true"></i></div>
+          <span class="card-title">Shopping</span>
+          <p class="card-desc">Fashion, electronics, gifts & specialty retail stores.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+
+      <!-- 20. Financial Services -->
+      <a href="#/financial-services" class="category-card" role="listitem">
+        <div class="card-inner">
+          <div class="card-icon"><i class="fas fa-university" aria-hidden="true"></i></div>
+          <span class="card-title">Financial Services</span>
+          <p class="card-desc">Banks, insurance, investment advisors & loan providers.</p>
+          <div class="card-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+        </div>
+      </a>
+    </div>
+  </section>
+</body>
+</html>
+```

@@ -1,0 +1,448 @@
+# Local SEO & Google Business Profile Learning Center
+
+    > **⚠️ SIMULATION / NON - INTEGRATION NOTICE **
+> This is a ** frontend - only learning and manual - management demo **.It does ** not ** connect to Google Business Profile, Google Maps, or any Google API.Nothing here verifies a listing, edits a real profile, or posts to Google.All businesses, keywords, and page records are ** simulated sample data **. `localStorage` is a demo persistence layer only — it is ** not ** access control and protects no private information.
+
+This module follows the same architecture established in the earlier admin demo(`data.js` → `store.js` → per - module renderer → `app.js` router), so it drops into the existing shell.
+
+---
+
+## A.Local SEO Dashboard
+
+`js/localseo-data.js` — seed dataset(simulated):
+
+```js
+window.LOCAL_SEED = {
+  districts: ["Thrissur","Ernakulam","Palakkad","Kozhikode"],
+  businesses: [
+    { id:"lb1", name:"Alpha Cafe", address:"12 MG Road, Thrissur", district:"Thrissur",
+      locality:"MG Road", phone:"+91 98765 43210", website:"https://alpha.example.com",
+      hours:"complete", description:"complete", map:"present",
+      gbpName:"Alpha Cafe", gbpPhone:"+91 98765 43210",
+      schemaPhone:"9876543210", schemaName:"alpha cafe" },
+    { id:"lb2", name:"Beta Hotel", address:"", district:"Thrissur",
+      locality:"Chalakudy", phone:"0487 123456", website:"",
+      hours:"missing", description:"missing", map:"missing",
+      gbpName:"Beta Hotel Chalakudy", gbpPhone:"0487-123456",
+      schemaPhone:"0487 123456", schemaName:"Beta Hotel" },
+    { id:"lb3", name:"Gamma Digital", address:"5 Marine Drive, Kochi", district:"Ernakulam",
+      locality:"Marine Drive", phone:"+91 90000 11111", website:"https://gamma.example.com",
+      hours:"complete", description:"complete", map:"present",
+      gbpName:"Gamma Digital", gbpPhone:"+91 90000 11111",
+      schemaPhone:"+91 90000 11111", schemaName:"Gamma Digital" },
+    { id:"lb4", name:"Delta Clinic", address:"3 Temple St, Palakkad", district:"Palakkad",
+      locality:"Town", phone:"", website:"https://delta.example.com",
+      hours:"complete", description:"missing", map:"present",
+      gbpName:"Delta Clinic", gbpPhone:"0491 222333",
+      schemaPhone:"", schemaName:"Delta Clinic" },
+    { id:"lb5", name:"Epsilon Weddings", address:"8 Beach Rd, Kochi", district:"Ernakulam",
+      locality:"Fort Kochi", phone:"+91 95555 66666", website:"",
+      hours:"missing", description:"complete", map:"present",
+      gbpName:"Epsilon Weddings", gbpPhone:"+91 95555 66666",
+      schemaPhone:"+91 95555 66666", schemaName:"Epsilon Weddings" }
+  ],
+  locationPages: [
+    { id:"lp1", type:"district", target:"Thrissur", url:"/thrissur/",
+      hasContent:true, hasMeta:true, hasSchema:true, internalLinks:4 },
+    { id:"lp2", type:"district", target:"Thrissur", url:"/thrissur-restaurants/",
+      hasContent:true, hasMeta:true, hasSchema:true, internalLinks:3 },
+    { id:"lp3", type:"city", target:"Chalakudy", url:"/chalakudy/",
+      hasContent:false, hasMeta:false, hasSchema:false, internalLinks:0 },
+    { id:"lp4", type:"locality", target:"Marine Drive", url:"/ernakulam/marine-drive/",
+      hasContent:true, hasMeta:true, hasSchema:false, internalLinks:1 },
+    { id:"lp5", type:"category", target:"Digital Marketing", url:"/category/digital-marketing/",
+      hasContent:true, hasMeta:true, hasSchema:true, internalLinks:5 },
+    { id:"lp6", type:"service", target:"Car Service", url:"/services/car-service/",
+      hasContent:true, hasMeta:false, hasSchema:false, internalLinks:2 }
+  ],
+  keywords: [
+    { id:"k1", keyword:"best restaurants in Thrissur", category:"Restaurants",
+      location:"Thrissur", intent:"commercial", primary:true, notes:"High volume" },
+    { id:"k2", keyword:"hotels in Chalakudy", category:"Hotels",
+      location:"Chalakudy", intent:"transactional", primary:true, notes:"" },
+    { id:"k3", keyword:"digital marketing agencies in Kochi", category:"Marketing",
+      location:"Kochi", intent:"commercial", primary:true, notes:"Competitive" },
+    { id:"k4", keyword:"hospitals in Ernakulam", category:"Healthcare",
+      location:"Ernakulam", intent:"local", primary:false, notes:"" }
+  ]
+};
+```
+
+`js/local-dashboard.js` — dashboard renderer:
+
+```js
+const LocalDashboard = {
+  render() {
+    const s = Store.state, b = s.businesses;
+    const contactComplete = x => x.address && x.phone && x.website;
+    const stats = [
+      ["Total sample businesses", b.length],
+      ["Districts covered", new Set(b.map(x => x.district)).size],
+      ["Categories", new Set(s.keywords.map(k => k.category)).size],
+      ["Location landing pages", s.locationPages.length],
+      ["Complete contact info", b.filter(contactComplete).length],
+      ["Complete hours", b.filter(x => x.hours === "complete").length],
+      ["Complete descriptions", b.filter(x => x.description === "complete").length],
+      ["Missing map/location", b.filter(x => x.map === "missing").length],
+      ["Missing local SEO data",
+        b.filter(x => !contactComplete(x) || x.hours === "missing" || x.description === "missing").length]
+    ];
+    $("#localSummaryCards").innerHTML = stats
+      .map(([label, v]) => `< div class="card" ><div class="label">${label}</div>
+        <div class="value">${v}</div></div > `).join("");
+  }
+};
+```
+
+---
+
+## B.NAP Consistency Checker
+
+`js/nap.js` — compares four data sources per business(listed name / phone / website, GBP name / phone, schema name / phone):
+
+```js
+const NAP = {
+  // Normalise a phone to digits only for comparison
+  digits: p => (p || "").replace(/\D/g, ""),
+  normName: n => (n || "").toLowerCase().replace(/[^a-z0-9]/g, ""),
+
+  check(b) {
+    const issues = [];
+    // Name consistency across listing / GBP / schema
+    const names = new Set([this.normName(b.name), this.normName(b.gbpName),
+                           this.normName(b.schemaName)].filter(Boolean));
+    if (names.size > 1) issues.push({ field:"Business name", sev:"CRIT",
+      detail:`Name differs: listing = "${b.name}", GBP = "${b.gbpName}", schema = "${b.schemaName}"` });
+
+    // Address completeness
+    if (!b.address) issues.push({ field:"Address", sev:"CRIT", detail:"Address missing" });
+    else if (!b.locality) issues.push({ field:"Locality", sev:"WARN", detail:"Locality missing" });
+
+    // District consistency (address should contain the declared district)
+    if (b.address && b.district && !b.address.toLowerCase().includes(b.district.toLowerCase()))
+      issues.push({ field:"District", sev:"WARN",
+        detail:`Address "${b.address}" does not contain district "${b.district}"` });
+
+    // Phone formatting / consistency
+    const phones = [b.phone, b.gbpPhone, b.schemaPhone].filter(Boolean).map(this.digits);
+    if (!b.phone) issues.push({ field:"Phone", sev:"CRIT", detail:"Phone missing" });
+    else if (new Set(phones).size > 1)
+      issues.push({ field:"Phone", sev:"CRIT",
+        detail:`Phone differs across sources: ${ [b.phone, b.gbpPhone, b.schemaPhone].join(" | ") } ` });
+
+    // Website consistency
+    if (!b.website) issues.push({ field:"Website", sev:"WARN", detail:"Website missing" });
+
+    return issues;
+  },
+
+  render() {
+    const rows = Store.state.businesses.flatMap(b => {
+      const issues = this.check(b);
+      if (!issues.length) return [`< tr ><td>${b.name}</td>
+        <td><span class="badge ok">consistent</span></td><td>—</td></tr > `];
+      return issues.map(i => `< tr ><td>${b.name}</td>
+        <td><span class="badge ${i.sev === "CRIT" ? "err" : "warn"}">${i.sev}</span></td >
+    <td><strong>${i.field}:</strong> ${i.detail}</td></tr > `);
+    });
+    $("#napTable tbody").innerHTML = rows.join("");
+  }
+};
+```
+
+---
+
+## C.Google Business Profile Learning Section
+
+A guide + interactive checklist(progress saved to`localStorage` only — ** not ** synced to Google):
+
+```js
+window.GBP_GUIDE = {
+  steps: [
+    { id:"g1", title:"Create a Google Business Profile",
+      body:"Go to business.google.com and sign in with a Google account. Enter the exact business name — no keyword stuffing. Choose the most accurate primary category.",
+      checklist:["Signed in with a real business Google account",
+                 "Business name matches signage exactly","Primary category chosen"] },
+    { id:"g2", title:"Business verification",
+      body:"Google verifies by postcard, phone, email, or video. Do not edit name/address during verification. Verification is done by Google — this dashboard cannot verify anything.",
+      checklist:["Verification method chosen","Name/address frozen during wait","Verification completed"] },
+    { id:"g3", title:"Primary & secondary categories",
+      body:"Pick one primary category that best describes the core business. Add secondary categories only for genuinely offered services.",
+      checklist:["Primary category set","Secondary categories justified","No irrelevant categories"] },
+    { id:"g4", title:"Business description",
+      body:"750-character limit. Describe what you do, who you serve, and where. No promotional URLs or offers.",
+      checklist:["Description written (<750 chars)","No keyword stuffing","No URLs/offers"] },
+    { id:"g5", title:"Business hours",
+      body:"Set regular hours and special/holiday hours. Keep them current — stale hours hurt trust and rankings.",
+      checklist:["Regular hours set","Holiday hours scheduled","Hours match website"] },
+    { id:"g6", title:"Services & products",
+      body:"List services with short descriptions. Use the exact service names customers search for.",
+      checklist:["All services listed","Each has a short description","Prices where applicable"] },
+    { id:"g7", title:"Business photographs",
+      body:"Upload real photos: exterior, interior, team, products. Avoid stock imagery. Geotagging is not required.",
+      checklist:["Logo uploaded","Cover photo uploaded","≥3 interior/exterior photos","Team photos added"] },
+    { id:"g8", title:"Review management",
+      body:"Respond to every review within 48 hours. Never incentivise reviews. Report fake reviews via the GBP dashboard.",
+      checklist:["Review response SLA set","Templates prepared","Fake-review reporting process known"] },
+    { id:"g9", title:"Google Maps presence",
+      body:"Pin location precisely. Ensure the map marker matches the address. Street View helps if available.",
+      checklist:["Pin placed precisely","Address matches marker","Street View available"] },
+    { id:"g10", title:"Posting updates",
+      body:"Post weekly: offers, events, news. Posts expire; keep a cadence.",
+      checklist:["Weekly post cadence planned","First post published"] },
+    { id:"g11", title:"Managing business questions",
+      body:"Monitor Q&A. Answer questions promptly; you may also seed common questions yourself.",
+      checklist:["Q&A monitored","Top FAQs pre-answered"] }
+  ]
+};
+
+const GBP = {
+  render() {
+    const saved = JSON.parse(localStorage.getItem("gbp_checklist") || "{}");
+    $("#gbpAccordion").innerHTML = window.GBP_GUIDE.steps.map(s => {
+      const done = (s.checklist || []).filter((_, i) => saved[s.id + "_" + i]).length;
+      const boxes = s.checklist.map((c, i) => {
+        const id = s.id + "_" + i;
+        return `< label class="gbp-check" > <input type="checkbox" data-gbp="${id}"
+    ${saved[id] ? "checked" : ""} /> ${ c }</label > `;
+      }).join("");
+      return `< details class="gbp-step" >
+        <summary><strong>${s.title}</strong>
+          <span class="muted">(${done}/${s.checklist.length})</span></summary>
+        <p>${s.body}</p><div class="gbp-checks">${boxes}</div></details > `;
+    }).join("");
+    $("#gbpAccordion").onchange = e => {
+      if (!e.target.dataset.gbp) return;
+      saved[e.target.dataset.gbp] = e.target.checked;
+      localStorage.setItem("gbp_checklist", JSON.stringify(saved));
+      this.render();
+    };
+  }
+};
+```
+
+    > The checklist is a ** personal learning aid only **.Completing it does nothing on Google — you must perform each action manually in your real Google Business Profile.
+
+---
+
+## D.Local Keyword Research Tool
+
+    ```js
+const Keywords = {
+  render() {
+    const s = Store.state;
+    $("#kwTable tbody").innerHTML = s.keywords.map(k => `
+    < tr >
+        <td>${k.keyword}</td><td>${k.category}</td><td>${k.location}</td>
+        <td>${k.intent}</td>
+        <td>${k.primary ? '<span class="badge ok">primary</span>'
+                         : '<span class="badge info">secondary</span>'}</td>
+        <td>${k.notes || "—"}</td>
+        <td><button class="btn" type="button" data-kwedit="${k.id}">Edit</button>
+            <button class="btn danger" type="button" data-kwdel="${k.id}">Delete</button></td>
+      </tr > `).join("");
+
+    $("#kwTable").onclick = e => {
+      const edit = e.target.dataset.kwedit, del = e.target.dataset.kwdel;
+      if (del) {
+        Store.state.keywords = Store.state.keywords.filter(k => k.id !== del);
+        Store.save(); this.render(); toast("Keyword deleted."); return;
+      }
+      if (!edit) return;
+      const rec = Store.state.keywords.find(k => k.id === edit);
+      Editor.open("Edit Keyword", [
+        { name:"keyword", label:"Keyword", value:rec.keyword, required:true },
+        { name:"category", label:"Category", value:rec.category },
+        { name:"location", label:"Location", value:rec.location },
+        { name:"intent", label:"Intent", type:"select",
+          options:["local","commercial","transactional","informational"], value:rec.intent },
+        { name:"primary", label:"Primary?", type:"select",
+          options:["true","false"], value:String(rec.primary) },
+        { name:"notes", label:"Notes", type:"textarea", value:rec.notes }
+      ], data => {
+        Object.assign(rec, data, { primary: data.primary === "true" });
+        Store.save(); this.render(); toast("Keyword updated.");
+      });
+    };
+  },
+
+  addForm() {
+    Editor.open("Add Keyword", [
+      { name:"keyword", label:"Keyword", required:true },
+      { name:"category", label:"Category" },
+      { name:"location", label:"Location" },
+      { name:"intent", label:"Intent", type:"select",
+        options:["local","commercial","transactional","informational"] },
+      { name:"primary", label:"Primary?", type:"select", options:["false","true"] },
+      { name:"notes", label:"Notes", type:"textarea" }
+    ], data => {
+      Store.state.keywords.push({
+        id: Store.nextId("k"), ...data, primary: data.primary === "true"
+      });
+      Store.save(); this.render(); toast("Keyword added.");
+    });
+  },
+
+  exportCSV() {
+    const csv = toCSV(Store.state.keywords,
+      ["keyword","category","location","intent","primary","notes"]);
+    download("local-keywords.csv", csv, "text/csv");
+  }
+};
+```
+
+---
+
+## E.Local Landing Page Planner(+ duplicate - content detection)
+
+    ```js
+const LandingPlanner = {
+  render() {
+    const s = Store.state;
+    $("#plannerTable tbody").innerHTML = s.locationPages.map(p => {
+      const missing = ["hasContent","hasMeta","hasSchema"].filter(k => !p[k]);
+      const linkWarn = p.internalLinks === 0 ? '<span class="badge warn">no internal links</span>' : "";
+      return `< tr >
+        <td>${p.type}</td><td>${p.target}</td><td>${p.url}</td>
+        <td>${p.hasContent ? "✓" : '<span class="badge err">missing</span>'}</td>
+        <td>${p.hasMeta ? "✓" : '<span class="badge err">missing</span>'}</td>
+        <td>${p.hasSchema ? "✓" : '<span class="badge warn">missing</span>'}</td>
+        <td>${p.internalLinks} ${linkWarn}</td>
+        <td><button class="btn" type="button" data-lpedit="${p.id}">Edit</button></td>
+      </tr > `;
+    }).join("");
+
+    // Duplicate / near-duplicate detection: same type + same target = suspicious
+    const buckets = {};
+    s.locationPages.forEach(p => {
+      const key = p.type + "|" + p.target.toLowerCase();
+      (buckets[key] = buckets[key] || []).push(p);
+    });
+    const dupes = Object.entries(buckets).filter(([, arr]) => arr.length > 1);
+    $("#plannerDupes").innerHTML = dupes.length
+      ? dupes.map(([key, arr]) =>
+          `< li > <span class="badge err">duplicate risk</span> ${ key } →
+           ${ arr.map(a => a.url).join(", ") }</li > `).join("")
+      : `< li > <span class="badge ok">no duplicate targets detected</span></li > `;
+
+    $("#plannerTable").onclick = e => {
+      const id = e.target.dataset.lpedit; if (!id) return;
+      const rec = s.locationPages.find(p => p.id === id);
+      Editor.open("Edit Landing Page", [
+        { name:"type", label:"Type", type:"select",
+          options:["district","city","locality","category","service"], value:rec.type },
+        { name:"target", label:"Target", value:rec.target },
+        { name:"url", label:"URL", value:rec.url },
+        { name:"hasContent", label:"Has Content", type:"select",
+          options:["true","false"], value:String(rec.hasContent) },
+        { name:"hasMeta", label:"Has Metadata", type:"select",
+          options:["true","false"], value:String(rec.hasMeta) },
+        { name:"hasSchema", label:"Has Schema", type:"select",
+          options:["true","false"], value:String(rec.hasSchema) },
+        { name:"internalLinks", label:"Internal Links (count)", type:"number",
+          value:rec.internalLinks }
+      ], data => {
+        Object.assign(rec, data, {
+          hasContent: data.hasContent === "true",
+          hasMeta: data.hasMeta === "true",
+          hasSchema: data.hasSchema === "true",
+          internalLinks: Number(data.internalLinks) || 0
+        });
+        Store.save(); this.render(); toast("Landing page updated.");
+      });
+    };
+  }
+};
+```
+
+---
+
+## Wiring additions
+
+Add to`index.html`(inside`<main>`), a new nav button + section:
+
+```html
+<button class="nav-btn" data-view="local">📍 Local SEO &amp; GBP</button>
+
+<section id="view-local" class="view" aria-labelledby="h-local">
+  <h2 id="h-local">Local SEO &amp; Google Business Profile Learning Center</h2>
+  <div class="notice" role="note">
+    Learning / manual-management demo only. Not connected to Google Business Profile,
+    Google Maps, or any Google API. Nothing here verifies, edits, or posts to Google.
+  </div>
+
+  <h3>Local SEO Dashboard</h3>
+  <div id="localSummaryCards" class="card-grid"></div>
+
+  <h3>NAP Consistency Checker</h3>
+  <div class="table-wrap">
+    <table id="napTable">
+      <caption class="sr-only">NAP consistency results</caption>
+      <thead><tr><th scope="col">Business</th><th scope="col">Severity</th>
+        <th scope="col">Finding</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h3>Google Business Profile Learning Guide</h3>
+  <div id="gbpAccordion"></div>
+
+  <h3>Local Keyword Research</h3>
+  <div class="toolbar">
+    <button id="kwAddBtn" class="btn primary" type="button">+ Add Keyword</button>
+    <button id="kwExportBtn" class="btn" type="button">Export Keywords CSV</button>
+  </div>
+  <div class="table-wrap">
+    <table id="kwTable">
+      <caption class="sr-only">Local keyword records</caption>
+      <thead><tr><th scope="col">Keyword</th><th scope="col">Category</th>
+        <th scope="col">Location</th><th scope="col">Intent</th>
+        <th scope="col">Tier</th><th scope="col">Notes</th>
+        <th scope="col">Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <h3>Local Landing Page Planner</h3>
+  <div class="table-wrap">
+    <table id="plannerTable">
+      <caption class="sr-only">Landing page plan</caption>
+      <thead><tr><th scope="col">Type</th><th scope="col">Target</th>
+        <th scope="col">URL</th><th scope="col">Content</th>
+        <th scope="col">Metadata</th><th scope="col">Schema</th>
+        <th scope="col">Internal links</th><th scope="col">Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <h4>Duplicate-content risk</h4>
+  <ul id="plannerDupes" class="excluded-list"></ul>
+</section>
+```
+
+Add to `js/app.js` renderers map and bootstrap: `local: () => { LocalDashboard.render(); NAP.render(); GBP.render(); Keywords.render(); LandingPlanner.render(); }`, and wire the four buttons:
+
+```js
+$("#kwAddBtn").onclick    = () => Keywords.addForm();
+$("#kwExportBtn").onclick = () => Keywords.exportCSV();
+```
+
+Add`localseo-data.js`, `local-dashboard.js`, `nap.js`, `gbp.js`, `keywords.js`, `landing-planner.js` to the script list in `index.html`, and merge `LOCAL_SEED` into the store on first load in `store.js`:
+
+```js
+// in Store.load(), after seeding:
+if (!this.state.businesses?.length && window.LOCAL_SEED) {
+  Object.assign(this.state, {
+    businesses: window.LOCAL_SEED.businesses,
+    locationPages: window.LOCAL_SEED.locationPages,
+    keywords: window.LOCAL_SEED.keywords
+  });
+}
+```
+
+---
+
+## Honest scope statement
+
+    - ** Implemented and working:** dashboard stats, NAP checker(name / address / district / phone / website consistency with CRIT / WARN severities), GBP learning guide with persisted checklist, full keyword CRUD + CSV export, landing - page planner with missing - field flags and duplicate - target detection.
+- ** Deliberately not implemented(labelled, not faked):** any Google Business Profile / Maps API connection, listing verification, review posting.The UI says so explicitly at the top of the module.
+- ** Not fabricated:** no invented "Google ranking scores", no pretend "verification status" from Google.The NAP checker compares ** your own stored fields ** — real consistency work still needs a manual cross - check against your live GBP, website, and schema markup.

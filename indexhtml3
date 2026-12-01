@@ -1,0 +1,1798 @@
+Here's a fully interactive business directory built with vanilla JavaScript. It lets you search across multiple fields, apply layered filters, and sort results — all running in the browser with no backend needed.
+ ```html < !DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>BizFinder — Advanced Business Directory</title><style> :root {
+    --bg: #f5f7fb;
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --brand: #4f46e5;
+    --brand-soft: #eef2ff;
+    --ok: #16a34a;
+    --bad: #dc2626;
+    --gold: #b45309;
+    --radius: 14px;
+}
+
+* {
+    box-sizing: border-box
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 15px;
+}
+
+mark {
+    background: #fde68a;
+    color: inherit;
+    border-radius: 3px;
+    padding: 0 1px
+}
+
+/* ---------- TOP BAR ---------- */
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 24px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 19px;
+    letter-spacing: -.4px
+}
+
+.brand .dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    font-size: 15px;
+}
+
+.search-wrap {
+    position: relative;
+    flex: 1 1 380px;
+    min-width: 260px
+}
+
+.search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 0 12px;
+    transition: border-color .15s, box-shadow .15s;
+}
+
+.search-box:focus-within {
+    border-color: var(--brand);
+    box-shadow: 0 0 0 4px var(--brand-soft)
+}
+
+.search-box input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    padding: 11px 0;
+    font-size: 15px;
+    color: var(--ink);
+    font-family: inherit;
+}
+
+.search-box .icon {
+    color: var(--muted);
+    font-size: 16px
+}
+
+.clear-btn {
+    border: 0;
+    background: #eef2f7;
+    color: var(--muted);
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    display: none;
+}
+
+.clear-btn.show {
+    display: block
+}
+
+.suggestions {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, .14);
+    overflow: hidden;
+    display: none;
+    z-index: 50;
+}
+
+.suggestions.open {
+    display: block
+}
+
+.sug-item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    background: #fff;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+.sug-item:hover,
+.sug-item.active {
+    background: var(--brand-soft)
+}
+
+.sug-item .sug-sub {
+    color: var(--muted);
+    font-size: 12px;
+    margin-left: auto;
+    white-space: nowrap
+}
+
+/* ---------- LAYOUT ---------- */
+.layout {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    gap: 22px;
+    max-width: 1420px;
+    margin: 0 auto;
+    padding: 22px 24px 60px;
+}
+
+@media (max-width:980px) {
+    .layout {
+        grid-template-columns: 1fr;
+        padding: 16px
+    }
+
+    .sidebar {
+        display: none
+    }
+
+    .sidebar.open {
+        display: block
+    }
+
+    .mobile-filter-btn {
+        display: inline-flex !important
+    }
+}
+
+/* ---------- SIDEBAR ---------- */
+.sidebar {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    align-self: start;
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 110px);
+    overflow-y: auto;
+}
+
+.sidebar-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px
+}
+
+.sidebar-head h2 {
+    font-size: 15px;
+    margin: 0;
+    letter-spacing: .2px
+}
+
+.reset-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--brand);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.reset-btn:hover {
+    background: var(--brand-soft)
+}
+
+.fgroup {
+    margin-bottom: 16px
+}
+
+.flabel {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--muted);
+    margin-bottom: 6px
+}
+
+.fgroup select {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+    outline: none;
+}
+
+.fgroup select:focus {
+    border-color: var(--brand)
+}
+
+.switch {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13.5px;
+    margin: 7px 0;
+    cursor: pointer;
+    user-select: none
+}
+
+.switch input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--brand);
+    cursor: pointer
+}
+
+.clock {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-left: auto;
+    font-variant-numeric: tabular-nums
+}
+
+.range-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px
+}
+
+.range-row input[type=range] {
+    width: 100%;
+    accent-color: var(--brand);
+    cursor: pointer
+}
+
+.range-values {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px
+}
+
+.chips-scroll {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 150px;
+    overflow-y: auto;
+    padding-right: 4px
+}
+
+.fchip {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    color: #334155;
+    transition: .12s;
+}
+
+.fchip:hover {
+    border-color: #c7d2fe
+}
+
+.fchip.on {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    font-weight: 600
+}
+
+/* ---------- RESULTS ---------- */
+.mobile-filter-btn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    margin-bottom: 14px;
+}
+
+.count {
+    font-size: 14px;
+    color: var(--muted)
+}
+
+.count b {
+    color: var(--ink);
+    font-size: 15px
+}
+
+.toolbar .spacer {
+    flex: 1
+}
+
+.sort-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--muted)
+}
+
+.sort-wrap select {
+    padding: 8px 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 13.5px;
+    cursor: pointer;
+    outline: none;
+    color: var(--ink);
+}
+
+.sort-wrap select:focus {
+    border-color: var(--brand)
+}
+
+.active-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 14px
+}
+
+.achip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--brand-soft);
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+    border-radius: 999px;
+    padding: 4px 6px 4px 11px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.achip button {
+    border: 0;
+    background: #3730a3;
+    color: #fff;
+    width: 17px;
+    height: 17px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 11px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px
+}
+
+/* ---------- CARD ---------- */
+.card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    cursor: pointer;
+    transition: transform .16s, box-shadow .16s, border-color .16s;
+    position: relative;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(15, 23, 42, .10);
+    border-color: #c7d2fe
+}
+
+.card-top {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start
+}
+
+.card-title {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -.2px;
+    line-height: 1.3
+}
+
+.card-cat {
+    font-size: 12.5px;
+    color: var(--brand);
+    font-weight: 600;
+    margin-top: 3px
+}
+
+.badge-featured {
+    margin-left: auto;
+    flex: 0 0 auto;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: #7c2d12;
+    background: #ffedd5;
+    border: 1px solid #fed7aa;
+    border-radius: 6px;
+    padding: 3px 7px;
+}
+
+.card-loc {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    gap: 6px;
+    align-items: flex-start
+}
+
+.card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px
+}
+
+.pill {
+    border-radius: 7px;
+    padding: 3px 8px;
+    background: #f1f5f9;
+    color: #475569;
+    font-weight: 600
+}
+
+.pill.rating {
+    background: #fef3c7;
+    color: #92400e
+}
+
+.pill.price {
+    background: #ecfdf5;
+    color: #065f46
+}
+
+.pill.open {
+    background: #dcfce7;
+    color: #166534
+}
+
+.pill.closed {
+    background: #fee2e2;
+    color: #991b1b
+}
+
+.card-desc {
+    font-size: 13.3px;
+    color: #475569;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px
+}
+
+.tag {
+    font-size: 11.5px;
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 2px 7px;
+    color: #475569
+}
+
+.tag.fac {
+    background: #faf5ff;
+    border-color: #e9d5ff;
+    color: #6b21a8
+}
+
+.card-foot {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-top: 1px dashed var(--line);
+    padding-top: 11px;
+    margin-top: auto;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.pop {
+    font-weight: 600;
+    color: #b45309
+}
+
+.btn-detail {
+    margin-left: auto;
+    border: 1.5px solid var(--brand);
+    background: #fff;
+    color: var(--brand);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: .14s;
+}
+
+.btn-detail:hover {
+    background: var(--brand);
+    color: #fff
+}
+
+.load-more {
+    display: block;
+    margin: 26px auto 0;
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 11px 26px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.load-more:hover {
+    border-color: var(--brand);
+    color: var(--brand)
+}
+
+.empty {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+}
+
+.empty h3 {
+    color: var(--ink);
+    margin: 0 0 8px
+}
+
+.empty .didyou {
+    font-size: 14px;
+    margin-top: 10px
+}
+
+.empty .didyou button {
+    border: 0;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+/* ---------- MODAL ---------- */
+.modal-back {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, .55);
+    backdrop-filter: blur(3px);
+    display: none;
+    place-items: center;
+    padding: 20px;
+    z-index: 100;
+}
+
+.modal-back.open {
+    display: grid
+}
+
+.modal {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 660px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 26px;
+    position: relative;
+    box-shadow: 0 30px 70px rgba(2, 6, 23, .35);
+}
+
+.modal h2 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    letter-spacing: -.4px
+}
+
+.modal .close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    border: 0;
+    background: #f1f5f9;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    color: #475569;
+}
+
+.modal .close:hover {
+    background: #e2e8f0
+}
+
+.m-section {
+    margin-top: 18px
+}
+
+.m-section h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    color: var(--muted)
+}
+
+.m-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px
+}
+
+.hours-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px
+}
+
+.hours-table td {
+    padding: 5px 0;
+    border-bottom: 1px solid #f1f5f9
+}
+
+.hours-table td:last-child {
+    text-align: right;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums
+}
+
+.hours-table tr.today td {
+    color: var(--brand);
+    font-weight: 700
+}
+
+.m-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    font-size: 13.5px
+}
+
+.m-grid div span {
+    color: var(--muted);
+    display: block;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: .5px
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0)
+}
+
+</style></head><body><header class="topbar"><div class="brand"><span class="dot">◈</span>BizFinder</div><div class="search-wrap"><div class="search-box"><span class="icon">🔍</span><input id="searchInput" type="text" autocomplete="off" spellcheck="false"
+placeholder="Search name, service, category, city, facilities, description…"
+aria-label="Search businesses" /><button class="clear-btn" id="clearSearch" title="Clear search" aria-label="Clear search">✕</button></div><div class="suggestions" id="suggestions" role="listbox"></div></div></header><div class="layout">< !--============FILTER SIDEBAR============--><aside class="sidebar" id="sidebar"><div class="sidebar-head"><h2>Filters</h2><button class="reset-btn" id="resetFilters">Reset all</button></div><div class="fgroup"><label class="flabel" for="fDistrict">District</label><select id="fDistrict"></select></div><div class="fgroup"><label class="flabel" for="fCity">City</label><select id="fCity"></select></div><div class="fgroup"><label class="flabel" for="fLocality">Locality</label><select id="fLocality"></select></div><div class="fgroup"><label class="flabel" for="fCategory">Category</label><select id="fCategory"></select></div><div class="fgroup"><label class="flabel" for="fSubcategory">Subcategory</label><select id="fSubcategory"></select></div><div class="fgroup"><label class="flabel" for="fType">Business type</label><select id="fType"></select></div><div class="fgroup"><span class="flabel">Price range (₹)</span><div class="range-row"><input type="range" id="fPriceMin" min="0" max="90000" step="500" value="0" aria-label="Minimum price" /><input type="range" id="fPriceMax" min="0" max="90000" step="500" value="90000" aria-label="Maximum price" /></div><div class="range-values"><span id="priceMinLabel">₹0</span><span id="priceMaxLabel">₹90,
+000</span></div></div><div class="fgroup"><span class="flabel">Availability &amp;
+
+status</span><label class="switch"><input type="checkbox" id="fOpenNow" />Open now <span class="clock" id="clock"></span></label><label class="switch"><input type="checkbox" id="fFeatured" />Featured only</label></div><div class="fgroup"><label class="flabel" for="fListed">Listing date</label><select id="fListed"><option value="any">Any time</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 1 year</option></select></div><div class="fgroup"><span class="flabel">Services</span><div class="chips-scroll" id="fServices"></div></div><div class="fgroup"><span class="flabel">Facilities</span><div class="chips-scroll" id="fFacilities"></div></div></aside>< !--============RESULTS============--><section class="results"><button class="mobile-filter-btn" id="mobileFilterBtn">☰ Filters</button><div class="toolbar"><div class="count" id="countLabel"></div><div class="spacer"></div><div class="sort-wrap"><label for="sortSelect">Sort by</label><select id="sortSelect"><option value="relevance">Relevance</option><option value="alpha">Alphabetical (A–Z)</option><option value="recent">Recently added</option><option value="popular">Popularity</option></select></div></div><div class="active-chips" id="activeChips"></div><div class="grid" id="grid"></div><button class="load-more" id="loadMore" hidden></button></section></div><div class="modal-back" id="modalBack"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div><script>(function () {
+        'use strict';
+
+        /* =========================================================================
+     0. UTILITIES
+     ========================================================================= */
+        const $ =(id)=> document.getElementById(id);
+
+        const TODAY=new Date();
+        const daysAgo=(n)=> new Date(TODAY.getTime() - n * 86400000).toISOString().slice(0, 10);
+
+        const escapeHtml=(s)=> String(s).replace(/[&<>"']/g, (c) =>
+({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }
+
+            [c]));
+
+    const inr=(n)=> '₹' + Number(n).toLocaleString('en-IN');
+    const num=(n)=> Number(n).toLocaleString('en-IN');
+    const uniqueSorted=(arr)=> [...new Set(arr)].sort((a, b)=> a.localeCompare(b));
+
+    const fmtDate=(iso)=> new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric'
+    });
+
+const fmtTime=(hhmm)=> {
+    const [h, m]=hhmm.split(':').map(Number);
+    const ampm=h >=12 ? 'PM' : 'AM';
+    const hh=h % 12===0 ? 12 : h % 12;
+
+    return `$ {
+        hh
+    }
+
+    :$ {
+        String(m).padStart(2, '0')
+    }
+
+    $ {
+        ampm
+    }
+
+    `;
+}
+
+;
+
+const DAY_NAMES=['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// Helper: build a Mon–Fri / Sat / Sun hours object
+const H=(weekday, sat, sun)=> ({
+    1: weekday, 2: weekday, 3: weekday, 4: weekday, 5: weekday, 6: sat, 0: sun
+});
+
+const ALLDAY= {
+    0: '24h', 1: '24h', 2: '24h', 3: '24h', 4: '24h', 5: '24h', 6: '24h'
+}
+
+;
+
+/* =========================================================================
+     1. DATA  (31 businesses with demo interaction metrics)
+     ========================================================================= */
+const RAW=[ {
+    id:'b01', name:'SmileCraft Dental Studio', category:'Healthcare', subcategory:'Dental Clinic', businessType:'Clinic',
+    district:'Bengaluru Urban', city:'Bengaluru', locality:'Indiranagar', address:'#214, 100 Feet Road, Indiranagar',
+    services:['Teeth Cleaning', 'Root Canal', 'Braces', 'Dental Implants', 'Teeth Whitening', 'Kids Dentistry'],
+    facilities:['Parking', 'Wheelchair Access', 'Card Payment', 'Waiting Lounge', 'Digital X-Ray'],
+    description:'Modern dental clinic offering painless root canal treatment, orthodontics and cosmetic dentistry with digital X-ray support and same-day appointments.',
+    keywords:['dentist', 'dental', 'teeth', 'orthodontist', 'smile', 'tooth', 'clinic'],
+    priceMin:500, priceMax:45000, priceUnit:'per treatment', featured:true, rating:4.7, reviews:312,
+    views:5400, clicks:820, inquiries:145, listedDaysAgo:26, hours:H('09:00-20:00', '10:00-16:00', null)
+}
+
+,
+
+{
+id:'b02', name:'Lifeline Multispeciality Clinic', category:'Healthcare', subcategory:'General Clinic', businessType:'Clinic',
+district:'Mumbai Suburban', city:'Mumbai', locality:'Andheri West', address:'Shop 4, Link Road, Andheri West',
+services:['General Physician', 'Paediatrics', 'Diabetes Care', 'Vaccination', 'ECG', 'Health Checkup'],
+facilities:['Parking', 'Card Payment', 'Pharmacy', 'Wheelchair Access'],
+description:'Walk-in multispeciality clinic with general physicians, paediatricians and diabetes management, plus an in-house pharmacy.',
+keywords:['doctor', 'clinic', 'physician', 'medical', 'health', 'hospital'],
+priceMin:300, priceMax:5000, priceUnit:'per consultation', featured:false, rating:4.4, reviews:198,
+views:3900, clicks:510, inquiries:96, listedDaysAgo:64, hours:H('08:00-22:00', '08:00-22:00', '09:00-14:00')
+}
+
+,
+
+{
+id:'b03', name:'Pawsome Pet Clinic', category:'Healthcare', subcategory:'Veterinary Clinic', businessType:'Clinic',
+district:'Pune', city:'Pune', locality:'Baner', address:'12, Baner-Pashan Link Road',
+services:['Pet Vaccination', 'Pet Surgery', 'Deworming', 'Pet Consultation', 'Blood Tests'],
+facilities:['Parking', 'Card Payment', 'Pet Ambulance', 'Waiting Lounge'],
+description:'Full-service veterinary clinic for dogs and cats with on-site diagnostics, vaccination drives and 24x7 emergency call support.',
+keywords:['vet', 'veterinary', 'pet', 'dog', 'cat', 'animal', 'clinic'],
+priceMin:400, priceMax:8000, priceUnit:'per visit', featured:false, rating:4.6, reviews:143,
+views:2600, clicks:340, inquiries:78, listedDaysAgo:112, hours:H('10:00-19:00', '10:00-14:00', null)
+}
+
+,
+
+{
+id:'b04', name:'ClearSight Eye Care Centre', category:'Healthcare', subcategory:'Eye Clinic', businessType:'Clinic',
+district:'Chennai', city:'Chennai', locality:'Adyar', address:'3rd Main Road, Adyar',
+services:['Eye Testing', 'Cataract Surgery', 'LASIK Consultation', 'Contact Lens Fitting', 'Glaucoma Screening'],
+facilities:['Parking', 'Wheelchair Access', 'Card Payment', 'Digital X-Ray'],
+description:'Ophthalmology centre offering comprehensive eye testing, cataract surgery and LASIK consultations with modern diagnostic equipment.',
+keywords:['eye', 'ophthalmologist', 'vision', 'glasses', 'lens', 'doctor'],
+priceMin:400, priceMax:25000, priceUnit:'per procedure', featured:false, rating:4.5, reviews:227,
+views:4100, clicks:600, inquiries:110, listedDaysAgo:210, hours:H('09:30-18:30', '09:30-13:00', null)
+}
+
+,
+
+{
+id:'b05', name:'The Filter Coffee House', category:'Food & Dining', subcategory:'Cafe', businessType:'Cafe',
+district:'Bengaluru Urban', city:'Bengaluru', locality:'Koramangala', address:'80 Feet Road, 4th Block, Koramangala',
+services:['Filter Coffee', 'South Indian Breakfast', 'Sandwiches', 'Cold Brew', 'Takeaway'],
+facilities:['Free WiFi', 'Card Payment', 'Air Conditioned', 'Pet Friendly', 'Outdoor Seating'],
+description:'Cosy neighbourhood cafe famous for authentic South Indian filter coffee, dosas and all-day breakfast in a pet-friendly setting.',
+keywords:['cafe', 'coffee', 'food', 'dining', 'breakfast', 'restaurant', 'snacks'],
+priceMin:150, priceMax:900, priceUnit:'per person', featured:true, rating:4.8, reviews:864,
+views:12400, clicks:2100, inquiries:190, listedDaysAgo:14, hours:H('07:30-23:00', '08:00-23:30', '08:00-22:00')
+}
+
+,
+
+{
+id:'b06', name:'Spice Route Biryani House', category:'Food & Dining', subcategory:'Restaurant', businessType:'Restaurant',
+district:'Hyderabad', city:'Hyderabad', locality:'Madhapur', address:'Plot 22, Ayyappa Society, Madhapur',
+services:['Hyderabadi Biryani', 'Kebabs', 'Family Dining', 'Home Delivery', 'Bulk Orders'],
+facilities:['Parking', 'Air Conditioned', 'Card Payment', 'Home Delivery', 'Family Seating'],
+description:'Legendary Hyderabadi dum biryani served with kebabs and curries, offering family dining and late-night home delivery across the city.',
+keywords:['restaurant', 'biryani', 'food', 'dining', 'kebab', 'cuisine', 'delivery'],
+priceMin:300, priceMax:1500, priceUnit:'per person', featured:false, rating:4.6, reviews:1520,
+views:18700, clicks:3400, inquiries:260, listedDaysAgo:38, hours:H('11:00-23:30', '11:00-00:30', '11:00-23:30')
+}
+
+,
+
+{
+id:'b07', name:'Crumb Coat Bakery', category:'Food & Dining', subcategory:'Bakery', businessType:'Bakery',
+district:'Pune', city:'Pune', locality:'Koregaon Park', address:'Lane 6, Koregaon Park',
+services:['Custom Cakes', 'Artisan Bread', 'Pastries', 'Cupcakes', 'Eggless Desserts'],
+facilities:['Card Payment', 'Home Delivery', 'Outdoor Seating'],
+description:'Artisan bakery specialising in custom celebration cakes, sourdough bread and eggless desserts baked fresh every morning.',
+keywords:['bakery', 'cake', 'bread', 'pastry', 'dessert', 'coffee'],
+priceMin:100, priceMax:2500, priceUnit:'per order', featured:false, rating:4.5, reviews:389,
+views:6100, clicks:940, inquiries:132, listedDaysAgo:88, hours:H('08:00-21:00', '08:00-22:00', '09:00-20:00')
+}
+
+,
+
+{
+id:'b08', name:'Midnight Munchies Cloud Kitchen', category:'Food & Dining', subcategory:'Cloud Kitchen', businessType:'Cloud Kitchen',
+district:'Mumbai Suburban', city:'Mumbai', locality:'Powai', address:'Hiranandani Gardens, Powai',
+services:['Late Night Delivery', 'Burgers', 'Wraps', 'Momo', 'Combo Meals'],
+facilities:['Home Delivery', 'Card Payment', 'Contactless Delivery'],
+description:'Delivery-only cloud kitchen serving burgers, wraps and momos till 3 AM — perfect for late-night cravings around Powai and Hiranandani.',
+keywords:['cloud kitchen', 'delivery', 'food', 'burgers', 'late night', 'momo'],
+priceMin:200, priceMax:800, priceUnit:'per order', featured:false, rating:4.1, reviews:214,
+views:3400, clicks:720, inquiries:64, listedDaysAgo:9, hours:H('18:00-03:00', '18:00-03:00', '18:00-02:00')
+}
+
+,
+
+{
+id:'b09', name:'IronCore Fitness Studio', category:'Fitness & Wellness', subcategory:'Gym', businessType:'Gym',
+district:'Bengaluru Urban', city:'Bengaluru', locality:'HSR Layout', address:'27th Main, Sector 2, HSR Layout',
+services:['Strength Training', 'Personal Training', 'Cardio', 'CrossFit', 'Zumba', 'Diet Consultation'],
+facilities:['Parking', 'Locker Rooms', 'Showers', 'Air Conditioned', 'Card Payment', 'Free WiFi'],
+description:'Fully equipped strength and conditioning gym with certified personal trainers, CrossFit zone and nutrition counselling.',
+keywords:['gym', 'fitness', 'workout', 'training', 'health club', 'exercise'],
+priceMin:1200, priceMax:6000, priceUnit:'per month', featured:false, rating:4.4, reviews:276,
+views:5800, clicks:880, inquiries:158, listedDaysAgo:52, hours:H('05:00-23:00', '06:00-21:00', '06:00-12:00')
+}
+
+,
+
+{
+id:'b10', name:'Prana Yoga & Wellness', category:'Fitness & Wellness', subcategory:'Yoga Studio', businessType:'Studio',
+district:'Pune', city:'Pune', locality:'Kothrud', address:'Karve Road, Kothrud',
+services:['Hatha Yoga', 'Power Yoga', 'Prenatal Yoga', 'Meditation', 'Pranayama', 'Teacher Training'],
+facilities:['Free WiFi', 'Locker Rooms', 'Parking', 'Card Payment', 'Mats Provided'],
+description:'Calm, airy yoga studio offering Hatha and Power Yoga classes, guided meditation and certified teacher training programmes.',
+keywords:['yoga', 'meditation', 'wellness', 'fitness', 'pranayama', 'studio'],
+priceMin:800, priceMax:5000, priceUnit:'per month', featured:true, rating:4.9, reviews:189,
+views:4700, clicks:790, inquiries:204, listedDaysAgo:21, hours:H('06:00-20:00', '07:00-18:00', '07:00-11:00')
+}
+
+,
+
+{
+id:'b11', name:'AquaFit Swimming Academy', category:'Fitness & Wellness', subcategory:'Sports Academy', businessType:'Academy',
+district:'Chennai', city:'Chennai', locality:'Velachery', address:'100 Feet Bypass Road, Velachery',
+services:['Swimming Lessons', 'Kids Coaching', 'Adult Batches', 'Lifeguard Training', 'Competitive Training'],
+facilities:['Parking', 'Locker Rooms', 'Showers', 'Card Payment', 'Olympic Pool'],
+description:'Semi-olympic swimming pool with certified coaches offering beginner to competitive swimming programmes for all age groups.',
+keywords:['swimming', 'pool', 'sports', 'fitness', 'aquatics', 'coaching'],
+priceMin:1500, priceMax:8000, priceUnit:'per month', featured:false, rating:4.3, reviews:167,
+views:3200, clicks:470, inquiries:88, listedDaysAgo:143, hours:H('05:30-21:00', '05:30-21:00', '06:00-18:00')
+}
+
+,
+
+{
+id:'b12', name:'Glow & Grace Salon', category:'Beauty & Spa', subcategory:'Salon', businessType:'Salon',
+district:'Bengaluru Urban', city:'Bengaluru', locality:'Jayanagar', address:'11th Main, 4th Block, Jayanagar',
+services:['Haircut & Styling', 'Hair Colour', 'Facial', 'Bridal Makeup', 'Manicure & Pedicure', 'Waxing'],
+facilities:['Air Conditioned', 'Card Payment', 'Parking', 'Waiting Lounge'],
+description:'Unisex salon offering precision haircuts, colour treatments, facials and bridal makeovers with premium professional products.',
+keywords:['salon', 'beauty', 'hair', 'parlour', 'stylist', 'makeup', 'facial'],
+priceMin:300, priceMax:8000, priceUnit:'per service', featured:false, rating:4.4, reviews:421,
+views:7300, clicks:1180, inquiries:176, listedDaysAgo:73, hours:H('10:00-20:00', '09:00-21:00', '10:00-18:00')
+}
+
+,
+
+{
+id:'b13', name:'Serenity Spa & Massage', category:'Beauty & Spa', subcategory:'Spa', businessType:'Spa',
+district:'Mumbai Suburban', city:'Mumbai', locality:'Bandra West', address:'Turner Road, Bandra West',
+services:['Swedish Massage', 'Deep Tissue Massage', 'Aromatherapy', 'Body Scrub', 'Couple Spa'],
+facilities:['Air Conditioned', 'Card Payment', 'Locker Rooms', 'Waiting Lounge', 'Free WiFi'],
+description:'Tranquil urban spa offering Swedish and deep tissue massages, aromatherapy and couple spa packages in private therapy rooms.',
+keywords:['spa', 'massage', 'wellness', 'therapy', 'relax', 'beauty'],
+priceMin:1500, priceMax:12000, priceUnit:'per session', featured:true, rating:4.7, reviews:298,
+views:6800, clicks:1090, inquiries:213, listedDaysAgo:5, hours:H('11:00-22:00', '10:00-23:00', '11:00-21:00')
+}
+
+,
+
+{
+id:'b14', name:'Urban Blade Barbershop', category:'Beauty & Spa', subcategory:'Barbershop', businessType:'Shop',
+district:'Hyderabad', city:'Hyderabad', locality:'Gachibowli', address:'DLF Cyber City Road, Gachibowli',
+services:['Haircut', 'Beard Trim', 'Hot Towel Shave', 'Hair Colour', 'Head Massage'],
+facilities:['Air Conditioned', 'Card Payment', 'Waiting Lounge'],
+description:'Classic barbershop with modern fades, hot towel shaves and beard grooming — walk-ins welcome with online slot booking.',
+keywords:['barber', 'barbershop', 'haircut', 'shave', 'grooming', 'salon'],
+priceMin:150, priceMax:800, priceUnit:'per service', featured:false, rating:4.5, reviews:233,
+views:3900, clicks:660, inquiries:71, listedDaysAgo:17, hours:H('10:00-21:00', '09:00-22:00', '10:00-20:00')
+}
+
+,
+
+{
+id:'b15', name:'QuickFix Plumbing Services', category:'Home Services', subcategory:'Plumbing', businessType:'Service Provider',
+district:'Bengaluru Urban', city:'Bengaluru', locality:'Whitefield', address:'Serves Whitefield, Marathahalli & Hoodi',
+services:['Leak Repair', 'Bathroom Fitting', 'Water Tank Cleaning', 'Pipe Replacement', 'Geyser Installation'],
+facilities:['Doorstep Service', 'Card Payment', 'Same-Day Service', 'Warranty'],
+description:'Fast-response plumbing service for leaks, blocked drains, bathroom fittings and geyser installation with 90-day workmanship warranty.',
+keywords:['plumber', 'plumbing', 'leak', 'pipe', 'repair', 'water', 'drain'],
+priceMin:300, priceMax:5000, priceUnit:'per job', featured:false, rating:4.2, reviews:156,
+views:2900, clicks:520, inquiries:187, listedDaysAgo:41, hours:H('08:00-20:00', '09:00-18:00', '09:00-14:00')
+}
+
+,
+
+{
+id:'b16', name:'Voltz Electrical Works', category:'Home Services', subcategory:'Electrical', businessType:'Service Provider',
+district:'Chennai', city:'Chennai', locality:'T. Nagar', address:'Serves T. Nagar, Mylapore & Saidapet',
+services:['Wiring & Rewiring', 'Switch & Socket Repair', 'Inverter Installation', 'Fan Installation', 'MCB Replacement'],
+facilities:['Doorstep Service', 'Card Payment', 'Licensed Electricians'],
+description:'Licensed electricians handling house wiring, inverter and stabiliser installation, switchboard repairs and safety audits.',
+keywords:['electrician', 'electrical', 'wiring', 'electric', 'power', 'switch', 'repair'],
+priceMin:250, priceMax:4000, priceUnit:'per job', featured:false, rating:4.1, reviews:98,
+views:1900, clicks:310, inquiries:74, listedDaysAgo:96, hours:H('09:00-19:00', '09:00-17:00', null)
+}
+
+,
+
+{
+id:'b17', name:'CoolBreeze AC Repair', category:'Home Services', subcategory:'Appliance Repair', businessType:'Service Provider',
+district:'Hyderabad', city:'Secunderabad', locality:'Marredpally', address:'Serves Secunderabad & Begumpet',
+services:['AC Installation', 'AC Gas Refill', 'AC Servicing', 'AMC Plans', 'Washing Machine Repair'],
+facilities:['Doorstep Service', 'Card Payment', 'Same-Day Service', 'Annual Maintenance'],
+description:'AC and appliance repair specialists offering installation, gas refilling, deep servicing and affordable annual maintenance contracts.',
+keywords:['ac', 'air conditioner', 'cooling', 'hvac', 'repair', 'appliance', 'service'],
+priceMin:500, priceMax:6000, priceUnit:'per job', featured:false, rating:4.3, reviews:184,
+views:3600, clicks:640, inquiries:141, listedDaysAgo:58, hours:H('09:00-20:00', '09:00-20:00', '10:00-16:00')
+}
+
+,
+
+{
+id:'b18', name:'GreenThumb Pest Control', category:'Home Services', subcategory:'Pest Control', businessType:'Service Provider',
+district:'Mumbai Suburban', city:'Mumbai', locality:'Malad West', address:'Serves Malad, Goregaon & Kandivali',
+services:['Termite Treatment', 'Cockroach Control', 'Bed Bug Treatment', 'Rodent Control', 'Mosquito Fogging'],
+facilities:['Doorstep Service', 'Card Payment', 'Eco-Friendly Chemicals', 'Warranty'],
+description:'Government-approved pest control using eco-friendly chemicals, with termite pre-construction treatment and 1-year service warranty.',
+keywords:['pest', 'pest control', 'termite', 'cockroach', 'exterminator', 'fumigation'],
+priceMin:800, priceMax:4500, priceUnit:'per job', featured:false, rating:4.0, reviews:112,
+views:2100, clicks:290, inquiries:63, listedDaysAgo:168, hours:H('08:00-18:00', '08:00-14:00', null)
+}
+
+,
+
+{
+id:'b19', name:'BrightPath Coaching Centre', category:'Education', subcategory:'Test Prep', businessType:'Coaching Institute',
+district:'Bengaluru Urban', city:'Yelahanka', locality:'Yelahanka New Town', address:'Sector 2, Yelahanka New Town',
+services:['NEET Coaching', 'JEE Coaching', 'CET Coaching', 'Physics Tuition', 'Chemistry Tuition', 'Mock Tests'],
+facilities:['Parking', 'Library', 'Air Conditioned', 'Doubt Clearing Sessions', 'Study Material'],
+description:'Result-oriented NEET, JEE and KCET coaching with small batch sizes, weekly mock tests and dedicated doubt-clearing sessions.',
+keywords:['coaching', 'tuition', 'neet', 'jee', 'test prep', 'exam', 'classes', 'education'],
+priceMin:2000, priceMax:25000, priceUnit:'per course', featured:false, rating:4.4, reviews:207,
+views:4400, clicks:690, inquiries:198, listedDaysAgo:33, hours:H('15:00-20:00', '09:00-18:00', '09:00-13:00')
+}
+
+,
+
+{
+id:'b20', name:'CodeSprout Coding Academy', category:'Education', subcategory:'Skill Training', businessType:'Coaching Institute',
+district:'Pune', city:'Pimpri-Chinchwad', locality:'Hinjewadi', address:'Phase 2, Hinjewadi IT Park Road',
+services:['Python Programming', 'Full Stack Development', 'Data Science', 'Java', 'DSA', 'Placement Training'],
+facilities:['Free WiFi', 'Air Conditioned', 'Placement Assistance', 'Laptop Lab', 'Weekend Batches'],
+description:'Career-focused coding academy teaching full stack development, data science and DSA with placement assistance and weekend batches for working professionals.',
+keywords:['coding', 'programming', 'software', 'computer', 'it', 'training', 'academy', 'data science'],
+priceMin:3000, priceMax:45000, priceUnit:'per course', featured:true, rating:4.6, reviews:264,
+views:7900, clicks:1420, inquiries:311, listedDaysAgo:11, hours:H('09:00-21:00', '10:00-18:00', '10:00-14:00')
+}
+
+,
+
+{
+id:'b21', name:'Little Steps Play School', category:'Education', subcategory:'Preschool', businessType:'School',
+district:'Chennai', city:'Chennai', locality:'Anna Nagar', address:'2nd Avenue, Anna Nagar West',
+services:['Playgroup', 'Nursery', 'LKG', 'UKG', 'Daycare', 'Activity Classes'],
+facilities:['CCTV Surveillance', 'Play Area', 'School Van', 'Air Conditioned', 'Trained Staff'],
+description:'Warm, child-safe play school and daycare with CCTV monitoring, a shaded play area and activity-based early learning curriculum.',
+keywords:['school', 'preschool', 'play school', 'kindergarten', 'nursery', 'daycare', 'education'],
+priceMin:3500, priceMax:9000, priceUnit:'per month', featured:false, rating:4.5, reviews:134,
+views:2800, clicks:420, inquiries:157, listedDaysAgo:124, hours:H('08:30-12:30', null, null)
+}
+
+,
+
+{
+id:'b22', name:'AutoCare Multi-Brand Garage', category:'Automotive', subcategory:'Car Service', businessType:'Workshop',
+district:'Bengaluru Urban', city:'Bengaluru', locality:'Marathahalli', address:'Outer Ring Road, Marathahalli',
+services:['Periodic Car Service', 'Engine Repair', 'Wheel Alignment', 'Denting & Painting', 'Battery Replacement', 'Insurance Claims'],
+facilities:['Parking', 'Waiting Lounge', 'Card Payment', 'Pickup & Drop', 'Genuine Spare Parts'],
+description:'Multi-brand car workshop offering periodic servicing, engine repair, denting-painting and insurance claim assistance with pickup and drop.',
+keywords:['car', 'automotive', 'vehicle', 'auto', 'garage', 'service', 'repair', 'mechanic'],
+priceMin:1500, priceMax:35000, priceUnit:'per service', featured:false, rating:4.2, reviews:341,
+views:6200, clicks:1050, inquiries:229, listedDaysAgo:47, hours:H('09:00-19:00', '09:00-19:00', '10:00-14:00')
+}
+
+,
+
+{
+id:'b23', name:'ShineWorks Car Wash & Detailing', category:'Automotive', subcategory:'Car Wash', businessType:'Workshop',
+district:'Hyderabad', city:'Hyderabad', locality:'Jubilee Hills', address:'Road No. 36, Jubilee Hills',
+services:['Foam Wash', 'Ceramic Coating', 'Interior Detailing', 'Paint Protection Film', 'Underbody Coating'],
+facilities:['Parking', 'Card Payment', 'Waiting Lounge', 'Pickup & Drop'],
+description:'Premium car wash and detailing studio offering ceramic coating, paint protection film and full interior deep cleaning.',
+keywords:['car wash', 'detailing', 'wash', 'cleaning', 'polish', 'car', 'automotive'],
+priceMin:400, priceMax:6000, priceUnit:'per service', featured:false, rating:4.5, reviews:178,
+views:3300, clicks:590, inquiries:83, listedDaysAgo:29, hours:H('08:00-20:00', '08:00-20:00', '08:00-14:00')
+}
+
+,
+
+{
+id:'b24', name:'FreshCart Supermarket', category:'Retail', subcategory:'Supermarket', businessType:'Store',
+district:'Bengaluru Urban', city:'Bengaluru', locality:'Rajajinagar', address:'5th Block, Rajajinagar',
+services:['Groceries', 'Fresh Produce', 'Dairy & Frozen', 'Home Delivery', 'Bulk Orders'],
+facilities:['Parking', 'Card Payment', 'Home Delivery', 'Air Conditioned', 'Wheelchair Access'],
+description:'Neighbourhood supermarket stocking groceries, fresh fruit and vegetables, dairy and household essentials with free home delivery above ₹499.',
+keywords:['supermarket', 'grocery', 'kirana', 'store', 'provisions', 'shopping'],
+priceMin:50, priceMax:5000, priceUnit:'per visit', featured:false, rating:4.1, reviews:512,
+views:9100, clicks:1240, inquiries:59, listedDaysAgo:230, hours:ALLDAY
+}
+
+,
+
+{
+id:'b25', name:'Pages & Beyond Bookstore', category:'Retail', subcategory:'Bookstore', businessType:'Store',
+district:'Pune', city:'Pune', locality:'Viman Nagar', address:'Phoenix Road, Viman Nagar',
+services:['Fiction & Non-Fiction', 'Children Books', 'Stationery', 'Book Ordering', 'Reading Events'],
+facilities:['Card Payment', 'Free WiFi', 'Reading Corner', 'Air Conditioned'],
+description:'Independent bookstore with a curated fiction collection, children’s corner, stationery and monthly author reading events.',
+keywords:['bookstore', 'books', 'stationery', 'library', 'reading', 'store'],
+priceMin:100, priceMax:2000, priceUnit:'per order', featured:false, rating:4.7, reviews:146,
+views:2700, clicks:430, inquiries:38, listedDaysAgo:76, hours:H('10:00-21:00', '10:00-22:00', '11:00-20:00')
+}
+
+,
+
+{
+id:'b26', name:'Mehta & Associates Chartered Accountants', category:'Professional Services', subcategory:'Chartered Accountant', businessType:'Firm',
+district:'Mumbai Suburban', city:'Mumbai', locality:'Goregaon', address:'Skyline Business Park, Goregaon East',
+services:['Income Tax Filing', 'GST Registration', 'Company Audit', 'Bookkeeping', 'Tax Planning', 'ROC Compliance'],
+facilities:['Card Payment', 'Online Consultation', 'Document Pickup'],
+description:'Chartered accountancy firm handling income tax filing, GST registration and returns, statutory audits and ROC compliance for SMEs and startups.',
+keywords:['accountant', 'ca', 'chartered accountant', 'accounting', 'tax', 'audit', 'gst', 'filing'],
+priceMin:2000, priceMax:50000, priceUnit:'per filing', featured:false, rating:4.6, reviews:97,
+views:2300, clicks:410, inquiries:126, listedDaysAgo:61, hours:H('10:00-19:00', '10:00-14:00', null)
+}
+
+,
+
+{
+id:'b27', name:'LexShield Legal Advisors', category:'Professional Services', subcategory:'Law Firm', businessType:'Firm',
+district:'Chennai', city:'Tambaram', locality:'Chromepet', address:'GST Road, Chromepet',
+services:['Property Documentation', 'Family Law', 'Corporate Contracts', 'Consumer Cases', 'Legal Notices', 'Property Registration'],
+facilities:['Online Consultation', 'Card Payment', 'Document Pickup'],
+description:'Full-service law firm advising on property documentation, family matters, corporate contracts and consumer disputes with online consultations.',
+keywords:['lawyer', 'legal', 'advocate', 'attorney', 'law', 'firm', 'property'],
+priceMin:3000, priceMax:75000, priceUnit:'per case', featured:false, rating:4.3, reviews:74,
+views:1800, clicks:280, inquiries:91, listedDaysAgo:152, hours:H('09:30-18:30', '10:00-13:00', null)
+}
+
+,
+
+{
+id:'b28', name:'Happy Tails Pet Grooming', category:'Pet Care', subcategory:'Pet Grooming', businessType:'Service Provider',
+district:'Hyderabad', city:'Hyderabad', locality:'Banjara Hills', address:'Road No. 12, Banjara Hills',
+services:['Pet Bath', 'Hair Trimming', 'Nail Clipping', 'Ear Cleaning', 'Flea Treatment', 'Pet Spa'],
+facilities:['Air Conditioned', 'Card Payment', 'Pet Pickup', 'Waiting Lounge'],
+description:'Gentle, stress-free pet grooming for dogs and cats including bath, trimming, nail clipping and flea treatment with pickup service.',
+keywords:['pet', 'grooming', 'dog', 'cat', 'bath', 'trim', 'animal'],
+priceMin:500, priceMax:3500, priceUnit:'per session', featured:false, rating:4.6, reviews:121,
+views:2400, clicks:390, inquiries:67, listedDaysAgo:19, hours:H('09:00-19:00', '09:00-19:00', '10:00-16:00')
+}
+
+,
+
+{
+id:'b29', name:"Rover's Retreat Pet Boarding", category:'Pet Care', subcategory:'Pet Boarding', businessType:'Service Provider',
+district:'Pune', city:'Pune', locality:'Baner', address:'Baner Hill Road, Baner',
+services:['Pet Boarding', 'Day Care', 'Pet Sitting', 'Daily Walks', 'Feeding Service'],
+facilities:['Air Conditioned', 'CCTV Surveillance', 'Outdoor Play Area', 'Vet On Call', 'Pickup & Drop'],
+description:'Home-style pet boarding and daycare with CCTV monitoring, an outdoor play area, daily walks and a vet on call for peace of mind.',
+keywords:['pet', 'boarding', 'hostel', 'daycare', 'dog', 'cat', 'stay', 'sitting'],
+priceMin:500, priceMax:1500, priceUnit:'per day', featured:false, rating:4.4, reviews:88,
+views:1700, clicks:250, inquiries:54, listedDaysAgo:101, hours:H('07:00-19:00', '07:00-19:00', '08:00-17:00')
+}
+
+,
+
+{
+id:'b30', name:'Shutter Stories Photography', category:'Creative Services', subcategory:'Photography Studio', businessType:'Studio',
+district:'Mumbai Suburban', city:'Mumbai', locality:'Andheri West', address:'Veera Desai Road, Andheri West',
+services:['Wedding Photography', 'Pre-Wedding Shoot', 'Product Photography', 'Maternity Shoot', 'Corporate Events', 'Video Editing'],
+facilities:['Indoor Studio', 'Card Payment', 'Online Gallery', 'Props Available'],
+description:'Story-driven photography studio covering weddings, pre-wedding shoots, product and event photography with an in-house editing team.',
+keywords:['photographer', 'photography', 'photo', 'studio', 'shoot', 'camera', 'wedding'],
+priceMin:5000, priceMax:85000, priceUnit:'per package', featured:true, rating:4.8, reviews:203,
+views:5900, clicks:1120, inquiries:187, listedDaysAgo:3, hours:H('10:00-19:00', '10:00-19:00', '11:00-16:00')
+}
+
+,
+
+{
+id:'b31', name:'SparkleWash Laundry', category:'Home Services', subcategory:'Laundry', businessType:'Service Provider',
+district:'Chennai', city:'Chennai', locality:'Velachery', address:'Vijayanagar, Velachery',
+services:['Wash & Fold', 'Dry Cleaning', 'Ironing', 'Stain Removal', 'Shoe Cleaning'],
+facilities:['Doorstep Pickup', 'Card Payment', '48-Hour Turnaround', 'Express Service'],
+description:'Convenient laundry and dry-cleaning service with doorstep pickup, 48-hour turnaround and express same-day options for urgent orders.',
+keywords:['laundry', 'dry cleaning', 'wash', 'ironing', 'clothes', 'cleaning'],
+priceMin:80, priceMax:600, priceUnit:'per order', featured:false, rating:4.0, reviews:142,
+views:3100, clicks:460, inquiries:81, listedDaysAgo:57, hours:H('08:00-21:00', '08:00-21:00', '09:00-18:00')
+}
+
+];
+
+/* =========================================================================
+     2. SEARCH ENGINE  (normalisation · synonyms · fuzzy · field weights)
+     ========================================================================= */
+const STOP_WORDS=new Set(['a', 'an', 'the', 'in', 'at', 'of', 'for', 'and', 'or', 'near', 'with', 'to', 'on', 'by', 'is', 'are', 'me', 'my', 'best', 'good']);
+
+const FIELD_WEIGHTS= {
+    name: 12, keywords: 9, category: 7, subcategory: 6, services: 5,
+    businessType: 4, locality: 4, city: 4, district: 3, description: 2, facilities: 2
+}
+
+;
+
+const SYNONYM_GROUPS=[ ['dentist', 'dental', 'teeth', 'tooth', 'orthodontist', 'orthodontic'],
+['doctor', 'clinic', 'physician', 'medical', 'hospital', 'health'],
+['gym', 'fitness', 'workout', 'health club', 'exercise'],
+['yoga', 'meditation', 'wellness', 'pranayama'],
+['salon', 'parlour', 'parlor', 'beauty', 'hair', 'hairdresser', 'stylist'],
+['spa', 'massage', 'therapy', 'relax'],
+['restaurant', 'food', 'dining', 'eatery', 'biryani', 'cuisine'],
+['cafe', 'coffee', 'snacks', 'tea'],
+['bakery', 'cake', 'bread', 'pastry', 'dessert'],
+['plumber', 'plumbing', 'pipe', 'leak', 'drain', 'water'],
+['electrician', 'electrical', 'wiring', 'electric', 'power', 'switch'],
+['ac', 'air conditioner', 'cooling', 'hvac'],
+['pest', 'pest control', 'termite', 'exterminator', 'fumigation', 'cockroach'],
+['car', 'automotive', 'vehicle', 'auto', 'garage', 'motor', 'mechanic'],
+['wash', 'detailing', 'cleaning', 'polish'],
+['school', 'preschool', 'play school', 'kindergarten', 'nursery', 'education'],
+['tuition', 'coaching', 'academy', 'classes', 'test prep', 'exam', 'training'],
+['coding', 'programming', 'software', 'computer', 'it', 'data science'],
+['pet', 'pets', 'dog', 'cat', 'animal', 'veterinary', 'vet'],
+['grooming', 'bath', 'trim', 'haircut'],
+['boarding', 'hostel', 'daycare', 'stay', 'sitting'],
+['supermarket', 'grocery', 'kirana', 'store', 'provisions'],
+['bookstore', 'books', 'stationery', 'library', 'reading'],
+['accountant', 'ca', 'chartered accountant', 'accounting', 'tax', 'audit', 'gst', 'filing'],
+['lawyer', 'legal', 'advocate', 'attorney', 'law', 'firm'],
+['photographer', 'photography', 'photo', 'studio', 'shoot', 'camera'],
+['laundry', 'dry cleaning', 'ironing', 'clothes'],
+['swimming', 'pool', 'aquatics', 'sports'],
+['barber', 'barbershop', 'haircut', 'shave']];
+
+// Build a bidirectional synonym lookup
+const SYN_MAP=Object.create(null);
+
+SYNONYM_GROUPS.forEach((group)=> {
+        group.forEach((word)=> {
+                if ( !SYN_MAP[word]) SYN_MAP[word]=new Set();
+
+                group.forEach((other)=> {
+                        if (other !==word) SYN_MAP[word].add(other);
+                    });
+            });
+    });
+
+const norm=(s)=> String(s==null ? '' : s) .toLowerCase() .normalize('NFKD') .replace(/[\u0300-\u036f]/g, '');
+
+function tokenize(q) {
+    return norm(q) .replace(/[^a-z0-9\s]/g, ' ') .split(/\s+/) .filter((t)=> t && t.length >=2 && !STOP_WORDS.has(t));
+}
+
+function expandToken(token) {
+    const out=[token];
+    const syns=SYN_MAP[token];
+    if (syns) syns.forEach((s)=> out.push(s));
+    return out;
+}
+
+// Levenshtein distance (iterative, O(n·m))
+function levenshtein(a, b) {
+    if (a===b) return 0;
+    const m=a.length, n=b.length;
+    if ( !m) return n;
+    if ( !n) return m;
+    let prev=new Array(n + 1);
+    for (let j=0; j <=n; j++) prev[j]=j;
+
+    for (let i=1; i <=m; i++) {
+        const cur=[i];
+
+        for (let j=1; j <=n; j++) {
+            cur[j]=Math.min(prev[j] + 1,
+                cur[j - 1] + 1,
+                prev[j - 1] + (a[i - 1]===b[j - 1] ? 0 : 1));
+        }
+
+        prev=cur;
+    }
+
+    return prev[n];
+}
+
+/**
+   * Match quality of a single token against one field's text.
+   * 1.0 exact · 0.85 prefix · 0.7 substring · 0.55/0.40 fuzzy · 0 none
+   */
+function fieldScore(text, token) {
+    if ( !text) return 0;
+    if (text===token) return 1;
+
+    const words=text.split(/[^a-z0-9]+/);
+    let best=0;
+
+    for (let i=0; i < words.length; i++) {
+        const w=words[i];
+        if ( !w) continue;
+        if (w===token) return 1;
+
+        if (token.length >=2 && w.startsWith (token)) {
+            if (best < 0.85) best=0.85;
+        }
+
+        else if (token.length >=4 && w.length >=4 && w[0]===token[0]) {
+            const d=levenshtein(w, token);
+            const maxD=token.length <=6 ? 1 : 2;
+
+            if (d <=maxD) {
+                const q=d===1 ? 0.55 : 0.4;
+                if (q > best) best=q;
+            }
+        }
+    }
+
+    // Multi-word synonyms / substrings spanning word boundaries
+    if (best===0 && token.length >=4 && text.indexOf(token) !==-1) best=0.7;
+
+    return best;
+}
+
+function buildDoc(b) {
+    return {
+        name: norm(b.name),
+        keywords: norm((b.keywords || []).join(' ')),
+        category: norm(b.category),
+        subcategory: norm(b.subcategory),
+        services: norm(b.services.join(' ')),
+        businessType: norm(b.businessType),
+        locality: norm(b.locality),
+        city: norm(b.city),
+        district: norm(b.district),
+        description: norm(b.description),
+        facilities: norm(b.facilities.join(' '))
+    }
+
+    ;
+}
+
+// Hydrate businesses
+const BUSINESSES=RAW.map((b)=> ({
+        ...b,
+        listingDate: daysAgo(b.listedDaysAgo),
+        doc: buildDoc(b)
+    }));
+
+const BY_ID=new Map(BUSINESSES.map((b)=> [b.id, b]));
+
+// Build a vocabulary for "did you mean…"
+const VOCAB=new Set();
+
+BUSINESSES.forEach((b)=> {
+        Object.values(b.doc).forEach((text)=> {
+                text.split(/[^a-z0-9]+/).forEach((w)=> {
+                        if (w.length >=3) VOCAB.add(w);
+                    });
+            });
+    });
+const VOCAB_LIST=[...VOCAB];
+
+/** Score a business against tokenised query. Returns 0 when any token is unmatched (AND semantics). */
+function scoreBusiness(biz, tokens) {
+    if ( !tokens.length) return 0;
+    let total=0;
+
+    for (let i=0; i < tokens.length; i++) {
+        const variants=expandToken(tokens[i]);
+        let bestForToken=0;
+
+        for (const field in FIELD_WEIGHTS) {
+            const text=biz.doc[field];
+            if ( !text) continue;
+            let q=0;
+
+            for (let v=0; v < variants.length; v++) {
+                const s=fieldScore(text, variants[v]);
+                if (s > q) q=s;
+                if (q===1) break;
+            }
+
+            if (q) {
+                const weighted=q * FIELD_WEIGHTS[field];
+                if (weighted > bestForToken) bestForToken=weighted;
+            }
+        }
+
+        if (bestForToken===0) return 0; // token had no match anywhere → reject
+        total +=bestForToken;
+    }
+
+    return total;
+}
+
+/** Suggest a spelling correction for a query that returned nothing. */
+function didYouMean(query) {
+    const tokens=tokenize(query);
+    if ( !tokens.length) return null;
+    let changed=false;
+
+    const fixed=tokens.map((t)=> {
+            if (VOCAB.has(t)) return t;
+            let bestWord=null, bestDist=Infinity;
+
+            for (let i=0; i < VOCAB_LIST.length; i++) {
+                const w=VOCAB_LIST[i];
+                if (Math.abs(w.length - t.length) > 2) continue;
+                if (w[0] !==t[0]) continue;
+                const d=levenshtein(w, t);
+
+                if (d < bestDist) {
+                    bestDist=d; bestWord=w;
+                }
+            }
+
+            if (bestWord && bestDist <=2) {
+                changed=true; return bestWord;
+            }
+
+            return t;
+        });
+    return changed ? fixed.join(' ') : null;
+}
+
+/* =========================================================================
+     3. OPENING HOURS
+     ========================================================================= */
+function isOpenNow(biz, now) {
+    now=now || new Date();
+    const span=biz.hours[now.getDay()];
+    if ( !span) return false;
+    if (span==='24h') return true;
+    const parts=span.split('-');
+
+    const toMin=(t)=> {
+        const p=t.split(':'); return Number(p[0]) * 60 + Number(p[1]);
+    }
+
+    ;
+    const open=toMin(parts[0]), close=toMin(parts[1]);
+    const cur=now.getHours() * 60 + now.getMinutes();
+    return close > open ? (cur >=open && cur < close) : (cur >=open || cur < close);
+}
+
+function todayHoursText(biz, now) {
+    now=now || new Date();
+    const span=biz.hours[now.getDay()];
+    if ( !span) return 'Closed today';
+    if (span==='24h') return 'Open 24 hours';
+    const parts=span.split('-');
+
+    return `$ {
+        fmtTime(parts[0])
+    }
+
+    – $ {
+        fmtTime(parts[1])
+    }
+
+    `;
+}
+
+/* =========================================================================
+     4. STATE
+     ========================================================================= */
+const PRICE_CEIL=90000;
+const PER_PAGE=9;
+
+const state= {
+
+    query: '',
+    terms: [],
+    sort: 'relevance',
+    visible: PER_PAGE,
+    results: [],
+    filters: {
+        district: 'all', city: 'all', locality: 'all',
+        category: 'all', subcategory: 'all', businessType: 'all',
+        services: [], facilities: [],
+        priceMin: 0, priceMax: PRICE_CEIL,
+        openNow: false, featured: false, listedWithin: 'any'
+    }
+}
+
+;
+
+/* =========================================================================
+     5. POPULARITY (demo interaction data)
+     ========================================================================= */
+function popularity(b) {
+    return b.views * 0.2 + b.clicks * 1.5 + b.inquiries * 4 + b.reviews * 1.2;
+}
+
+/* =========================================================================
+     6. FILTERING
+     ========================================================================= */
+function passesFilters(b) {
+    const f=state.filters;
+
+    if (f.district !=='all' && b.district !==f.district) return false;
+    if (f.city !=='all' && b.city !==f.city) return false;
+    if (f.locality !=='all' && b.locality !==f.locality) return false;
+    if (f.category !=='all' && b.category !==f.category) return false;
+    if (f.subcategory !=='all' && b.subcategory !==f.subcategory) return false;
+    if (f.businessType !=='all' && b.businessType !==f.businessType) return false;
+    if (f.featured && !b.featured) return false;
+    if (f.openNow && !isOpenNow(b)) return false;
+
+    // Price ranges must overlap
+    if (b.priceMax < f.priceMin || b.priceMin > f.priceMax) return false;
+
+    // Every selected service must be offered
+    for (let i=0; i < f.services.length; i++) {
+        if (b.services.indexOf(f.services[i])===-1) return false;
+    }
+
+    // Every selected facility must be available
+    for (let i=0; i < f.facilities.length; i++) {
+        if (b.facilities.indexOf(f.facilities[i])===-1) return false;
+    }
+
+    // Listing freshness
+    if (f.listedWithin !=='any') {
+        const ageDays=(Date.now() - new Date(b.listingDate + 'T00:00:00').getTime()) / 86400000;
+        if (ageDays > Number(f.listedWithin)) return false;
+    }
+
+    return true;
+}
+
+/* =========================================================================
+     7. QUERY PIPELINE
+     ========================================================================= */
+function computeResults() {
+    const tokens=tokenize(state.query);
+    state.terms=tokens;
+
+    // 1) Score + search
+    let rows=BUSINESSES.map((b)=> ({
+            b: b, score: scoreBusiness(b, tokens)
+        }));
+if (tokens.length) rows=rows.filter((r)=> r.score > 0);
+
+// 2) Filters
+rows=rows.filter((r)=> passesFilters(r.b));
+
+// 3) Sort
+const byName=(x, y)=> x.b.name.localeCompare(y.b.name);
+
+switch (state.sort) {
+    case 'alpha': rows.sort(byName);
+    break;
+    case 'recent': rows.sort((x, y)=> (y.b.listingDate.localeCompare(x.b.listingDate)) || byName(x, y));
+    break;
+    case 'popular': rows.sort((x, y)=> (popularity(y.b) - popularity(x.b)) || byName(x, y));
+    break;
+    default: // relevance
+
+    rows.sort((x, y)=> {
+            if (y.score !==x.score) return y.score - x.score;
+            if (y.b.featured !==x.b.featured) return (y.b.featured ? 1 : 0) - (x.b.featured ? 1 : 0);
+            return y.b.rating - x.b.rating;
+        });
+}
+
+state.results=rows;
+state.visible=PER_PAGE;
+return rows;
+}
+
+/* =========================================================================
+     8. HIGHLIGHTING
+     ========================================================================= */
+function highlight(text, terms) {
+    let out=escapeHtml(text);
+    if ( !terms || !terms.length) return out;
+    const list=[...new Set(terms.filter((t)=> t.length >=2))] .sort((a, b)=> b.length - a.length);
+    if ( !list.length) return out;
+
+    const pattern=list .map((t)=> t.replace(/[.*+?^$ {}
+
+            ()|[\]\\]/g, '\\$&')) .join('|');
+    return out.replace(new RegExp('(' + pattern + ')', 'gi'), '<mark>$1</mark>');
+}
+
+/* =========================================================================
+     9. DOM REFERENCES
+     ========================================================================= */
+const grid=$('grid');
+const loadMoreBtn=$('loadMore');
+const countLabel=$('countLabel');
+const activeChips=$('activeChips');
+const searchInput=$('searchInput');
+const clearSearchBtn=$('clearSearch');
+const suggestionsEl=$('suggestions');
+const modalBack=$('modalBack');
+const modalEl=$('modal');
+
+/* =========================================================================
+     10. FILTER UI CONSTRUCTION
+     ========================================================================= */
+function fillSelect(select, values, allLabel) {
+    select.innerHTML=`<option value="all" >$ {
+        allLabel
+    }
+
+    </option>` + values.map((v)=> `<option value="${escapeHtml(v)}" >$ {
+            escapeHtml(v)
+        }
+
+        </option>`).join('');
+}
+
+function buildFilterOptions() {
+    fillSelect($('fDistrict'), uniqueSorted(BUSINESSES.map((b)=> b.district)), 'All districts');
+    fillSelect($('fCategory'), uniqueSorted(BUSINESSES.map((b)=> b.category)), 'All categories');
+    fillSelect($('fType'), uniqueSorted(BUSINESSES.map((b)=> b.businessType)), 'All types');
+    refreshCityOptions();
+    refreshSubcategoryOptions();
+
+    // Services & facilities as toggle chips
+    const services=uniqueSorted(BUSINESSES.flatMap((b)=> b.services));
+    const facilities=uniqueSorted(BUSINESSES.flatMap((b)=> b.facilities));
+
+    $('fServices').innerHTML=services .map((s)=> `<button type="button" class="fchip" data-kind="services" data-value="${escapeHtml(s)}" >$ {
+            escapeHtml(s)
+        }
+
+        </button>`) .join('');
+
+    $('fFacilities').innerHTML=facilities .map((f)=> `<button type="button" class="fchip" data-kind="facilities" data-value="${escapeHtml(f)}" >$ {
+            escapeHtml(f)
+        }
+
+        </button>`) .join('');
+
+    // Price sliders
+    const pMin=$('fPriceMin'), pMax=$('fPriceMax');
+    pMin.max=PRICE_CEIL; pMax.max=PRICE_CEIL;
+    pMin.value=0; pMax.value=PRICE_CEIL;
+    updatePriceLabels();
+}
+
+function refreshCityOptions() {
+    const d=state.filters.district;
+    const pool=d==='all' ? BUSINESSES : BUSINESSES.filter((b)=> b.district===d);
+    fillSelect($('fCity'), uniqueSorted(pool.map((b)=> b.city)), 'All cities');
+    state.filters.city='all';
+    $('fCity').value='all';
+    refreshLocalityOptions();
+}
+
+function refreshLocalityOptions() {
+    const f=state.filters;
+    let pool=BUSINESSES;
+    if (f.district !=='all') pool=pool.filter((b)=> b.district===f.district);
+    if (f.city !=='all') pool=pool.filter((b)=> b.city===f.city);
+    fillSelect($('fLocality'), uniqueSorted(pool.map((b)=> b.locality)), 'All localities');
+    f.locality='all';
+    $('fLocality').value='all';
+}
+
+function refreshSubcategoryOptions() {
+    const c=state.filters.category;
+    const pool=c==='all' ? BUSINESSES : BUSINESSES.filter((b)=> b.category===c);
+    fillSelect($('fSubcategory'), uniqueSorted(pool.map((b)=> b.subcategory)), 'All subcategories');
+    state.filters.subcategory='all';
+    $('fSubcategory').value='all';
+}
+
+function updatePriceLabels() {
+    $('priceMinLabel').textContent=inr(state.filters.priceMin);
+    $('priceMaxLabel').textContent=inr(state.filters.priceMax);
+}
+
+function syncChipStates() {
+    document.querySelectorAll('.fchip').forEach((chip)=> {
+            const kind=chip.dataset.kind;
+            const on=state.filters[kind].indexOf(chip.dataset.value) !==-1;
+            chip.classList.toggle('on', on);
+        });
+}
+
+/* =========================================================================
+     11. RENDERING
+     ========================================================================= */
+function cardHTML(b) {
+    const terms=state.terms;
+    const open=isOpenNow(b);
+    const statusText=open ? 'Open now · ' + todayHoursText(b) : 'Closed · ' + todayHoursText(b);
+
+    const serviceTags=b.services.slice(0, 3) .map((s)=> `<span class="tag" >$ {
+            highlight(s, terms)
+        }
+
+        </span>`).join('');
+
+    const moreServices=b.services.length > 3 ? `<span class="tag" >+$ {
+        b.services.length - 3
+    }
+
+    more</span>` : '';
+
+    const facilityTags=b.facilities.slice(0, 2) .map((f)=> `<span class="tag fac" >$ {
+            highlight(f, terms)
+        }
+
+        </span>`).join('');
+
+    const moreFacilities=b.facilities.length > 2 ? `<span class="tag fac" >+$ {
+        b.facilities.length - 2
+    }
+
+    </span>` : '';
+
+    return ` <article class="card" data-id="${b.id}" tabindex="0" > <div class="card-top" > <div> <h3 class="card-title" >$ {
+        highlight(b.name, terms)
+    }
+
+    </h3> <div class="card-cat" >$ {
+        highlight(b.category, terms)
+    }
+
+    · $ {
+        highlight(b.subcategory, terms)
+    }
+
+    </div>
