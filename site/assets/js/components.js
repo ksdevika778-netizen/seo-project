@@ -245,14 +245,14 @@ function cityCard(c) {
 
 function articleCard(a) {
     return `
-    <article class="article-card">
+    <a href="blog.html" class="article-card">
         <div class="article-meta">
             <span class="article-cat">${a.category}</span>
             <span class="article-read">${a.read}</span>
         </div>
         <h3>${a.title}</h3>
         <p>${a.excerpt}</p>
-    </article>`;
+    </a>`;
 }
 
 function toolCard(t) {

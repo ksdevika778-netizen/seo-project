@@ -197,3 +197,11 @@ KLF.tools = [
 { title: 'Meta Tag Generator', desc: 'Create SEO-friendly title and description tags.', icon: 'code' },
 { title: 'Keyword Density Checker', desc: 'Analyse keyword usage in your content.', icon: 'search' }
 ];
+
+/* ---------- MERGE USER-SUBMITTED LISTINGS ---------- */
+try {
+    const custom = JSON.parse(localStorage.getItem('klf_custom_businesses') || '[]');
+    if (Array.isArray(custom) && custom.length) {
+        KLF.recentBusinesses = [...custom, ...KLF.recentBusinesses];
+    }
+} catch (_) {}

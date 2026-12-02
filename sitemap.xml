@@ -1,37 +1,33 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
   <url>
     <loc>https://seo-project-sand.vercel.app/</loc>
   </url>
-
   <url>
     <loc>https://seo-project-sand.vercel.app/about.html</loc>
   </url>
-
   <url>
     <loc>https://seo-project-sand.vercel.app/contact.html</loc>
   </url>
-
   <url>
-    <loc>https://seo-project-sand.vercel.app/businesses/</loc>
+    <loc>https://seo-project-sand.vercel.app/category.html</loc>
   </url>
-
   <url>
-    <loc>https://seo-project-sand.vercel.app/categories/restaurants.html</loc>
+    <loc>https://seo-project-sand.vercel.app/search.html</loc>
   </url>
-
   <url>
-    <loc>https://seo-project-sand.vercel.app/categories/hotels.html</loc>
+    <loc>https://seo-project-sand.vercel.app/featured.html</loc>
   </url>
-
   <url>
-    <loc>https://seo-project-sand.vercel.app/locations/kerala.html</loc>
+    <loc>https://seo-project-sand.vercel.app/business-profile.html</loc>
   </url>
-
   <url>
-    <loc>https://seo-project-sand.vercel.app/locations/thrissur.html</loc>
+    <loc>https://seo-project-sand.vercel.app/blog.html</loc>
   </url>
-
+  <url>
+    <loc>https://seo-project-sand.vercel.app/list-business.html</loc>
+  </url>
+  <url>
+    <loc>https://seo-project-sand.vercel.app/seo-lab.html</loc>
+  </url>
 </urlset>

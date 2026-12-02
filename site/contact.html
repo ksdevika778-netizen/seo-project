@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Us — Kerala Local Finder</title>
+    <meta name="description" content="Get in touch with Kerala Local Finder for business listing support, verification requests, or partnership inquiries." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
+</head>
+
+<body>
+    <div id="klf-header"></div>
+
+    <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+        <div class="container">
+            <ol class="breadcrumb">
+                <li><a href="index.html">Home</a></li>
+                <li aria-current="page">Contact</li>
+            </ol>
+        </div>
+    </nav>
+
+    <section class="page-hero">
+        <div class="container">
+            <span class="section-tag">Support &amp; Inquiries</span>
+            <h1>Contact Kerala Local Finder</h1>
+            <p>Have a question about a listing, verification badge, or local SEO support? Send us a message below.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container grid-3" style="align-items:start;">
+            <div class="business-card" style="grid-column:span 2;">
+                <h2 style="font-family:var(--font-head);color:var(--navy);margin-bottom:8px;">Send a Message</h2>
+                <form id="contactForm" style="display:grid;gap:14px;">
+                    <div>
+                        <label for="cName" style="display:block;font-weight:600;margin-bottom:4px;">Your Name</label>
+                        <input id="cName" type="text" required class="filter-input" style="width:100%;" placeholder="e.g., Arjun Nair" />
+                    </div>
+                    <div>
+                        <label for="cEmail" style="display:block;font-weight:600;margin-bottom:4px;">Email Address</label>
+                        <input id="cEmail" type="email" required class="filter-input" style="width:100%;" placeholder="you@example.com" />
+                    </div>
+                    <div>
+                        <label for="cTopic" style="display:block;font-weight:600;margin-bottom:4px;">Topic</label>
+                        <select id="cTopic" class="filter-select" style="width:100%;">
+                            <option>Business Verification</option>
+                            <option>Update Existing Listing</option>
+                            <option>Local SEO &amp; Partnership</option>
+                            <option>General Feedback</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="cMsg" style="display:block;font-weight:600;margin-bottom:4px;">Message</label>
+                        <textarea id="cMsg" rows="4" required class="filter-input" style="width:100%;" placeholder="How can we help?"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="justify-self:start;">Send Message</button>
+                    <p id="contactStatus" style="display:none;color:#16794f;font-weight:600;"></p>
+                </form>
+            </div>
+
+            <aside class="business-card">
+                <h3 style="font-family:var(--font-head);color:var(--navy);">Direct Channels</h3>
+                <p class="biz-desc"><strong>Location:</strong> Kochi, Ernakulam, Kerala</p>
+                <p class="biz-desc"><strong>Email:</strong> support@keralalocalfinder.com</p>
+                <p class="biz-desc"><strong>Hours:</strong> Mon–Sat, 9:00 AM – 6:00 PM IST</p>
+                <hr style="border:none;border-top:1px solid #e3e8f0;margin:8px 0;" />
+                <a href="list-business.html" class="btn btn-ghost">Submit a New Business →</a>
+            </aside>
+        </div>
+    </section>
+
+    <div id="klf-footer"></div>
+
+    <script src="assets/js/layout.js"></script>
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const status = document.getElementById('contactStatus');
+            status.textContent = 'Thank you! Your message has been received. Our team will respond within 1 business day.';
+            status.style.display = 'block';
+            e.target.reset();
+        });
+    </script>
+</body>
+
+</html>

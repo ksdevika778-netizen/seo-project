@@ -10,6 +10,7 @@ Injects unified navigation across all pages.
         { href: 'category.html', label: 'Categories' },
         { href: 'search.html', label: 'Explore' },
         { href: 'featured.html', label: 'Featured' },
+        { href: 'blog.html', label: 'Guides' },
         { href: 'seo-lab.html', label: 'SEO Lab' }
     ];
 
@@ -40,8 +41,8 @@ Injects unified navigation across all pages.
                         <path d="m20 20-3.5-3.5" />
                     </svg>
                 </a>
-                <a href="index.html#list-business" class="btn btn-ghost hide-sm">List Your Business</a>
-                <a href="business-profile.html" class="btn btn-primary">Sample Profile</a>
+                <a href="list-business.html" class="btn btn-ghost hide-sm">List Your Business</a>
+                <a href="contact.html" class="btn btn-primary">Contact</a>
                 <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
                     <span></span><span></span><span></span>
                 </button>
@@ -73,18 +74,18 @@ Injects unified navigation across all pages.
 
             <div class="footer-col">
                 <h4>For business</h4>
-                <a href="index.html#list-business">List your business</a>
+                <a href="list-business.html">List your business</a>
                 <a href="seo-lab.html">SEO Tools Lab</a>
-                <a href="index.html#how-it-works">How it works</a>
+                <a href="blog.html">Local guides</a>
                 <a href="index.html#why-list">Verification badge</a>
             </div>
 
             <div class="footer-col">
-                <h4>Quick Links</h4>
+                <h4>Company</h4>
+                <a href="about.html">About us</a>
+                <a href="contact.html">Contact</a>
                 <a href="search.html?district=ernakulam">Ernakulam / Kochi</a>
                 <a href="search.html?district=thiruvananthapuram">Thiruvananthapuram</a>
-                <a href="search.html?district=kozhikode">Kozhikode</a>
-                <a href="search.html?district=thrissur">Thrissur</a>
             </div>
         </div>
 

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>List Your Business — Kerala Local Finder</title>
+    <meta name="description" content="Submit your Kerala business to Kerala Local Finder for free. Reach customers across all 14 districts." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="assets/css/main.css" />
+    <link rel="stylesheet" href="assets/css/components.css" />
+    <link rel="stylesheet" href="assets/css/responsive.css" />
+</head>
+
+<body>
+    <div id="klf-header"></div>
+
+    <nav class="breadcrumb-bar" aria-label="Breadcrumb">
+        <div class="container">
+            <ol class="breadcrumb">
+                <li><a href="index.html">Home</a></li>
+                <li aria-current="page">List Your Business</li>
+            </ol>
+        </div>
+    </nav>
+
+    <section class="page-hero">
+        <div class="container">
+            <span class="section-tag">Free Directory Listing</span>
+            <h1>List Your Business on Kerala Local Finder</h1>
+            <p>Add your business details below. Your listing is saved locally and immediately searchable in the Explore directory.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="container" style="max-width:760px;">
+            <div class="business-card" style="padding:28px;">
+                <form id="listBizForm" style="display:grid;gap:14px;">
+                    <div>
+                        <label for="bName" style="display:block;font-weight:600;margin-bottom:4px;">Business Name *</label>
+                        <input id="bName" type="text" required class="filter-input" style="width:100%;" placeholder="e.g., Cochin Spice Kitchen" />
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                        <div>
+                            <label for="bCat" style="display:block;font-weight:600;margin-bottom:4px;">Category *</label>
+                            <select id="bCat" required class="filter-select" style="width:100%;"></select>
+                        </div>
+                        <div>
+                            <label for="bDist" style="display:block;font-weight:600;margin-bottom:4px;">District *</label>
+                            <select id="bDist" required class="filter-select" style="width:100%;"></select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="bPhone" style="display:block;font-weight:600;margin-bottom:4px;">Phone Number *</label>
+                        <input id="bPhone" type="tel" required class="filter-input" style="width:100%;" placeholder="+91 98470 00000" />
+                    </div>
+                    <div>
+                        <label for="bDesc" style="display:block;font-weight:600;margin-bottom:4px;">Short Description *</label>
+                        <textarea id="bDesc" rows="3" required class="filter-input" style="width:100%;" placeholder="Describe your services, specialties, and locality..."></textarea>
+                    </div>
+                    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+                        <button type="submit" class="btn btn-primary">Publish Listing</button>
+                        <a href="search.html" class="btn btn-ghost">View Directory</a>
+                    </div>
+                    <p id="listStatus" style="display:none;color:#16794f;font-weight:600;"></p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <div id="klf-footer"></div>
+
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/layout.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const catSel = document.getElementById('bCat');
+            const distSel = document.getElementById('bDist');
+            KLF.categories.forEach(c => {
+                const o = document.createElement('option');
+                o.value = c.slug;
+                o.textContent = c.name;
+                catSel.appendChild(o);
+            });
+            KLF.districts.forEach(d => {
+                const o = document.createElement('option');
+                o.value = d.slug;
+                o.textContent = d.name;
+                distSel.appendChild(o);
+            });
+
+            document.getElementById('listBizForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('bName').value.trim();
+                const catSlug = catSel.value;
+                const distSlug = distSel.value;
+                const catObj = KLF.categories.find(c => c.slug === catSlug);
+                const distObj = KLF.districts.find(d => d.slug === distSlug);
+                const initials = name.split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'KL';
+
+                const newBiz = {
+                    id: 'custom-' + Date.now(),
+                    name,
+                    category: catObj ? catObj.name : catSlug,
+                    categorySlug: catSlug,
+                    district: distObj ? distObj.name : distSlug,
+                    districtSlug: distSlug,
+                    desc: document.getElementById('bDesc').value.trim(),
+                    verified: false,
+                    hours: { open: 9, close: 20 },
+                    phone: document.getElementById('bPhone').value.trim(),
+                    image: null,
+                    initials,
+                    color: '#246BCE'
+                };
+
+                const existing = JSON.parse(localStorage.getItem('klf_custom_businesses') || '[]');
+                existing.unshift(newBiz);
+                localStorage.setItem('klf_custom_businesses', JSON.stringify(existing));
+
+                const status = document.getElementById('listStatus');
+                status.innerHTML = `"${name}" has been added! <a href="business-profile.html?id=${newBiz.id}">View profile</a> or <a href="search.html">search directory</a>.`;
+                status.style.display = 'block';
+                e.target.reset();
+            });
+        });
+    </script>
+</body>
+
+</html>
