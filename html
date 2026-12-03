@@ -1,0 +1,835 @@
+< !DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Kerala Tourism Explorer | God's Own Country</title>
+ < !-- Google Fonts --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">< !-- Font Awesome for icons (optional but enhances UI) --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><style>
+
+/* ========== GLOBAL CSS VARIABLES ========== */
+:root {
+    /* Color Palette */
+    --deep-green: #0B3B2C;
+    --forest-green: #1A5E45;
+    --emerald: #2E7D5E;
+    --golden: #D4AF37;
+    --golden-light: #E5C96B;
+    --golden-dark: #B8952E;
+    --white: #FFFFFF;
+    --off-white: #F9FBF9;
+    --light-sage: #E6F0E9;
+    --text-dark: #1E2A26;
+    --text-muted: #4A5E56;
+    --shadow-sm: 0 4px 12px rgba(0, 20, 10, 0.04);
+    --shadow-md: 0 8px 24px rgba(0, 20, 10, 0.06);
+    --shadow-lg: 0 16px 40px rgba(0, 20, 10, 0.08);
+    --border-radius-sm: 8px;
+    --border-radius-md: 16px;
+    --border-radius-lg: 24px;
+    --font-primary: 'Inter', sans-serif;
+    --font-display: 'Playfair Display', serif;
+    --transition: all 0.25s ease;
+    --max-width: 1280px;
+}
+
+/* ========== RESET & BASE ========== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-primary);
+    background-color: var(--off-white);
+    color: var(--text-dark);
+    line-height: 1.6;
+    font-weight: 400;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--deep-green);
+    letter-spacing: -0.02em;
+}
+
+h1 {
+    font-size: clamp(2.4rem, 6vw, 4rem);
+}
+
+h2 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+}
+
+h3 {
+    font-size: clamp(1.4rem, 3vw, 1.8rem);
+}
+
+h4 {
+    font-size: 1.25rem;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: var(--transition);
+}
+
+img {
+    max-width: 100%;
+    display: block;
+    height: auto;
+}
+
+ul {
+    list-style: none;
+}
+
+.container {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.section {
+    padding: 80px 0;
+}
+
+.section-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 56px;
+}
+
+.section-header p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    margin-top: 12px;
+}
+
+/* ========== BUTTONS ========== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 32px;
+    border-radius: 60px;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1;
+    letter-spacing: 0.3px;
+    transition: var(--transition);
+    cursor: pointer;
+    border: none;
+    font-family: var(--font-primary);
+}
+
+.btn-primary {
+    background-color: var(--golden);
+    color: var(--deep-green);
+    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+}
+
+.btn-primary:hover {
+    background-color: var(--golden-light);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(212, 175, 55, 0.4);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--white);
+    border: 2px solid var(--golden);
+}
+
+.btn-outline:hover {
+    background: var(--golden);
+    color: var(--deep-green);
+    transform: translateY(-2px);
+}
+
+.btn-secondary {
+    background-color: var(--deep-green);
+    color: var(--white);
+    box-shadow: var(--shadow-sm);
+}
+
+.btn-secondary:hover {
+    background-color: var(--forest-green);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* ========== HEADER & NAVIGATION ========== */
+.site-header {
+    background-color: var(--deep-green);
+    color: var(--white);
+    padding: 18px 0;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.5px;
+}
+
+.logo i {
+    color: var(--golden);
+    font-size: 2rem;
+}
+
+.logo span {
+    color: var(--golden);
+}
+
+/* Desktop Navigation */
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+}
+
+.nav-menu a {
+    font-weight: 500;
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.9);
+    position: relative;
+    padding: 6px 0;
+}
+
+.nav-menu a::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background-color: var(--golden);
+    transition: var(--transition);
+}
+
+.nav-menu a:hover {
+    color: var(--golden);
+}
+
+.nav-menu a:hover::after {
+    width: 100%;
+}
+
+.nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+/* Mobile Menu Toggle */
+.menu-toggle {
+    display: none;
+    background: transparent;
+    border: none;
+    color: var(--white);
+    font-size: 1.8rem;
+    cursor: pointer;
+    padding: 4px 8px;
+    transition: var(--transition);
+}
+
+.menu-toggle:hover {
+    color: var(--golden);
+}
+
+/* Mobile Navigation Drawer */
+.mobile-nav {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 80%;
+    max-width: 340px;
+    height: 100vh;
+    background: var(--deep-green);
+    color: var(--white);
+    z-index: 2000;
+    padding: 80px 32px 40px;
+    transition: right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.mobile-nav.open {
+    right: 0;
+}
+
+.mobile-nav a {
+    font-size: 1.2rem;
+    font-weight: 500;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: block;
+    color: var(--white);
+}
+
+.mobile-nav a:hover {
+    color: var(--golden);
+    padding-left: 8px;
+}
+
+.mobile-nav .btn {
+    margin-top: 16px;
+    width: 100%;
+}
+
+.mobile-nav-close {
+    position: absolute;
+    top: 20px;
+    right: 24px;
+    background: transparent;
+    border: none;
+    color: var(--white);
+    font-size: 2rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.mobile-nav-close:hover {
+    color: var(--golden);
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    z-index: 1500;
+    opacity: 0;
+    visibility: hidden;
+    transition: var(--transition);
+}
+
+.overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* ========== BREADCRUMB ========== */
+.breadcrumb {
+    background: var(--light-sage);
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(11, 59, 44, 0.06);
+}
+
+.breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+.breadcrumb-list li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.breadcrumb-list li:not(:last-child)::after {
+    content: '›';
+    font-size: 1.2rem;
+    color: var(--golden);
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+.breadcrumb-list a {
+    color: var(--forest-green);
+    font-weight: 500;
+    transition: var(--transition);
+}
+
+.breadcrumb-list a:hover {
+    color: var(--golden);
+}
+
+.breadcrumb-list .active {
+    color: var(--text-dark);
+    font-weight: 600;
+}
+
+/* ========== HERO SECTION ========== */
+.hero {
+    position: relative;
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--white);
+    padding: 80px 24px;
+    background: linear-gradient(135deg, rgba(11, 59, 44, 0.85) 0%, rgba(26, 94, 69, 0.75) 100%),
+        url('https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?q=80&w=2070&auto=format&fit=crop') center/cover no-repeat;
+    background-blend-mode: overlay;
+}
+
+.hero-content {
+    max-width: 900px;
+    z-index: 2;
+}
+
+.hero h1 {
+    color: var(--white);
+    font-weight: 700;
+    margin-bottom: 24px;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.hero h1 span {
+    color: var(--golden);
+}
+
+.hero p {
+    font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+    max-width: 700px;
+    margin: 0 auto 40px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 300;
+    line-height: 1.7;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* ========== CARDS ========== */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 32px;
+}
+
+.card {
+    background: var(--white);
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    border: 1px solid rgba(11, 59, 44, 0.04);
+    display: flex;
+    flex-direction: column;
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+}
+
+.card-image {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+}
+
+.card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.card:hover .card-image img {
+    transform: scale(1.06);
+}
+
+.card-badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    background: var(--golden);
+    color: var(--deep-green);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 6px 14px;
+    border-radius: 40px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.card-content {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.card-content h3 {
+    font-size: 1.35rem;
+    margin-bottom: 10px;
+    color: var(--deep-green);
+}
+
+.card-content p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    flex: 1;
+}
+
+.card-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.card-meta i {
+    color: var(--golden);
+    margin-right: 6px;
+}
+
+.card .btn {
+    align-self: flex-start;
+    padding: 12px 28px;
+    font-size: 0.9rem;
+}
+
+/* ========== FOOTER ========== */
+.site-footer {
+    background: var(--deep-green);
+    color: rgba(255, 255, 255, 0.8);
+    padding: 64px 0 32px;
+    margin-top: 40px;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1.5fr;
+    gap: 48px;
+    margin-bottom: 48px;
+}
+
+.footer-brand .logo {
+    margin-bottom: 16px;
+    font-size: 1.6rem;
+}
+
+.footer-brand p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    max-width: 300px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.footer h4 {
+    color: var(--white);
+    font-family: var(--font-primary);
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+    letter-spacing: 0.3px;
+}
+
+.footer-links li {
+    margin-bottom: 12px;
+}
+
+.footer-links a {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.95rem;
+    transition: var(--transition);
+}
+
+.footer-links a:hover {
+    color: var(--golden);
+    padding-left: 4px;
+}
+
+.footer-newsletter p {
+    font-size: 0.95rem;
+    margin-bottom: 16px;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.newsletter-form {
+    display: flex;
+    gap: 8px;
+}
+
+.newsletter-form input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--white);
+    font-size: 0.9rem;
+    outline: none;
+    transition: var(--transition);
+}
+
+.newsletter-form input::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.newsletter-form input:focus {
+    border-color: var(--golden);
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.newsletter-form button {
+    background: var(--golden);
+    color: var(--deep-green);
+    border: none;
+    border-radius: 40px;
+    padding: 0 20px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    font-size: 0.9rem;
+}
+
+.newsletter-form button:hover {
+    background: var(--golden-light);
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.social-icons {
+    display: flex;
+    gap: 16px;
+}
+
+.social-icons a {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1.2rem;
+    transition: var(--transition);
+}
+
+.social-icons a:hover {
+    color: var(--golden);
+    transform: translateY(-2px);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1024px) {
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .nav-menu {
+        display: none;
+    }
+
+    .menu-toggle {
+        display: block;
+    }
+
+    ;
+
+    .nav-actions .btn {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .section {
+        padding: 56px 0;
+    }
+
+    .hero {
+        min-height: 80vh;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .hero-buttons .btn {
+        width: 100%;
+        max-width: 300px;
+    }
+
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 0 20px;
+    }
+
+    .logo {
+        font-size: 1.5rem;
+    }
+
+    .logo i {
+        font-size: 1.6rem;
+    }
+
+    .breadcrumb-list {
+        font-size: 0.85rem;
+    }
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-up {
+    animation: fadeUp 0.8s ease forwards;
+}
+
+.delay-1 {
+    animation-delay: 0.15s;
+}
+
+.delay-2 {
+    animation-delay: 0.3s;
+}
+
+.delay-3 {
+    animation-delay: 0.45s;
+}
+
+</style></head><body>< !--==========HEADER==========--><header class="site-header"><div class="container header-inner"><a href="#" class="logo"><i class="fas fa-leaf"></i>Kerala<span>Explorer</span></a><nav class="nav-menu" aria-label="Main navigation"><a href="#">Home</a><a href="#">Destinations</a><a href="#">Experiences</a><a href="#">Plan Your Trip</a><a href="#">About</a></nav><div class="nav-actions"><a href="#" class="btn btn-primary">Book Now</a><button class="menu-toggle" id="menuToggle" aria-label="Open mobile menu"><i class="fas fa-bars"></i></button></div></div></header>< !--==========MOBILE NAVIGATION==========--><div class="overlay" id="overlay"></div><nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation"><button class="mobile-nav-close" id="menuClose" aria-label="Close menu"><i class="fas fa-times"></i></button><a href="#">Home</a><a href="#">Destinations</a><a href="#">Experiences</a><a href="#">Plan Your Trip</a><a href="#">About</a><a href="#" class="btn btn-primary">Book Now</a></nav>< !--==========BREADCRUMB==========--><div class="breadcrumb"><div class="container"><ul class="breadcrumb-list"><li><a href="#">Home</a></li><li><a href="#">Destinations</a></li><li class="active">Kerala</li></ul></div></div>< !--==========HERO==========--><section class="hero"><div class="hero-content fade-up"><h1>Discover <span>God's Own Country</span></h1>
+ <p>From tranquil backwaters and misty hill stations to pristine beaches and vibrant culture — experience the magic of Kerala with our curated journeys.</p><div class="hero-buttons"><a href="#" class="btn btn-primary">Explore Destinations <i class="fas fa-arrow-right"></i></a><a href="#" class="btn btn-outline">Watch Video <i class="fas fa-play"></i></a></div></div></section>< !--==========DESTINATION CARDS==========--><section class="section"><div class="container"><div class="section-header"><h2>Unforgettable Destinations</h2><p>Handpicked experiences across Kerala's most breathtaking landscapes</p>
+ </div><div class="card-grid">< !-- Card 1 --><article class="card"><div class="card-image"><img src="https://images.unsplash.com/photo-1593693397690-362cb9666fc2?q=80&w=2069&auto=format&fit=crop" alt="Alleppey Backwaters" loading="lazy"><span class="card-badge">Backwaters</span></div><div class="card-content"><h3>Alleppey Houseboats</h3><p>Glide through serene backwaters on a traditional houseboat and witness the village life of Kerala up close.</p><div class="card-meta"><span><i class="fas fa-map-marker-alt"></i>Alappuzha</span><span><i class="fas fa-clock"></i>2 Days</span></div><a href="#" class="btn btn-secondary">Explore <i class="fas fa-arrow-right"></i></a></div></article>< !-- Card 2 --><article class="card"><div class="card-image"><img src="https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?q=80&w=2070&auto=format&fit=crop" alt="Munnar Tea Gardens" loading="lazy"><span class="card-badge">Hill Station</span></div><div class="card-content"><h3>Munnar Tea Gardens</h3><p>Wander through rolling tea plantations,
+misty mountains,
+and cascading waterfalls in Kerala's most loved hill station.</p>
+ <div class="card-meta"><span><i class="fas fa-map-marker-alt"></i>Munnar</span><span><i class="fas fa-clock"></i>3 Days</span></div><a href="#" class="btn btn-secondary">Explore <i class="fas fa-arrow-right"></i></a></div></article>< !-- Card 3 --><article class="card"><div class="card-image"><img src="https://images.unsplash.com/photo-1582510003544-4d00b7f74220?q=80&w=2070&auto=format&fit=crop" alt="Kovalam Beach" loading="lazy"><span class="card-badge">Beach</span></div><div class="card-content"><h3>Kovalam Beach</h3><p>Relax on golden sands,
+take a dip in the Arabian Sea,
+and enjoy spectacular sunsets at this iconic beach destination.</p><div class="card-meta"><span><i class="fas fa-map-marker-alt"></i>Kovalam</span><span><i class="fas fa-clock"></i>2 Days</span></div><a href="#" class="btn btn-secondary">Explore <i class="fas fa-arrow-right"></i></a></div></article></div></div></section>< !--==========FOOTER==========--><footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a href="#" class="logo"><i class="fas fa-leaf"></i>Kerala<span>Explorer</span></a><p>Your gateway to God's Own Country. Discover the beauty, culture, and tranquility of Kerala with our expert-curated travel experiences.</p>
+ </div><div class="footer"><h4>Quick Links</h4><ul class="footer-links"><li><a href="#">Home</a></li><li><a href="#">Destinations</a></li><li><a href="#">Experiences</a></li><li><a href="#">Plan Your Trip</a></li><li><a href="#">About Us</a></li></ul></div><div class="footer"><h4>Support</h4><ul class="footer-links"><li><a href="#">Contact Us</a></li><li><a href="#">FAQs</a></li><li><a href="#">Privacy Policy</a></li><li><a href="#">Terms of Service</a></li><li><a href="#">Travel Insurance</a></li></ul></div><div class="footer-newsletter"><h4>Stay Inspired</h4><p>Subscribe to receive travel tips,
+exclusive offers,
+and destination guides.</p><form class="newsletter-form" id="newsletterForm"><input type="email" placeholder="Your email address" required aria-label="Email address"><button type="submit">Subscribe</button></form></div></div><div class="footer-bottom"><p>&copy;
+
+2026 Kerala Tourism Explorer. All rights reserved.</p><div class="social-icons"><a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a><a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a><a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a><a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a></div></div></div></footer>< !--==========JAVASCRIPT==========--><script>(function() {
+        // Mobile menu functionality
+        const menuToggle=document.getElementById('menuToggle');
+        const menuClose=document.getElementById('menuClose');
+        const mobileNav=document.getElementById('mobileNav');
+        const overlay=document.getElementById('overlay');
+
+        function openMenu() {
+            mobileNav.classList.add('open');
+            overlay.classList.add('active');
+            document.body.style.overflow='hidden';
+        }
+
+        function closeMenu() {
+            mobileNav.classList.remove('open');
+            overlay.classList.remove('active');
+            document.body.style.overflow='';
+        }
+
+        if (menuToggle) menuToggle.addEventListener('click', openMenu);
+        if (menuClose) menuClose.addEventListener('click', closeMenu);
+        if (overlay) overlay.addEventListener('click', closeMenu);
+
+        // Close menu on link click (mobile)
+        mobileNav.querySelectorAll('a').forEach(link=> {
+                link.addEventListener('click', closeMenu);
+            });
+
+        // Newsletter form (prevent default for demo)
+        const newsletterForm=document.getElementById('newsletterForm');
+
+        if (newsletterForm) {
+            newsletterForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const input=this.querySelector('input');
+
+                    if (input.value.trim()) {
+                        alert('Thank you for subscribing! 🌿');
+                        input.value='';
+                    }
+                });
+        }
+
+        // Simple scroll reveal for cards
+        const observerOptions= {
+            threshold: 0.15,
+            rootMargin: '0px 0px -40px 0px'
+
+            ;
+
+            const observer=new IntersectionObserver((entries)=> {
+                    entries.forEach(entry=> {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('fade-up');
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                }
+
+                , observerOptions);
+
+            document.querySelectorAll('.card').forEach(card=> {
+                    card.style.opacity='0';
+                    observer.observe(card);
+                });
+        })();
+    </script></body></html>

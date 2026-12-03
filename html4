@@ -1,0 +1,947 @@
+< !DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Stay & Go · hotel & travel packages</title>< !-- Font Awesome 6 (free icons) --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><style>* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+body {
+    background: #f5f7fb;
+    color: #1e293b;
+    padding: 2rem 1.5rem 4rem;
+    line-height: 1.5;
+}
+
+.main-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.app-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.app-header h1 {
+    font-weight: 600;
+    font-size: 2rem;
+    letter-spacing: -0.02em;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.app-header h1 i {
+    color: #3b82f6;
+}
+
+.enquiry-badge {
+    background: #eef2ff;
+    color: #1e40af;
+    padding: 0.5rem 1rem;
+    border-radius: 40px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid #c7d2fe;
+}
+
+.toolbar {
+    background: white;
+    border-radius: 24px;
+    padding: 1.25rem 1.5rem;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02), 0 2px 6px rgba(0, 0, 0, 0.03);
+    margin-bottom: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.2rem;
+    border: 1px solid #e9eef3;
+}
+
+.search-wrapper {
+    flex: 2;
+    min-width: 220px;
+    position: relative;
+}
+
+.search-wrapper i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 1rem;
+}
+
+.search-wrapper input {
+    width: 100%;
+    padding: 0.8rem 1rem 0.8rem 2.8rem;
+    border: 1px solid #dbe1e9;
+    border-radius: 40px;
+    font-size: 0.95rem;
+    background: #fafcff;
+    transition: all 0.2s;
+    outline: none;
+}
+
+.search-wrapper input:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    background: white;
+}
+
+.filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.filter-group label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #475569;
+}
+
+.filter-group select {
+    padding: 0.7rem 1.8rem 0.7rem 1rem;
+    border-radius: 30px;
+    border: 1px solid #dbe1e9;
+    background: #fafcff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    outline: none;
+    color: #1e293b;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+}
+
+.filter-group select:focus {
+    border-color: #3b82f6;
+}
+
+.reset-btn {
+    background: transparent;
+    border: 1px solid #dbe1e9;
+    border-radius: 40px;
+    padding: 0.7rem 1.2rem;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #475569;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.reset-btn:hover {
+    background: #f1f5f9;
+    border-color: #b0c4db;
+}
+
+.section-title {
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin: 2.2rem 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+}
+
+.section-title i {
+    color: #3b82f6;
+    font-size: 1.6rem;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 1.8rem;
+}
+
+.hotel-card,
+.package-card {
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.03), 0 2px 8px rgba(0, 0, 0, 0.02);
+    border: 1px solid #eef2f6;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.hotel-card:hover,
+.package-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 30px -8px rgba(0, 0, 0, 0.08);
+    border-color: #dbe7f5;
+}
+
+.card-img {
+    height: 160px;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.card-img .badge-loc {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 30px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.card-content {
+    padding: 1.4rem 1.4rem 1.2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.hotel-name,
+.package-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+    color: #0b1b33;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.rating {
+    color: #f59e0b;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+}
+
+.desc {
+    font-size: 0.9rem;
+    color: #475569;
+    margin: 0.5rem 0 0.8rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.facilities-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.6rem;
+    margin: 0.6rem 0 0.8rem;
+}
+
+.facility-tag {
+    background: #f1f5f9;
+    border-radius: 30px;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid #e2e8f0;
+}
+
+.facility-tag i {
+    font-size: 0.65rem;
+    color: #3b82f6;
+}
+
+.room-cats {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin: 0.4rem 0 0.9rem;
+}
+
+.room-cat {
+    background: #e6f0ff;
+    color: #1e4f8a;
+    padding: 0.25rem 0.9rem;
+    border-radius: 30px;
+    font-size: 0.7rem;
+    font-weight: 500;
+}
+
+.contact-info {
+    font-size: 0.8rem;
+    color: #64748b;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1rem;
+    margin: 0.5rem 0 0.9rem;
+    border-top: 1px dashed #e2e8f0;
+    padding-top: 0.9rem;
+}
+
+.contact-info i {
+    width: 16px;
+    color: #3b82f6;
+}
+
+.contact-info span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.map-link {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #2563eb;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 0.2rem;
+}
+
+.map-link:hover {
+    text-decoration: underline;
+}
+
+.package-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.2rem;
+    margin: 0.5rem 0 0.8rem;
+    font-size: 0.85rem;
+    color: #334155;
+}
+
+.package-meta i {
+    color: #3b82f6;
+    width: 18px;
+}
+
+.itinerary-snippet {
+    font-size: 0.8rem;
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 0.6rem 0.9rem;
+    margin: 0.6rem 0 0.8rem;
+    color: #334155;
+    border-left: 3px solid #3b82f6;
+}
+
+.inc-exc {
+    display: flex;
+    gap: 0.8rem;
+    font-size: 0.72rem;
+    margin: 0.6rem 0 0.8rem;
+}
+
+.inc,
+.exc {
+    flex: 1;
+}
+
+.inc span,
+.exc span {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.inc span i {
+    color: #10b981;
+}
+
+.exc span i {
+    color: #ef4444;
+}
+
+.inc ul,
+.exc ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.inc li,
+.exc li {
+    font-size: 0.7rem;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    color: #475569;
+}
+
+.enquiry-btn {
+    background: #f0f7ff;
+    border: none;
+    border-radius: 40px;
+    padding: 0.7rem 1rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #1e4f8a;
+    cursor: pointer;
+    transition: 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 0.8rem;
+    border: 1px solid #cfe2ff;
+}
+
+.enquiry-btn:hover {
+    background: #e0edff;
+    border-color: #aac8ff;
+}
+
+.enquiry-btn i {
+    font-size: 0.8rem;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: 30px;
+    color: #64748b;
+    border: 1px dashed #cbd5e1;
+}
+
+.empty-state i {
+    font-size: 2.5rem;
+    color: #94a3b8;
+    margin-bottom: 1rem;
+}
+
+/* Enquiry modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.2s;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-box {
+    background: white;
+    border-radius: 32px;
+    max-width: 480px;
+    width: 90%;
+    padding: 2rem 2rem 1.8rem;
+    box-shadow: 0 30px 50px rgba(0, 0, 0, 0.2);
+    transform: scale(0.95);
+    transition: 0.2s;
+}
+
+.modal-overlay.active .modal-box {
+    transform: scale(1);
+}
+
+.modal-box h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.2rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.modal-box h3 i {
+    color: #3b82f6;
+}
+
+.modal-sub {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+}
+
+.modal-box label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: block;
+    margin-bottom: 0.2rem;
+    margin-top: 1rem;
+    color: #1e293b;
+}
+
+.modal-box input,
+.modal-box textarea {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border-radius: 18px;
+    border: 1px solid #dbe1e9;
+    font-size: 0.9rem;
+    background: #fafcff;
+    outline: none;
+    transition: 0.15s;
+    resize: vertical;
+}
+
+.modal-box input:focus,
+.modal-box textarea:focus {
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.modal-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.8rem;
+}
+
+.modal-actions button {
+    flex: 1;
+    padding: 0.8rem;
+    border-radius: 40px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+    transition: 0.15s;
+}
+
+.btn-primary {
+    background: #3b82f6;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #2563eb;
+}
+
+.btn-secondary {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.btn-secondary:hover {
+    background: #e2e8f0;
+}
+
+.toast-message {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: white;
+    padding: 0.9rem 2rem;
+    border-radius: 60px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transition: 0.2s;
+    pointer-events: none;
+    z-index: 1100;
+}
+
+.toast-message.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.sort-wrapper {
+    margin-left: auto;
+}
+
+</style></head><body><div class="main-container">< !-- header --><div class="app-header"><h1><i class="fas fa-suitcase-rolling"></i>Stay & Go</h1><div class="enquiry-badge"><i class="fas fa-headset"></i>24/7 enquiry support</div></div>< !-- TOOLBAR: search,
+filter,
+sort --><div class="toolbar"><div class="search-wrapper"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search hotels, packages, destinations..."></div><div class="filter-group"><label for="filterType"><i class="fas fa-filter"></i></label><select id="filterType"><option value="all">All types</option><option value="hotels">Hotels only</option><option value="packages">Packages only</option></select></div><div class="filter-group sort-wrapper"><label for="sortSelect"><i class="fas fa-arrow-up-wide-short"></i></label><select id="sortSelect"><option value="default">Default</option><option value="nameAsc">Name (A–Z)</option><option value="nameDesc">Name (Z–A)</option><option value="locationAsc">Location (A–Z)</option><option value="budgetLow">Budget (low → high)</option><option value="budgetHigh">Budget (high → low)</option></select></div><button class="reset-btn" id="resetFilters"><i class="fas fa-rotate-left"></i>Reset</button></div>< !-- HOTEL SECTION --><div id="hotelSection"><div class="section-title"><i class="fas fa-hotel"></i>Hotels</div><div id="hotelGrid" class="card-grid"></div></div>< !-- TRAVEL PACKAGES SECTION --><div id="packageSection"><div class="section-title"><i class="fas fa-map-marked-alt"></i>Travel packages</div><div id="packageGrid" class="card-grid"></div></div></div>< !-- ENQUIRY MODAL --><div class="modal-overlay" id="enquiryModal"><div class="modal-box"><h3><i class="fas fa-paper-plane"></i>Enquiry form</h3><div class="modal-sub" id="modalTargetName">Grand Palace Hotel</div><form id="enquiryForm"><label for="fullName">Full name</label><input type="text" id="fullName" placeholder="John Doe" required><label for="email">Email</label><input type="email" id="email" placeholder="john@example.com" required><label for="message">Message (optional)</label><textarea id="message" rows="3" placeholder="I'd like to know more..."></textarea><div class="modal-actions"><button type="button" class="btn-secondary" id="cancelEnquiry">Cancel</button><button type="submit" class="btn-primary">Send enquiry</button></div></form></div></div><div class="toast-message" id="toast">Enquiry sent successfully ! (demo)</div><script> // ---------- DEMO DATA ----------
+
+const hotels=[ {
+    id: 'h1',
+        type: 'hotel',
+        name: 'Grand Palace Hotel',
+        location: 'Paris, France',
+        description: 'Luxury hotel near the Eiffel Tower with classic elegance and modern amenities.',
+        facilities: ['Free WiFi', 'Spa', 'Pool', 'Restaurant', 'Parking'],
+        roomCategories: ['Deluxe', 'Suite', 'Executive'],
+        image: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=600&auto=format&fit=crop&q=60',
+        contactPhone: '+33 1 42 68 53 00',
+        contactEmail: 'stay@grandpalace.demo',
+        mapLink: 'https://maps.google.com/?q=Paris+Eiffel+Tower',
+        rating: '★★★★★'
+}
+
+,
+{
+id: 'h2',
+    type: 'hotel',
+    name: 'Seaside Serenity Resort',
+    location: 'Bali, Indonesia',
+    description: 'Beachfront resort with infinity pool and tropical gardens.',
+    facilities: ['Beach access', 'Spa', 'Breakfast', 'Bar', 'Yoga'],
+    roomCategories: ['Villa', 'Ocean view', 'Garden'],
+    image: 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=600&auto=format&fit=crop&q=60',
+    contactPhone: '+62 361 123456',
+    contactEmail: 'hello@seasideserenity.demo',
+    mapLink: 'https://maps.google.com/?q=Bali+Beach',
+    rating: '★★★★☆'
+}
+
+,
+{
+id: 'h3',
+    type: 'hotel',
+    name: 'Alpine Lodge',
+    location: 'Zermatt, Switzerland',
+    description: 'Cozy mountain lodge with direct ski-in/ski-out access.',
+    facilities: ['Ski storage', 'Fireplace', 'Sauna', 'Restaurant'],
+    roomCategories: ['Standard', 'Family', 'Panorama'],
+    image: 'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=600&auto=format&fit=crop&q=60',
+    contactPhone: '+41 27 966 81 00',
+    contactEmail: 'info@alpinelodge.demo',
+    mapLink: 'https://maps.google.com/?q=Zermatt+Matterhorn',
+    rating: '★★★★☆'
+}
+
+];
+
+const packages=[ {
+    id: 'p1',
+        type: 'package',
+        name: 'Bali Escape',
+        destination: 'Bali, Indonesia',
+        duration: '6 days / 5 nights',
+        budget: 1299,
+        itinerary: 'Day1: Arrival & welcome dinner. Day2: Ubud tour. Day3: Beach day. Day4: Water sports. Day5: Spa & relax. Day6: Departure.',
+        included: ['Hotel', 'Breakfast', 'Airport transfer', 'Tours'],
+        excluded: ['Flights', 'Travel insurance', 'Personal expenses'],
+        image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600&auto=format&fit=crop&q=60',
+        rating: '★★★★★'
+}
+
+,
+{
+id: 'p2',
+    type: 'package',
+    name: 'Parisian Dream',
+    destination: 'Paris, France',
+    duration: '4 days / 3 nights',
+    budget: 899,
+    itinerary: 'Day1: City walk & Seine cruise. Day2: Louvre & Montmartre. Day3: Versailles. Day4: Departure.',
+    included: ['3-star hotel', 'Breakfast', 'Metro pass', 'Cruise'],
+    excluded: ['Flights', 'Lunch/dinner', 'Museum tickets'],
+    image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=600&auto=format&fit=crop&q=60',
+    rating: '★★★★☆'
+}
+
+,
+{
+id: 'p3',
+    type: 'package',
+    name: 'Swiss Alps Adventure',
+    destination: 'Zermatt, Switzerland',
+    duration: '5 days / 4 nights',
+    budget: 1799,
+    itinerary: 'Day1: Arrival. Day2: Gornergrat railway. Day3: Skiing/snowboard. Day4: Glacier hike. Day5: Departure.',
+    included: ['Lodge', 'Breakfast', 'Ski pass', 'Equipment'],
+    excluded: ['Flights', 'Lunch/dinner', 'Spa'],
+    image: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=600&auto=format&fit=crop&q=60',
+    rating: '★★★★★'
+}
+
+];
+
+// ---------- RENDER FUNCTIONS ----------
+const hotelGrid=document.getElementById('hotelGrid');
+const packageGrid=document.getElementById('packageGrid');
+const searchInput=document.getElementById('searchInput');
+const filterType=document.getElementById('filterType');
+const sortSelect=document.getElementById('sortSelect');
+const resetBtn=document.getElementById('resetFilters');
+const hotelSection=document.getElementById('hotelSection');
+const packageSection=document.getElementById('packageSection');
+
+// current state
+let currentSearch='';
+let currentFilterType='all'; // all | hotels | packages
+let currentSort='default';
+
+// helper: filter & sort hotels & packages
+function getFilteredHotels() {
+    let list=[...hotels];
+
+    // search filter
+    if (currentSearch.trim() !=='') {
+        const term=currentSearch.toLowerCase();
+        list=list.filter(h=> h.name.toLowerCase().includes(term) || h.location.toLowerCase().includes(term) || h.description.toLowerCase().includes(term));
+    }
+
+    // sorting
+    if (currentSort==='nameAsc') list.sort((a, b)=> a.name.localeCompare(b.name));
+    else if (currentSort==='nameDesc') list.sort((a, b)=> b.name.localeCompare(a.name));
+    else if (currentSort==='locationAsc') list.sort((a, b)=> a.location.localeCompare(b.location));
+
+    else if (currentSort==='budgetLow' || currentSort==='budgetHigh') {
+        // hotels don't have budget, keep as is
+    }
+
+    return list;
+}
+
+function getFilteredPackages() {
+    let list=[...packages];
+
+    if (currentSearch.trim() !=='') {
+        const term=currentSearch.toLowerCase();
+        list=list.filter(p=> p.name.toLowerCase().includes(term) || p.destination.toLowerCase().includes(term) || p.itinerary.toLowerCase().includes(term));
+    }
+
+    // sorting
+    if (currentSort==='nameAsc') list.sort((a, b)=> a.name.localeCompare(b.name));
+    else if (currentSort==='nameDesc') list.sort((a, b)=> b.name.localeCompare(a.name));
+    else if (currentSort==='locationAsc') list.sort((a, b)=> a.destination.localeCompare(b.destination));
+    else if (currentSort==='budgetLow') list.sort((a, b)=> a.budget - b.budget);
+    else if (currentSort==='budgetHigh') list.sort((a, b)=> b.budget - a.budget);
+    return list;
+}
+
+// render all
+function renderAll() {
+    // decide sections visibility
+    const showHotels=(currentFilterType==='all' || currentFilterType==='hotels');
+    const showPackages=(currentFilterType==='all' || currentFilterType==='packages');
+
+    hotelSection.style.display=showHotels ? 'block': 'none';
+    packageSection.style.display=showPackages ? 'block': 'none';
+
+    if (showHotels) {
+        const hotelList=getFilteredHotels();
+        hotelGrid.innerHTML='';
+
+        if (hotelList.length===0) {
+            hotelGrid.innerHTML=`<div class="empty-state"><i class="fas fa-hotel"></i><h3>No hotels found</h3><p>Try adjusting search or filters.</p></div>`;
+        }
+
+        else {
+            hotelList.forEach(h=> {
+                    const card=document.createElement('div');
+                    card.className='hotel-card';
+
+                    card.innerHTML=` <div class="card-img" style="background-image: url('${h.image}');" > <div class="badge-loc" ><i class="fas fa-map-pin" ></i> $ {
+                        h.location
+                    }
+
+                    </div> </div> <div class="card-content" > <div class="hotel-name" > $ {
+                        h.name
+                    }
+
+                    <span class="rating" >$ {
+                        h.rating
+                    }
+
+                    </span> </div> <div class="desc" >$ {
+                        h.description
+                    }
+
+                    </div> <div class="facilities-list" > $ {
+                        h.facilities.map(f=> `<span class="facility-tag" ><i class="fas fa-check-circle" ></i>$ {
+                                f
+                            }
+
+                            </span>`).join('')
+                    }
+
+                    </div> <div class="room-cats" > $ {
+                        h.roomCategories.map(rc=> `<span class="room-cat" >$ {
+                                rc
+                            }
+
+                            </span>`).join('')
+                    }
+
+                    </div> <div class="contact-info" > <span><i class="fas fa-phone-alt" ></i> $ {
+                        h.contactPhone
+                    }
+
+                    </span> <span><i class="fas fa-envelope" ></i> $ {
+                        h.contactEmail
+                    }
+
+                    </span> </div> <a class="map-link" href="${h.mapLink}" target="_blank" ><i class="fas fa-map-marker-alt" ></i> View on map / directions</a> <button class="enquiry-btn" data-type="hotel" data-id="${h.id}" data-name="${h.name}" ><i class="fas fa-paper-plane" ></i> Enquire now</button> </div> `;
+                    hotelGrid.appendChild(card);
+                });
+        }
+    }
+
+    if (showPackages) {
+        const packageList=getFilteredPackages();
+        packageGrid.innerHTML='';
+
+        if (packageList.length===0) {
+            packageGrid.innerHTML=`<div class="empty-state"><i class="fas fa-suitcase"></i><h3>No packages found</h3><p>Try adjusting search or filters.</p></div>`;
+        }
+
+        else {
+            packageList.forEach(p=> {
+                    const card=document.createElement('div');
+                    card.className='package-card';
+
+                    card.innerHTML=` <div class="card-img" style="background-image: url('${p.image}');" > <div class="badge-loc" ><i class="fas fa-map-pin" ></i> $ {
+                        p.destination
+                    }
+
+                    </div> </div> <div class="card-content" > <div class="package-name" > $ {
+                        p.name
+                    }
+
+                    <span class="rating" >$ {
+                        p.rating
+                    }
+
+                    </span> </div> <div class="package-meta" > <span><i class="fas fa-clock" ></i> $ {
+                        p.duration
+                    }
+
+                    </span> <span><i class="fas fa-tag" ></i> $$ {
+                        p.budget
+                    }
+
+                    / person</span> </div> <div class="itinerary-snippet" > <i class="fas fa-route" style="margin-right:6px;" ></i>$ {
+                        p.itinerary.substring(0, 80)
+                    }
+
+                    … </div> <div class="inc-exc" > <div class="inc" > <span><i class="fas fa-check-circle" ></i> Included</span> <ul>$ {
+                        p.included.map(i=> `<li><i class="fas fa-check" style="color:#10b981;font-size:0.6rem;" ></i> $ {
+                                i
+                            }
+
+                            </li>`).join('')
+                    }
+
+                    </ul> </div> <div class="exc" > <span><i class="fas fa-times-circle" ></i> Excluded</span> <ul>$ {
+                        p.excluded.map(e=> `<li><i class="fas fa-times" style="color:#ef4444;font-size:0.6rem;" ></i> $ {
+                                e
+                            }
+
+                            </li>`).join('')
+                    }
+
+                    </ul> </div> </div> <button class="enquiry-btn" data-type="package" data-id="${p.id}" data-name="${p.name}" ><i class="fas fa-paper-plane" ></i> Enquire now</button> </div> `;
+                    packageGrid.appendChild(card);
+                });
+        }
+    }
+}
+
+// ---------- EVENT LISTENERS ----------
+searchInput.addEventListener('input', (e)=> {
+        currentSearch=e.target.value;
+        renderAll();
+    });
+
+filterType.addEventListener('change', (e)=> {
+        currentFilterType=e.target.value;
+        renderAll();
+    });
+
+sortSelect.addEventListener('change', (e)=> {
+        currentSort=e.target.value;
+        renderAll();
+    });
+
+resetBtn.addEventListener('click', ()=> {
+        searchInput.value='';
+        currentSearch='';
+        filterType.value='all';
+        currentFilterType='all';
+        sortSelect.value='default';
+        currentSort='default';
+        renderAll();
+    });
+
+// delegate enquiry clicks (both hotels & packages)
+document.addEventListener('click', (e)=> {
+        const btn=e.target.closest('.enquiry-btn');
+        if ( !btn) return;
+        const type=btn.dataset.type;
+        const id=btn.dataset.id;
+        const name=btn.dataset.name;
+        openEnquiryModal(name, id, type);
+    });
+
+// ---------- MODAL LOGIC ----------
+const modal=document.getElementById('enquiryModal');
+const modalTargetName=document.getElementById('modalTargetName');
+const enquiryForm=document.getElementById('enquiryForm');
+const cancelEnquiry=document.getElementById('cancelEnquiry');
+const toast=document.getElementById('toast');
+
+let currentEnquiryTarget= {
+    name: '', id: '', type: ''
+}
+
+;
+
+function openEnquiryModal(name, id, type) {
+    currentEnquiryTarget= {
+        name,
+        id,
+        type
+    }
+
+    ;
+
+    modalTargetName.textContent=`Enquiry for: $ {
+        name
+    }
+
+    `;
+    enquiryForm.reset();
+    modal.classList.add('active');
+}
+
+function closeModal() {
+    modal.classList.remove('active');
+}
+
+cancelEnquiry.addEventListener('click', closeModal);
+
+modal.addEventListener('click', (e)=> {
+        if (e.target===modal) closeModal();
+    });
+
+// form submission (no real backend – just demo toast)
+enquiryForm.addEventListener('submit', (e)=> {
+        e.preventDefault();
+        const fullName=document.getElementById('fullName').value.trim();
+        const email=document.getElementById('email').value.trim();
+
+        if ( !fullName || !email) {
+            alert('Please fill in your name and email.');

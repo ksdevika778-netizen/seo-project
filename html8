@@ -1,0 +1,434 @@
+< !DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Kerala Tourism Explorer · Digital Marketing Dashboard</title>< !-- Font Awesome 6 (free) --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">< !-- Google Fonts: Inter --><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap" rel="stylesheet"><style>* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #f4f7fb;
+  color: #1a2e3b;
+  padding: 24px 20px 40px;
+}
+
+.dashboard {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+/* header */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(15, 85, 80, 0.15);
+}
+
+.header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #0e3d3a;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header h1 i {
+  color: #1f7a6b;
+  background: #d9efe9;
+  padding: 10px;
+  border-radius: 18px;
+  font-size: 1.4rem;
+}
+
+.header .badge {
+  background: #1f7a6b;
+  color: white;
+  font-weight: 500;
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  border-radius: 40px;
+  letter-spacing: 0.3px;
+}
+
+/* summary cards */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: white;
+  padding: 18px 16px;
+  border-radius: 24px;
+  box-shadow: 0 8px 18px -6px rgba(0, 40, 30, 0.08);
+  border: 1px solid #e2ece9;
+  transition: all 0.15s;
+}
+
+.stat-card:hover {
+  border-color: #b8d9d2;
+  box-shadow: 0 12px 22px -8px rgba(23, 102, 90, 0.15);
+}
+
+.stat-card .label {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+  color: #5f7d79;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-card .value {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: #0e3d3a;
+  line-height: 1.2;
+}
+
+.stat-card .sub {
+  font-size: 0.78rem;
+  color: #5f7d79;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.stat-card i {
+  color: #1f7a6b;
+}
+
+/* grid layout */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+  gap: 22px;
+}
+
+.card {
+  background: white;
+  border-radius: 26px;
+  padding: 20px 20px 24px;
+  box-shadow: 0 8px 20px -8px rgba(0, 30, 25, 0.06);
+  border: 1px solid #e2ece9;
+  transition: all 0.15s;
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  border-color: #c2ddd6;
+  box-shadow: 0 16px 28px -12px rgba(21, 94, 82, 0.12);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed #d0e2dd;
+}
+
+.card-header i {
+  font-size: 1.3rem;
+  color: #1f7a6b;
+  background: #e3f2ee;
+  padding: 8px;
+  border-radius: 16px;
+  width: 40px;
+  text-align: center;
+}
+
+.card-header h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #0e3d3a;
+}
+
+.card-header .tag {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: #eef6f4;
+  color: #1f6e60;
+  padding: 4px 10px;
+  border-radius: 30px;
+  letter-spacing: 0.2px;
+}
+
+/* inside card elements */
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid #f0f6f4;
+  font-size: 0.9rem;
+}
+
+.data-row:last-child {
+  border-bottom: none;
+}
+
+.data-row .key {
+  color: #4b6c67;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.data-row .val {
+  font-weight: 600;
+  color: #0b3d38;
+}
+
+.val.green {
+  color: #1f7a6b;
+}
+
+.val.amber {
+  color: #c47b2d;
+}
+
+/* progress bars */
+.progress-item {
+  margin: 12px 0;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 500;
+  margin-bottom: 4px;
+  color: #3d6360;
+}
+
+.progress-bar-bg {
+  background: #e4efec;
+  border-radius: 30px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 8px;
+  border-radius: 30px;
+  background: linear-gradient(90deg, #1f7a6b, #3fa391);
+  width: 0%;
+}
+
+/* calendar mini */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.calendar-cell {
+  background: #f0f7f5;
+  border-radius: 12px;
+  padding: 6px 2px;
+  font-weight: 500;
+  color: #2c5a53;
+  border: 1px solid #d8eae5;
+}
+
+.calendar-cell.active {
+  background: #1f7a6b;
+  color: white;
+  font-weight: 600;
+  border-color: #1f7a6b;
+}
+
+.calendar-header {
+  font-weight: 600;
+  color: #4b6c67;
+  padding: 4px 0;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+/* form elements */
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #2c5a53;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #d3e4df;
+  border-radius: 16px;
+  font-size: 0.9rem;
+  font-family: 'Inter', sans-serif;
+  background: #f9fdfc;
+  transition: 0.1s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #1f7a6b;
+  background: white;
+  box-shadow: 0 0 0 3px rgba(31, 122, 107, 0.1);
+}
+
+.btn {
+  background: #1f7a6b;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: 0.1s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  font-family: 'Inter', sans-serif;
+}
+
+.btn:hover {
+  background: #146355;
+}
+
+.btn-outline {
+  background: white;
+  color: #1f7a6b;
+  border: 1.5px solid #b8d9d2;
+}
+
+.btn-outline:hover {
+  background: #eef6f4;
+  border-color: #1f7a6b;
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 0.75rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* educational callout */
+.edu-note {
+  background: #f4fbf9;
+  border-left: 5px solid #1f7a6b;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #1d4f48;
+  margin-top: 16px;
+}
+
+.edu-note strong {
+  color: #0e3d3a;
+}
+
+.edu-note i {
+  color: #1f7a6b;
+  margin-right: 6px;
+}
+
+.flex-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.utm-output {
+  background: #f0f7f5;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 0.8rem;
+  font-family: monospace;
+  word-break: break-all;
+  border: 1px solid #c2ddd6;
+  color: #0e3d3a;
+  margin-top: 8px;
+}
+
+.lead-form-demo {
+  background: #f9fdfc;
+  border-radius: 20px;
+  padding: 14px;
+  border: 1px dashed #b8d9d2;
+}
+
+.inline-badge {
+  background: #e6f2ef;
+  color: #1f6e60;
+  font-size: 0.7rem;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-weight: 600;
+  margin-left: 6px;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid #d8eae5;
+  margin: 14px 0;
+}
+
+/* responsive */
+@media (max-width: 600px) {
+  .header h1 {
+    font-size: 1.5rem;
+  }
+
+  .stat-card .value {
+    font-size: 1.5rem;
+  }
+
+  body {
+    padding: 14px;
+  }
+}
+
+</style></head><body><div class="dashboard">< !-- Header --><div class="header"><h1><i class="fas fa-leaf"></i>Kerala Tourism Explorer <span class="badge"><i class="fas fa-chart-line"></i>Marketing Hub</span></h1><div style="font-size:0.9rem; font-weight:500; color:#1f7a6b; background:#e3f2ee; padding:8px 18px; border-radius:30px;"><i class="fas fa-calendar-alt"></i>Apr 2025 · Sample data </div></div>< !-- Summary Cards / Conversion Tracking top --><div class="summary-grid"><div class="stat-card"><div class="label"><i class="fas fa-users"></i>Total Leads</div><div class="value">1,
+284</div><div class="sub"><i class="fas fa-arrow-up" style="color:#1f7a6b;"></i>+12.4% vs last month</div></div><div class="stat-card"><div class="label"><i class="fas fa-tag"></i>Cost per Lead</div><div class="value">₹118</div><div class="sub"><i class="fas fa-arrow-down" style="color:#1f7a6b;"></i>-6.2% improvement</div></div><div class="stat-card"><div class="label"><i class="fas fa-chart-pie"></i>ROAS</div><div class="value">4.6x</div><div class="sub">Return on ad spend</div></div><div class="stat-card"><div class="label"><i class="fas fa-check-circle"></i>Conversions</div><div class="value">318</div><div class="sub">Bookings+enquiries</div></div></div>< !-- Main Grid --><div class="dashboard-grid">< !-- SEO Campaign Management --><div class="card"><div class="card-header"><i class="fas fa-search"></i><h2>SEO Campaign Management</h2><span class="tag">Organic</span></div><div class="data-row"><span class="key"><i class="fas fa-key"></i>Target keywords</span><span class="val">86</span></div><div class="data-row"><span class="key"><i class="fas fa-trophy"></i>Top 10 rankings</span><span class="val">42</span></div><div class="data-row"><span class="key"><i class="fas fa-eye"></i>Organic traffic</span><span class="val">14.2k</span></div><div class="progress-item"><div class="progress-label"><span>Keyword visibility</span><span>64%</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:64%"></div></div></div><div class="progress-item"><div class="progress-label"><span>Content score</span><span>82%</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:82%"></div></div></div><div class="data-row" style="margin-top:8px;"><span class="key">Backlinks</span><span class="val">1,
+420</span></div><div class="edu-note"><i class="fas fa-graduation-cap"></i><strong>SEO:</strong>Optimizing organic search visibility via keywords,
+content & link building. Drives free,
+sustainable traffic.</div></div>< !-- Google Ads Campaign Planner --><div class="card"><div class="card-header"><i class="fab fa-google"></i><h2>Google Ads Planner</h2><span class="tag">SEM/PPC</span></div><div class="data-row"><span class="key">Active campaigns</span><span class="val">4</span></div><div class="data-row"><span class="key">Daily budget</span><span class="val">₹4,
+200</span></div><div class="data-row"><span class="key">Clicks (30d)</span><span class="val">3,
+840</span></div><div class="data-row"><span class="key">Avg. CPC</span><span class="val">₹21.4</span></div><div class="data-row"><span class="key">Conversion rate</span><span class="val green">7.2%</span></div><div class="data-row"><span class="key">Cost / conv.</span><span class="val">₹297</span></div><div class="edu-note"><i class="fas fa-graduation-cap"></i><strong>SEM/PPC:</strong>Paid search ads (Google) & pay-per-click. Target high-intent keywords for immediate visibility.</div></div>< !-- Instagram Marketing --><div class="card"><div class="card-header"><i class="fab fa-instagram"></i><h2>Instagram Marketing</h2><span class="tag">Social</span></div><div class="data-row"><span class="key">Followers</span><span class="val">42.8k</span></div><div class="data-row"><span class="key">Engagement rate</span><span class="val green">5.8%</span></div><div class="data-row"><span class="key">Reach (7d)</span><span class="val">126k</span></div><div class="data-row"><span class="key">Story views</span><span class="val">89k</span></div><div class="data-row"><span class="key">Top post</span><span class="val">Munnar sunrise reel</span></div><div class="edu-note"><i class="fas fa-graduation-cap"></i><strong>Social media marketing:</strong>Building brand & engagement on platforms like Instagram through visual storytelling.</div></div>< !-- Facebook Marketing --><div class="card"><div class="card-header"><i class="fab fa-facebook-f"></i><h2>Facebook Marketing</h2><span class="tag">Social</span></div><div class="data-row"><span class="key">Page likes</span><span class="val">67.3k</span></div><div class="data-row"><span class="key">Post reach</span><span class="val">204k</span></div><div class="data-row"><span class="key">Cost per click</span><span class="val">₹8.20</span></div><div class="data-row"><span class="key">Leads from FB</span><span class="val">312</span></div><div class="data-row"><span class="key">CTR</span><span class="val green">2.4%</span></div></div>< !-- YouTube Marketing --><div class="card"><div class="card-header"><i class="fab fa-youtube"></i><h2>YouTube Marketing</h2><span class="tag">Video</span></div><div class="data-row"><span class="key">Subscribers</span><span class="val">18.2k</span></div><div class="data-row"><span class="key">Views (30d)</span><span class="val">247k</span></div><div class="data-row"><span class="key">Watch time (hrs)</span><span class="val">8,
+420</span></div><div class="data-row"><span class="key">Top video</span><span class="val">"Backwaters of Alleppey" </span></div><div class="progress-item"><div class="progress-label"><span>Avg. view duration</span><span>4:12</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:58%"></div></div></div></div>< !-- Email Marketing --><div class="card"><div class="card-header"><i class="fas fa-envelope"></i><h2>Email Marketing</h2><span class="tag">CRM</span></div><div class="data-row"><span class="key">Subscribers</span><span class="val">9,
+460</span></div><div class="data-row"><span class="key">Open rate</span><span class="val green">38.2%</span></div><div class="data-row"><span class="key">Click rate</span><span class="val">6.4%</span></div><div class="data-row"><span class="key">Unsub rate</span><span class="val amber">0.8%</span></div><div class="data-row"><span class="key">Revenue (email)</span><span class="val">₹1.2L</span></div><div class="edu-note"><i class="fas fa-graduation-cap"></i><strong>Email marketing:</strong>Nurturing leads with personalized offers & travel inspiration.</div></div>< !-- Social Media Calendar (compact) --><div class="card"><div class="card-header"><i class="fas fa-calendar-alt"></i><h2>Social Calendar</h2><span class="tag">Apr 2025</span></div><div class="calendar-grid"><div class="calendar-header">M</div><div class="calendar-header">T</div><div class="calendar-header">W</div><div class="calendar-header">T</div><div class="calendar-header">F</div><div class="calendar-header">S</div><div class="calendar-header">S</div><div class="calendar-cell">7</div><div class="calendar-cell active">8</div><div class="calendar-cell">9</div><div class="calendar-cell">10</div><div class="calendar-cell active">11</div><div class="calendar-cell">12</div><div class="calendar-cell">13</div><div class="calendar-cell active">14</div><div class="calendar-cell">15</div><div class="calendar-cell">16</div><div class="calendar-cell active">17</div><div class="calendar-cell">18</div><div class="calendar-cell">19</div><div class="calendar-cell">20</div><div class="calendar-cell">21</div><div class="calendar-cell">22</div><div class="calendar-cell active">23</div><div class="calendar-cell">24</div><div class="calendar-cell">25</div><div class="calendar-cell">26</div><div class="calendar-cell">27</div></div><div style="font-size:0.75rem; color:#3d6360; margin-top:12px;"><i class="fas fa-circle" style="color:#1f7a6b; font-size:0.5rem;"></i>Scheduled posts: 8,
+11,
+14,
+17,
+23</div><div class="data-row" style="margin-top:8px;"><span class="key">Upcoming: Munnar reel</span><span class="val">Apr 23</span></div></div>< !-- Content Scheduling Planner --><div class="card"><div class="card-header"><i class="fas fa-clock"></i><h2>Content Scheduling</h2><span class="tag">Planner</span></div><div class="data-row"><span class="key">Blog: "10 hidden beaches" </span><span class="val">Apr 12</span></div><div class="data-row"><span class="key">IG reel: Houseboat tour</span><span class="val">Apr 15</span></div><div class="data-row"><span class="key">Email: Monsoon offer</span><span class="val">Apr 18</span></div><div class="data-row"><span class="key">FB carousel: Ayurveda</span><span class="val">Apr 21</span></div><div class="data-row"><span class="key">YouTube: Wayanad vlog</span><span class="val">Apr 25</span></div><div class="edu-note"><i class="fas fa-graduation-cap"></i><strong>Content marketing:</strong>Strategic creation & distribution of valuable content to attract and retain travellers.</div></div>< !-- UTM Link Generator --><div class="card"><div class="card-header"><i class="fas fa-link"></i><h2>UTM Link Generator</h2><span class="tag">Tracking</span></div><div class="form-group"><label>Website URL</label><input type="text" id="utmUrl" value="https://keralatourism.example/backwaters" placeholder="https://..."></div><div class="flex-row"><div class="form-group" style="flex:1;"><label>Source</label><input type="text" id="utmSource" value="instagram" placeholder="e.g. google"></div><div class="form-group" style="flex:1;"><label>Medium</label><input type="text" id="utmMedium" value="social" placeholder="cpc, email"></div></div><div class="flex-row"><div class="form-group" style="flex:1;"><label>Campaign</label><input type="text" id="utmCampaign" value="monsoon2025" placeholder="summer_sale"></div><div class="form-group" style="flex:1;"><label>Content</label><input type="text" id="utmContent" value="reel" placeholder="banner, text"></div></div><button class="btn btn-block btn-sm" onclick="generateUTM()"><i class="fas fa-magic"></i>Generate UTM Link</button><div class="utm-output" id="utmResult">https: //keralatourism.example/backwaters?utm_source=instagram&utm_medium=social&utm_campaign=monsoon2025&utm_content=reel</div>
+</div>< !-- Lead Generation Form --><div class="card"><div class="card-header"><i class="fas fa-user-plus"></i><h2>Lead Generation</h2><span class="tag">Form</span></div><div class="lead-form-demo"><div class="form-group"><label>Full name</label><input type="text" placeholder="e.g. Ananya Nair" value="Rahul Menon"></div><div class="form-group"><label>Email address</label><input type="email" placeholder="you@example.com" value="rahul@example.com"></div><div class="form-group"><label>Destination interest</label><select><option>Backwaters</option><option selected>Hill stations</option><option>Beaches</option><option>Ayurveda</option></select></div><button class="btn btn-block btn-sm" onclick="alert('Demo: lead captured! (sample)')"><i class="fas fa-paper-plane"></i>Submit enquiry</button></div><div class="data-row" style="margin-top:12px;"><span class="key">Leads this week</span><span class="val">89</span></div></div>< !-- Conversion Tracking --><div class="card"><div class="card-header"><i class="fas fa-chart-simple"></i><h2>Conversion Tracking</h2><span class="tag">Analytics</span></div><div class="data-row"><span class="key">Booking conversions</span><span class="val">142</span></div><div class="data-row"><span class="key">Enquiry form</span><span class="val">176</span></div><div class="data-row"><span class="key">Newsletter signups</span><span class="val">203</span></div><div class="data-row"><span class="key">Conversion rate</span><span class="val green">3.8%</span></div><div class="progress-item"><div class="progress-label"><span>Goal completion</span><span>76%</span></div><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:76%"></div></div></div></div>< !-- ROI Calculator --><div class="card"><div class="card-header"><i class="fas fa-calculator"></i><h2>ROI Calculator</h2><span class="tag">Tool</span></div><div class="flex-row"><div class="form-group" style="flex:1;"><label>Campaign cost (₹)</label><input type="number" id="roiCost" value="25000" step="1000"></div><div class="form-group" style="flex:1;"><label>Revenue (₹)</label><input type="number" id="roiRevenue" value="112000" step="1000"></div></div><button class="btn btn-block btn-sm" onclick="calcROI()"><i class="fas fa-arrow-right"></i>Calculate ROI</button><div class="utm-output" id="roiResult" style="margin-top:10px;">ROI=348% | Profit=₹87,
+000</div></div>< !-- Cost per Lead Calculator --><div class="card"><div class="card-header"><i class="fas fa-coins"></i><h2>Cost per Lead</h2><span class="tag">Tool</span></div><div class="flex-row"><div class="form-group" style="flex:1;"><label>Ad spend (₹)</label><input type="number" id="cplSpend" value="18500" step="500"></div><div class="form-group" style="flex:1;"><label>Leads generated</label><input type="number" id="cplLeads" value="156" step="1"></div></div><button class="btn btn-block btn-sm" onclick="calcCPL()"><i class="fas fa-arrow-right"></i>Calculate CPL</button><div class="utm-output" id="cplResult" style="margin-top:10px;">CPL=₹118.59 per lead</div></div>< !-- Campaign Performance Dashboard (mini) --><div class="card"><div class="card-header"><i class="fas fa-chart-line"></i><h2>Campaign Performance</h2><span class="tag">All channels</span></div><div class="data-row"><span class="key">Google Ads ROAS</span><span class="val">5.2x</span></div><div class="data-row"><span class="key">Meta ads ROAS</span><span class="val">3.8x</span></div><div class="data-row"><span class="key">Email revenue</span><span class="val">₹1.2L</span></div><div class="data-row"><span class="key">SEO conversions</span><span class="val">86</span></div><div class="data-row"><span class="key">Influencer reach</span><span class="val">280k</span></div><div class="edu-note"><i class="fas fa-graduation-cap"></i><strong>Influencer marketing:</strong>Collaborating with travel creators to authentically showcase Kerala.</div></div></div>< !-- end dashboard-grid -->< !-- extra educational explanations row --><div style="display: flex; flex-wrap: wrap; gap: 18px; margin-top: 26px;"><div style="flex:1; min-width:200px; background:#e3f2ee; border-radius: 22px; padding: 18px;"><i class="fas fa-bullhorn" style="color:#1f7a6b; font-size:1.4rem;"></i><h3 style="font-size:1rem; margin:8px 0 4px;">SEM / PPC</h3><p style="font-size:0.8rem; color:#1d4f48;">Search engine marketing uses paid ads (like Google Ads) on a pay-per-click model. You bid on keywords and pay only when someone clicks.</p></div><div style="flex:1; min-width:200px; background:#e3f2ee; border-radius: 22px; padding: 18px;"><i class="fas fa-hashtag" style="color:#1f7a6b; font-size:1.4rem;"></i><h3 style="font-size:1rem; margin:8px 0 4px;">Social media marketing</h3><p style="font-size:0.8rem; color:#1d4f48;">Using platforms like Instagram,
+Facebook & YouTube to build brand awareness,
+engage travellers,
+and drive conversions.</p></div><div style="flex:1; min-width:200px; background:#e3f2ee; border-radius: 22px; padding: 18px;"><i class="fas fa-star" style="color:#1f7a6b; font-size:1.4rem;"></i><h3 style="font-size:1rem; margin:8px 0 4px;">Influencer marketing</h3><p style="font-size:0.8rem; color:#1d4f48;">Partnering with travel influencers to create authentic content and reach new audiences through trust.</p></div></div></div>< !-- end

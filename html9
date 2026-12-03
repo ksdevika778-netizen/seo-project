@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend Admin Dashboard · localStorage demo</title>
+  <!-- Font Awesome 5 (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* ---------- SIDEBAR ---------- */
+    .sidebar {
+      width: 260px;
+      background: #1e2a3a;
+      color: #e9edf2;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 0.8rem;
+      box-shadow: 2px 0 12px rgba(0, 0, 0, 0.08);
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+
+    .sidebar h2 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 1.8rem;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .sidebar h2 i {
+      margin-right: 8px;
+      color: #6c8cff;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      margin-bottom: 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 0.9rem;
+      color: #b8c7dd;
+    }
+
+    .nav-item i {
+      width: 20px;
+      font-size: 1rem;
+      color: #7a92b0;
+    }
+
+    .nav-item:hover {
+      background: #2b3b4e;
+      color: #fff;
+    }
+
+    .nav-item.active {
+      background: #2d4b77;
+      color: #fff;
+      font-weight: 500;
+      box-shadow: inset 3px 0 0 #6c8cff;
+    }
+
+    .nav-item.active i {
+      color: #a5bbff;
+    }
+
+    /* ---------- MAIN ---------- */
+    .main {
+      flex: 1;
+      padding: 1.8rem 2rem;
+      overflow-x: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.8rem;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .top-bar h1 {
+      font-size: 1.7rem;
+      font-weight: 600;
+      color: #1e2a3a;
+    }
+
+    .badge-storage {
+      background: #eef2f9;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #3a5a7a;
+      border: 1px solid #cdd9e9;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-storage i {
+      color: #3e7b4b;
+    }
+
+    /* cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 1.2rem 1rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+      border: 1px solid #e9eef4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-card .info h4 {
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #6b7f99;
+      margin-bottom: 6px;
+    }
+
+    .stat-card .info .count {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #1e2a3a;
+    }
+
+    .stat-card .icon {
+      background: #eef3ff;
+      border-radius: 10px;
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #3f6ad8;
+      font-size: 1.2rem;
+    }
+
+    /* panels */
+    .panel {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.5rem;
+      border: 1px solid #e3eaf2;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.02);
+      margin-bottom: 2rem;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .panel-header h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1e2a3a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid #ccd9eb;
+      color: #2a405c;
+    }
+
+    .btn-primary {
+      background: #2d4b77;
+      border: 1px solid #2d4b77;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #1e3656;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.7rem;
+    }
+
+    .btn-danger {
+      background: #ffe9e9;
+      border-color: #f7c1c1;
+      color: #b33a3a;
+    }
+
+    /* table */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #e6ecf3;
+      background: #fbfdff;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px 12px;
+      background: #f2f7fd;
+      font-weight: 600;
+      color: #38516b;
+      border-bottom: 1px solid #dbe3ef;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #eaeff6;
+      color: #2f4056;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: #8b9db3;
+      padding: 28px;
+      font-style: italic;
+    }
+
+    .action-icons {
+      display: flex;
+      gap: 10px;
+      color: #5e799b;
+    }
+
+    .action-icons i {
+      cursor: pointer;
+      transition: 0.1s;
+    }
+
+    .action-icons i:hover {
+      color: #2d4b77;
+    }
+
+    /* forms & misc */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .input-field {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #cfddee;
+      font-size: 0.8rem;
+      background: #fff;
+      outline: none;
+    }
+
+    .input-field:focus {
+      border-color: #6c8cff;
+      box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.15);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .page {
+      display: block;
+    }
+
+    .page.hidden {
+      display: none;
+    }
+
+    .footer-note {
+      margin-top: 2rem;
+      font-size: 0.7rem;
+      color: #7a8ea8;
+      text-align: center;
+      border-top: 1px solid #dce5f0;
+      padding-top: 1.2rem;
+    }
+
+    .import-export-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #b8cae0;
+      justify-content: center;
+    }
+
+    .btn-outline:hover {
+      background: #f0f5ff;
+    }
+
+    /* responsive */
+    @media (max-width: 700px) {
+      .sidebar {
+        width: 70px;
+        padding: 1rem 0.4rem;
+      }
+
+      .sidebar h2 span,
+      .nav-item span {
+        display: none;
+      }
+
+      .nav-item {
+        justify-content: center;
+        padding: 12px;
+      }
+
+      .nav-item i {
+        font-size: 1.2rem;
+      }
+
+      .main {
+        padding: 1.2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <h2><i class="fas fa-compass"></i> <span>Admin</span></h2>
+    <div class="nav-item active" data-page="dashboard"><i class="fas fa-chart-pie"></i><span>Dashboard</span></div>
+    <div class="nav-item" data-page="destinations"><i class="fas fa-map-marked-alt"></i><span>Destinations</span></div>
+    <div class="nav-item" data-page="hotels"><i class="fas fa-hotel"></i><span>Hotels</span></div>
+    <div class="nav-item" data-page="packages"><i class="fas fa-suitcase"></i><span>Packages</span></div>
+    <div class="nav-item" data-page="blogs"><i class="fas fa-blog"></i><span>Blogs</span></div>
+    <div class="nav-item" data-page="categories"><i class="fas fa-tags"></i><span>Categories</span></div>
+    <div class="nav-item" data-page="districts"><i class="fas fa-city"></i><span>Districts</span></div>
+    <div class="nav-item" data-page="seo"><i class="fas fa-search"></i><span>SEO Metadata</span></div>
+    <div class="nav-item" data-page="keywords"><i class="fas fa-key"></i><span>Keywords</span></div>
+    <div class="nav-item" data-page="enquiries"><i class="fas fa-envelope"></i><span>Enquiries</span></div>
+    <div class="nav-item" data-page="campaigns"><i class="fas fa-bullhorn"></i><span>Campaigns</span></div>
+    <div class="nav-item" data-page="dataio"><i class="fas fa-database"></i><span>Data I/O</span></div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="top-bar">
+      <h1>Admin Dashboard</h1>
+      <div class="badge-storage"><i class="fas fa-hdd"></i> localStorage demo · not secure / not production</div>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <div id="page-dashboard" class="page">
+      <div class="stats-grid" id="statsGrid"></div>
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-clock"></i> Recent activity</h3>
+        </div>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Type</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody id="recentActivityBody">
+              <tr>
+                <td colspan="3" class="empty-row">No recent activity (demo)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DESTINATIONS ================= -->
+    <div id="page-destinations" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-map-marked-alt"></i> Destinations</h3>
+          <button class="btn btn-primary" id="addDestinationBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="destinationsTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>District</th>
+                <th>Category</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="destinationsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= HOTELS ================= -->
+    <div id="page-hotels" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-hotel"></i> Hotels</h3>
+          <button class="btn btn-primary" id="addHotelBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="hotelsTable">
+            <thead>
+              <tr>
+                <th>Hotel</th>
+                <th>Destination</th>
+                <th>Stars</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="hotelsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= PACKAGES ================= -->
+    <div id="page-packages" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-suitcase"></i> Travel Packages</h3>
+          <button class="btn btn-primary" id="addPackageBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="packagesTable">
+            <thead>
+              <tr>
+                <th>Package</th>
+                <th>Destination</th>
+                <th>Price</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="packagesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= BLOGS ================= -->
+    <div id="page-blogs" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-blog"></i> Blogs</h3>
+          <button class="btn btn-primary" id="addBlogBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="blogsTable">
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Category</th>
+                <th>Published</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="blogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CATEGORIES ================= -->
+    <div id="page-categories" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-tags"></i> Categories</h3>
+          <button class="btn btn-primary" id="addCategoryBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="categoriesTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Slug</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="categoriesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DISTRICTS ================= -->
+    <div id="page-districts" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-city"></i> Districts</h3>
+          <button class="btn btn-primary" id="addDistrictBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="districtsTable">
+            <thead>
+              <tr>
+                <th>District</th>
+                <th>Region</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="districtsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= SEO METADATA ================= -->
+    <div id="page-seo" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-search"></i> SEO Metadata</h3>
+          <button class="btn btn-primary" id="addSeoBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="seoTable">
+            <thead>
+              <tr>
+                <th>Page</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="seoBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= KEYWORDS ================= -->
+    <div id="page-keywords" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-key"></i> Keywords</h3>
+          <button class="btn btn-primary" id="addKeywordBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="keywordsTable">
+            <thead>
+              <tr>
+                <th>Keyword</th>
+                <th>Volume</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="keywordsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= ENQUIRIES ================= -->
+    <div id="page-enquiries" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-envelope"></i> Enquiries</h3>
+          <button class="btn btn-primary" id="addEnquiryBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="enquiriesTable">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Message</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="enquiriesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= CAMPAIGNS ================= -->
+    <div id="page-campaigns" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-bullhorn"></i> Campaigns</h3>
+          <button class="btn btn-primary" id="addCampaignBtn"><i class="fas fa-plus"></i> Add</button>
+        </div>
+        <div class="table-wrapper">
+          <table id="campaignsTable">
+            <thead>
+              <tr>
+                <th>Campaign</th>
+                <th>Budget</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="campaignsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= DATA I/O ================= -->
+    <div id="page-dataio" class="page hidden">
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-database"></i> Export / Import</h3>
+        </div>
+        <div class="import-export-grid">
+          <button class="btn btn-outline" id="exportJsonBtn"><i class="fas fa-download"></i> JSON backup</button>
+          <button class="btn btn-outline" id="downloadCsvBtn"><i class="fas fa-file-csv"></i> CSV (all data)</button>
+          <button class="btn btn-outline" id="importJsonBtn"><i class="fas fa-upload"></i> Import JSON</button>
+          <input type="file" id="importFileInput" accept=".json" class="hidden">
+        </div>
+        <p style="margin-top:18px; font-size:0.8rem; color:#3f5e7e;"><i class="fas fa-info-circle"></i> All data is
+          stored in your browser's localStorage. This is for demonstration only and does not provide security or
+          privacy.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-header">
+          <h3><i class="fas fa-trash-alt"></i> Reset data</h3>
+        </div>
+        <button class="btn btn-danger" id="resetDataBtn"><i class="fas fa-redo-alt"></i> Reset to default demo
+          data</button>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      <i class="fas fa-lock-open"></i> Frontend demo – localStorage is not encrypted and not suitable for sensitive
+      information.
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ---------- KEYS ----------
+      const STORAGE_PREFIX = 'admin_demo_';
+      const COLLECTIONS = [
+        'destinations', 'hotels', 'packages', 'blogs',
+        'categories', 'districts', 'seo', 'keywords',
+        'enquiries', 'campaigns'
+      ];
+
+      // ---------- DEFAULT DEMO DATA ----------
+      const DEFAULT_DATA = {
+        destinations: [
+          { id: 'd1', name: 'Santorini', district: 'Cyclades', category: 'Island' },
+          { id: 'd2', name: 'Kyoto', district: 'Kansai', category: 'Cultural' },
+          { id: 'd3', name: 'Banff', district: 'Alberta', category: 'Mountain' },
+        ],
+        hotels: [
+          { id: 'h1', name: 'Blue Dome Suites', destination: 'Santorini', stars: 5 },
+          { id: 'h2', name: 'Ryokan Sakura', destination: 'Kyoto', stars: 4 },
+          { id: 'h3', name: 'Fairmont Chateau', destination: 'Banff', stars: 5 },
+        ],
+        packages: [
+          { id: 'p1', name: 'Santorini Escape', destination: 'Santorini', price: 1299 },
+          { id: 'p2', name: 'Kyoto Culture', destination: 'Kyoto', price: 899 },
+          { id: 'p3', name: 'Rockies Adventure', destination: 'Banff', price: 1499 },
+        ],
+        blogs: [
+          { id: 'b1', title: 'Best time to visit Santorini', category: 'Travel Tips', published: '2025-03-10' },
+          { id: 'b2', title: 'Kyoto hidden temples', category: 'Culture', published: '2025-04-01' },
+        ],
+        categories: [
+          { id: 'c1', name: 'Island', slug: 'island' },
+          { id: 'c2', name: 'Cultural', slug: 'cultural' },
+          { id: 'c3', name: 'Mountain', slug: 'mountain' },
+        ],
+        districts: [
+          { id: 'dist1', name: 'Cyclades', region: 'South Aegean' },
+          { id: 'dist2', name: 'Kansai', region: 'Kansai' },
+          { id: 'dist3', name: 'Alberta', region: 'Rockies' },
+        ],
+        seo: [
+          { id: 'seo1', page: '/santorini', title: 'Santorini Travel Guide', description: 'Discover the best of Santorini.' },
+          { id: 'seo2', page: '/kyoto', title: 'Kyoto Travel', description: 'Experience traditional Japan.' },
+        ],
+        keywords: [
+          { id: 'k1', keyword: 'Santorini tours', volume: 5400 },
+          { id: 'k2', keyword: 'Kyoto temple', volume: 3200 },
+          { id: 'k3', keyword: 'Banff hiking', volume: 2100 },
+        ],
+        enquiries: [
+          { id: 'e1', name: 'Alice Johnson', email: 'alice@example.com', message: 'Interested in Santorini package.' },
+          { id: 'e2', name: 'Bob Smith', email: 'bob@example.com', message: 'Group discount for Kyoto?' },
+        ],
+        campaigns: [
+          { id: 'camp1', name: 'Summer Escape', budget: 5000, status: 'Active' },
+          { id: 'camp2', name: 'Early Bird 2026', budget: 3000, status: 'Paused' },
+        ]
+      };
+
+      // ---------- UTILS ----------
+      function getStorageKey(collection) {
+        return STORAGE_PREFIX + collection;
+      }
+
+      function loadCollection(collection) {
+        const raw = localStorage.getItem(getStorageKey(collection));
+        if (!raw) {
+          // seed with default
+          const def = DEFAULT_DATA[collection] || [];
+          localStorage.setItem(getStorageKey(collection), JSON.stringify(def));
+          return def;
+        }
+        try { return JSON.parse(raw); } catch (e) { return DEFAULT_DATA[collection] || []; }
+      }
+
+      function saveCollection(collection, data) {
+        localStorage.setItem(getStorageKey(collection), JSON.stringify(data));
+      }
+
+      function generateId() {
+        return Date.now() + '-' + Math.random().toString(36).substr(2, 8);
+      }
+
+      // ---------- RENDER HELPERS ----------
+      function renderTableBody(collection, bodyId, columns, formatter) {
+        const data = loadCollection(collection);
+        const tbody = document.getElementById(bodyId);
+        if (!tbody) return;
+        if (!data.length) {
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="${columns.length + 1}">No records</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = data.map(item => {
+          const cells = columns.map(col => `<td>${item[col] ?? '—'}</td>`).join('');
+          return `<tr>
+            ${cells}
+            <td class="action-icons">
+              <i class="fas fa-edit" data-collection="${collection}" data-id="${item.id}"></i>
+              <i class="fas fa-trash-alt" data-collection="${collection}" data-id="${item.id}"></i>
+            </td>
+          </tr>`;
+        }).join('');
+        // attach events via delegation on tbody
+        tbody.querySelectorAll('.fa-edit').forEach(icon => {
+          icon.addEventListener('click', (e) => {
+            const id = e.target.dataset.id;
+            const col = e.target.dataset.collection;
+            handleEdit(col, id);
+          });
+        });
+        tbody.querySelectorAll('.fa-trash-alt').forEach(icon => {
+          icon.addEventListener('click', (e) => {
+            const id = e.target.dataset.id;
+            const col = e.target.dataset.collection;
+            if (confirm(`Delete this ${col.slice(0, -1)}?`)) {
+              const items = loadCollection(col).filter(i => i.id !== id);
+              saveCollection(col, items);
+              renderAll();
+            }
+          });
+        });
+      }
+
+      function handleEdit(collection, id) {
+        // demonstration: simple prompt editing (not production quality)
+        const items = loadCollection(collection);
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+        const fields = Object.keys(item).filter(k => k !== 'id');
+        let newValues = {};
+        for (let f of fields) {
+          const newVal = prompt(`Edit ${f}`, item[f]);
+          if (newVal === null) return; // cancel
+          newValues[f] = newVal;
+        }
+        Object.assign(item, newValues);
+        saveCollection(collection, items);
+        renderAll();
+      }
+
+      // ---------- RENDER ALL ----------
+      function renderAll() {
+        // stats
+        const counts = COLLECTIONS.map(c => loadCollection(c).length);
+        const total = counts.reduce((a, b) => a + b, 0);
+        const stats = [
+          { label: 'Destinations', count: loadCollection('destinations').length, icon: 'fa-map-marked-alt' },
+          { label: 'Hotels', count: loadCollection('hotels').length, icon: 'fa-hotel' },
+          { label: 'Packages', count: loadCollection('packages').length, icon: 'fa-suitcase' },
+          { label: 'Blogs', count: loadCollection('blogs').length, icon: 'fa-blog' },
+          { label: 'Categories', count: loadCollection('categories').length, icon: 'fa-tags' },
+          { label: 'Enquiries', count: loadCollection('enquiries').length, icon: 'fa-envelope' },
+        ];
+        document.getElementById('statsGrid').innerHTML = stats.map(s => `
+          <div class="stat-card">
+            <div class="info"><h4>${s.label}</h4><div class="count">${s.count}</div></div>
+            <div class="icon"><i class="fas ${s.icon}"></i></div>
+          </div>
+        `).join('');
+
+        // tables
+        renderTableBody('destinations', 'destinationsBody', ['name', 'district', 'category']);
+        renderTableBody('hotels', 'hotelsBody', ['name', 'destination', 'stars']);
+        renderTableBody('packages', 'packagesBody', ['name', 'destination', 'price']);
+        renderTableBody('blogs', 'blogsBody', ['title', 'category', 'published']);
+        renderTableBody('categories', 'categoriesBody', ['name', 'slug']);
+        renderTableBody('districts', 'districtsBody', ['name', 'region']);
+        renderTableBody('seo', 'seoBody', ['page', 'title', 'description']);
+        renderTableBody('keywords', 'keywordsBody', ['keyword', 'volume']);
+        renderTableBody('enquiries', 'enquiriesBody', ['name', 'email', 'message']);
+        renderTableBody('campaigns', 'campaignsBody', ['name', 'budget', 'status']);
+      }
+
+      // ---------- ADD FUNCTIONS ----------
+      function addItem(collection, promptFields) {
+        const items = loadCollection(collection);
+        const newItem = { id: generateId() };
+        for (let f of promptFields) {
+          const val = prompt(`Enter ${f}`);
+          if (val === null) return;
+          newItem[f] = val;
+        }
+        items.push(newItem);
+        saveCollection(collection, items);
+        renderAll();
+      }
+
+      // ---------- NAVIGATION ----------
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.addEventListener('click', function () {
+          document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+          this.classList.add('active');
+          const page = this.dataset.page;
+          document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+          const target = document.getElementById('page-' + page);
+          if (target) target.classList.remove('hidden');
+          if (page === 'dashboard') renderAll();
+        });
+      });
+
+      // ---------- ADD BUTTONS ----------
+      document.getElementById('addDestinationBtn')?.addEventListener('click', () => addItem('destinations', ['name', 'district', 'category']));
+      document.getElementById('addHotelBtn')?.addEventListener('click', () => addItem('hotels', ['name', 'destination', 'stars']));
+      document.getElementById('addPackageBtn')?.addEventListener('click', () => addItem('packages', ['name', 'destination', 'price']));
+      document.getElementById('addBlogBtn')?.addEventListener('click', () => addItem('blogs', ['title', 'category', 'published']));
+      document.getElementById('addCategoryBtn')?.addEventListener('click', () => addItem('categories', ['name', 'slug']));
+      document.getElementById('addDistrictBtn')?.addEventListener('click', () => addItem('districts', ['name', 'region']));
+      document.getElementById('addSeoBtn')?.addEventListener('click', () => addItem('seo', ['page', 'title', 'description']));
+      document.getElementById('addKeywordBtn')?.addEventListener('click', () => addItem('keywords', ['keyword', 'volume']));
+      document.getElementById('addEnquiryBtn')?.addEventListener('click', () => addItem('enquiries', ['name', 'email', 'message']));
+      document.getElementById('addCampaignBtn')?.addEventListener('click', () => addItem('campaigns', ['name', 'budget', 'status']));
+
+      // ---------- DATA I/O ----------
+      // JSON backup
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const backup = {};
+        COLLECTIONS.forEach(c => backup[c] = loadCollection(c));
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `admin_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // CSV download (all collections flattened)
+      document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+        let csvRows = [];
+        COLLECTIONS.forEach(collection => {
+          const items = loadCollection(collection);
+          if (!items.length) return;
+          csvRows.push(`# ${collection}`);
+          const headers = Object.keys(items[0]);
+          csvRows.push(headers.join(','));
+          items.forEach(item => {
+            csvRows.push(headers.map(h => `"${(item[h] ?? '').toString().replace(/"/g, '""')}"`).join(','));
+          });
+          csvRows.push('');
+        });
+        const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `admin_data_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Import JSON
+      const importFileInput = document.getElementById('importFileInput');
+      document.getElementById('importJsonBtn').addEventListener('click', () => importFileInput.click());
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            COLLECTIONS.forEach(c]
