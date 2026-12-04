@@ -1,0 +1,1082 @@
+# Google Search Console & Google Analytics Learning Dashboard
+
+A self-contained, interactive HTML dashboard that teaches GSC and GA concepts using clearly labelled sample data. No
+real Google accounts are connected.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GSC + GA Learning Dashboard (Sample Data)</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --ink: #1f2a44;
+            --muted: #6b7893;
+            --blue: #1a73e8;
+            --green: #188038;
+            --amber: #f9ab00;
+            --red: #d93025;
+            --purple: #7b4dff;
+            --line: #e3e8f0;
+            --sample: #fff4d6;
+            --samplen: #8a6100;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            line-height: 1.5
+        }
+
+        header {
+            background: linear-gradient(120deg, #1a73e8, #7b4dff);
+            color: #fff;
+            padding: 28px 22px
+        }
+
+        header h1 {
+            margin: 0 0 6px;
+            font-size: 1.5rem
+        }
+
+        header p {
+            margin: 0;
+            opacity: .92;
+            font-size: .92rem
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--sample);
+            color: var(--samplen);
+            border: 1px solid #f0d9a0;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: .75rem;
+            font-weight: 700;
+            letter-spacing: .02em;
+            margin-top: 10px
+        }
+
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            gap: 4px;
+            padding: 8px 14px;
+            overflow-x: auto
+        }
+
+        nav button {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            font-weight: 600;
+            padding: 9px 14px;
+            border-radius: 9px;
+            cursor: pointer;
+            white-space: nowrap;
+            font-size: .9rem
+        }
+
+        nav button.active {
+            background: #e8f0fe;
+            color: var(--blue)
+        }
+
+        nav button:hover {
+            background: #f0f3f9
+        }
+
+        main {
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 22px 16px 60px
+        }
+
+        section {
+            display: none
+        }
+
+        section.active {
+            display: block
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            margin: 0 0 4px
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: .88rem;
+            margin: 0 0 18px
+        }
+
+        .grid {
+            display: grid;
+            gap: 16px
+        }
+
+        .g2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))
+        }
+
+        .g3 {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))
+        }
+
+        .g4 {
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr))
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 1px 2px rgba(16, 24, 40, .04)
+        }
+
+        .card h3 {
+            margin: 0 0 8px;
+            font-size: .95rem
+        }
+
+        .card p {
+            margin: 0 0 10px;
+            color: var(--muted);
+            font-size: .86rem
+        }
+
+        .kpi {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            padding: 16px
+        }
+
+        .kpi .label {
+            color: var(--muted);
+            font-size: .78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em
+        }
+
+        .kpi .value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 6px 0 2px
+        }
+
+        .kpi .delta {
+            font-size: .8rem;
+            font-weight: 600
+        }
+
+        .up {
+            color: var(--green)
+        }
+
+        .down {
+            color: var(--red)
+        }
+
+        .kpi .bar {
+            height: 6px;
+            background: #eef1f6;
+            border-radius: 99px;
+            margin-top: 10px;
+            overflow: hidden
+        }
+
+        .kpi .bar i {
+            display: block;
+            height: 100%;
+            border-radius: 99px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: .85rem
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--line)
+        }
+
+        th {
+            color: var(--muted);
+            font-size: .74rem;
+            text-transform: uppercase;
+            letter-spacing: .04em
+        }
+
+        td.num,
+        th.num {
+            text-align: right;
+            font-variant-numeric: tabular-nums
+        }
+
+        tr:hover td {
+            background: #f8fafd
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: .72rem;
+            font-weight: 700
+        }
+
+        .pill.good {
+            background: #e6f4ea;
+            color: var(--green)
+        }
+
+        .pill.warn {
+            background: #fef7e0;
+            color: #a06a00
+        }
+
+        .pill.bad {
+            background: #fce8e6;
+            color: var(--red)
+        }
+
+        .chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 160px;
+            padding-top: 8px
+        }
+
+        .chart .col {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 4px
+        }
+
+        .chart .col i {
+            width: 100%;
+            border-radius: 6px 6px 0 0;
+            display: block;
+            transition: height .4s
+        }
+
+        .chart .col span {
+            font-size: .68rem;
+            color: var(--muted)
+        }
+
+        .legend {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: .78rem;
+            color: var(--muted);
+            margin-top: 10px
+        }
+
+        .legend i {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            margin-right: 5px
+        }
+
+        .steps {
+            counter-reset: s;
+            list-style: none;
+            padding: 0;
+            margin: 0
+        }
+
+        .steps li {
+            position: relative;
+            padding: 0 0 16px 44px;
+            font-size: .87rem
+        }
+
+        .steps li::before {
+            counter-increment: s;
+            content: counter(s);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e8f0fe;
+            color: var(--blue);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: .8rem
+        }
+
+        code {
+            background: #f0f3f9;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-size: .82em
+        }
+
+        pre {
+            background: #1f2a44;
+            color: #dbe4ff;
+            padding: 12px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: .8rem
+        }
+
+        .note {
+            background: var(--sample);
+            border: 1px solid #f0d9a0;
+            color: var(--samplen);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: .82rem;
+            margin: 0 0 16px
+        }
+
+        .hint {
+            font-size: .78rem;
+            color: var(--muted);
+            margin-top: 6px
+        }
+
+        .funnel {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 8px
+        }
+
+        .funnel div {
+            height: 30px;
+            border-radius: 7px;
+            color: #fff;
+            font-size: .75rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            white-space: nowrap
+        }
+
+        .seg {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap
+        }
+
+        .seg button {
+            border: 1px solid var(--line);
+            background: #fff;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: .78rem;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--muted)
+        }
+
+        .seg button.on {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #fff
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Google Search Console + Analytics — Learning &amp; Reporting Dashboard</h1>
+        <p>Interactive training workspace for SEO &amp; analytics concepts.</p>
+        <span class="badge">SAMPLE DATA ONLY — NOT CONNECTED TO ANY GOOGLE ACCOUNT</span>
+    </header>
+
+    <nav>
+        <button class="active" data-tab="overview">Overview</button>
+        <button data-tab="gsc">Search Console</button>
+        <button data-tab="ga">Analytics</button>
+        <button data-tab="integrate">Real Integration Guide</button>
+    </nav>
+
+    <main>
+
+        <!-- ================= OVERVIEW ================= -->
+        <section id="overview" class="active">
+            <h2>Overview</h2>
+            <p class="sub">A high-level snapshot. Every number is fictitious sample data for learning purposes.</p>
+            <div class="note">All figures below are illustrative sample values. Nothing here was retrieved from Google.
+            </div>
+
+            <div class="grid g4">
+                <div class="kpi">
+                    <div class="label">Clicks (28d)</div>
+                    <div class="value">12,480</div>
+                    <div class="delta up">▲ 8.4% vs prev</div>
+                    <div class="bar"><i style="width:72%;background:var(--blue)"></i></div>
+                </div>
+                <div class="kpi">
+                    <div class="label">Impressions (28d)</div>
+                    <div class="value">318,200</div>
+                    <div class="delta up">▲ 5.1% vs prev</div>
+                    <div class="bar"><i style="width:86%;background:var(--purple)"></i></div>
+                </div>
+                <div class="kpi">
+                    <div class="label">Average CTR</div>
+                    <div class="value">3.92%</div>
+                    <div class="delta up">▲ 0.3 pts</div>
+                    <div class="bar"><i style="width:39%;background:var(--green)"></i></div>
+                </div>
+                <div class="kpi">
+                    <div class="label">Average Position</div>
+                    <div class="value">11.6</div>
+                    <div class="delta up">▲ improved 1.2</div>
+                    <div class="bar"><i style="width:58%;background:var(--amber)"></i></div>
+                </div>
+            </div>
+
+            <div class="grid g2" style="margin-top:16px">
+                <div class="card">
+                    <h3>Clicks &amp; Impressions trend (sample)</h3>
+                    <div class="chart" id="ovChart"></div>
+                    <div class="legend">
+                        <span><i style="background:var(--blue)"></i>Clicks</span>
+                        <span><i style="background:#c7d6f5"></i>Impressions (scaled)</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Traffic mix (sample GA)</h3>
+                    <div class="funnel">
+                        <div style="width:100%;background:var(--green)">Organic — 5,120 sessions (48%)</div>
+                        <div style="width:72%;background:var(--blue)">Direct — 3,680 sessions (35%)</div>
+                        <div style="width:34%;background:var(--purple)">Referral — 1,120 sessions (11%)</div>
+                        <div style="width:18%;background:var(--amber)">Social — 620 sessions (6%)</div>
+                    </div>
+                    <p class="hint">Hover the Analytics tab for channel definitions and sample tables.</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:16px">
+                <h3>What you'll learn here</h3>
+                <div class="grid g2">
+                    <div>
+                        <p><strong>Search Console:</strong> property setup, HTML verification, sitemaps, URL inspection,
+                            indexing status, and the four core metrics — clicks, impressions, CTR, and position.</p>
+                    </div>
+                    <div>
+                        <p><strong>Analytics:</strong> traffic sources, organic/direct/referral traffic, engagement,
+                            landing pages, and conversion tracking — with sample reports you can explore.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SEARCH CONSOLE ================= -->
+        <section id="gsc">
+            <h2>Google Search Console — Learning Section</h2>
+            <p class="sub">Concepts, setup guides, and sample performance reports.</p>
+            <div class="note">Property names and metrics are fictional sample values (e.g.,
+                <code>example-store.com</code>).</div>
+
+            <!-- SETUP GUIDES -->
+            <div class="grid g2">
+                <div class="card">
+                    <h3>1 · Website property setup</h3>
+                    <ol class="steps">
+                        <li>Go to Search Console and click <strong>Add property</strong>.</li>
+                        <li>Choose a <strong>Domain</strong> property (covers all subdomains &amp; protocols) or a
+                            <strong>URL-prefix</strong> property (single protocol + path).</li>
+                        <li>Enter your site, e.g. <code>example-store.com</code> (Domain) or
+                            <code>https://example-store.com/</code> (URL-prefix).</li>
+                        <li>Complete verification (see HTML method below).</li>
+                        <li>Once verified, data begins populating within 24–72 hours.</li>
+                    </ol>
+                    <p class="hint">Domain properties require DNS verification; URL-prefix properties accept HTML file,
+                        HTML tag, GA, or Google Tag Manager methods.</p>
+                </div>
+
+                <div class="card">
+                    <h3>2 · HTML verification instructions</h3>
+                    <p>Two common HTML-based methods for a URL-prefix property:</p>
+                    <p><strong>HTML tag method</strong> — paste the meta tag into your homepage
+                        <code>&lt;head&gt;</code>:</p>
+                    <pre>&lt;meta name="google-site-verification"
+      content="SAMPLE_TOKEN_abc123def456" /&gt;</pre>
+                    <p><strong>HTML file method</strong> — download the file and upload it to your site root so it
+                        resolves at:</p>
+                    <pre>https://example-store.com/google1a2b3c4d5e6f.html</pre>
+                    <p>Then click <strong>Verify</strong> in Search Console. Keep the tag/file in place — removing it
+                        can revoke verification.</p>
+                    <p class="hint">Sample token is fake and will not verify anything.</p>
+                </div>
+
+                <div class="card">
+                    <h3>3 · Sitemap submission guide</h3>
+                    <ol class="steps">
+                        <li>Generate an XML sitemap (e.g., <code>sitemap.xml</code>) listing your canonical URLs.</li>
+                        <li>Upload it to your site root: <code>https://example-store.com/sitemap.xml</code>.</li>
+                        <li>In Search Console open <strong>Sitemaps</strong>, enter <code>sitemap.xml</code>, and
+                            submit.</li>
+                        <li>Check the status column: <span class="pill good">Success</span> means it was read;
+                            discovered URLs appear under Indexing.</li>
+                    </ol>
+                    <table style="margin-top:6px">
+                        <tr>
+                            <th>Sitemap (sample)</th>
+                            <th class="num">Submitted URLs</th>
+                            <th>Status</th>
+                        </tr>
+                        <tr>
+                            <td>sitemap.xml</td>
+                            <td class="num">248</td>
+                            <td><span class="pill good">Success</span></td>
+                        </tr>
+                        <tr>
+                            <td>products.xml</td>
+                            <td class="num">1,920</td>
+                            <td><span class="pill good">Success</span></td>
+                        </tr>
+                        <tr>
+                            <td>blog.xml</td>
+                            <td class="num">96</td>
+                            <td><span class="pill warn">Has warnings</span></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>4 · URL inspection guide</h3>
+                    <ol class="steps">
+                        <li>Paste a full URL into the <strong>URL Inspection</strong> bar at the top of Search Console.
+                        </li>
+                        <li>Review <strong>Availability</strong>: is the URL on Google? Canonical? Crawlable?</li>
+                        <li>Use <strong>Test live URL</strong> to fetch the current page and inspect rendered HTML.</li>
+                        <li>Check <strong>Indexing allowed?</strong> and any crawl or robots.txt blocks.</li>
+                        <li>If needed, click <strong>Request indexing</strong> to ask Google to recrawl.</li>
+                    </ol>
+                    <table style="margin-top:6px">
+                        <tr>
+                            <th>Sample URL</th>
+                            <th>Verdict</th>
+                        </tr>
+                        <tr>
+                            <td>/products/widget-pro</td>
+                            <td><span class="pill good">Indexed, can be served</span></td>
+                        </tr>
+                        <tr>
+                            <td>/products/old-widget</td>
+                            <td><span class="pill warn">Excluded: canonical points elsewhere</span></td>
+                        </tr>
+                        <tr>
+                            <td>/draft/new-page</td>
+                            <td><span class="pill bad">Blocked by robots.txt</span></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>5 · Indexing status explained</h3>
+                    <p>Search Console groups pages into <strong>Indexed</strong> and <strong>Not indexed</strong> with
+                        reasons. Sample breakdown:</p>
+                    <table>
+                        <tr>
+                            <th>Status (sample)</th>
+                            <th class="num">Pages</th>
+                            <th>Meaning</th>
+                        </tr>
+                        <tr>
+                            <td>Indexed</td>
+                            <td class="num">2,140</td>
+                            <td>Served in search results</td>
+                        </tr>
+                        <tr>
+                            <td>Excluded: not found (404)</td>
+                            <td class="num">64</td>
+                            <td>URL returns 404</td>
+                        </tr>
+                        <tr>
+                            <td>Excluded: canonical</td>
+                            <td class="num">112</td>
+                            <td>Duplicate pointing to another URL</td>
+                        </tr>
+                        <tr>
+                            <td>Excluded: blocked by robots.txt</td>
+                            <td class="num">18</td>
+                            <td>Crawl disallowed</td>
+                        </tr>
+                        <tr>
+                            <td>Excluded: crawled, not indexed</td>
+                            <td class="num">37</td>
+                            <td>Low quality / thin content</td>
+                        </tr>
+                        <tr>
+                            <td>Discovered, not indexed</td>
+                            <td class="num">29</td>
+                            <td>Known but not yet crawled</td>
+                        </tr>
+                    </table>
+                    <p class="hint">Focus on <em>crawled – not indexed</em> and <em>canonical</em> groups first; they
+                        often signal content or duplication issues.</p>
+                </div>
+
+                <div class="card">
+                    <h3>6 · Search performance report — how to read it</h3>
+                    <ul style="font-size:.87rem;color:var(--ink);padding-left:18px;margin:0">
+                        <li><strong>Clicks</strong> — times a user clicked your result.</li>
+                        <li><strong>Impressions</strong> — times your link appeared in results.</li>
+                        <li><strong>CTR</strong> — clicks ÷ impressions.</li>
+                        <li><strong>Position</strong> — average ranking of the URL for the queries it appeared for.</li>
+                    </ul>
+                    <p class="hint">Use the <em>Queries</em>, <em>Pages</em>, <em>Countries</em>, and <em>Devices</em>
+                        tabs to slice the report. Use the date compare toggle for period-over-period deltas.</p>
+                    <div class="seg" id="gscSeg">
+                        <button class="on" data-gsc="queries">Queries</button>
+                        <button data-gsc="pages">Pages</button>
+                        <button data-gsc="devices">Devices</button>
+                    </div>
+                    <table id="gscTable"></table>
+                </div>
+            </div>
+
+            <h3 style="margin:26px 0 10px">Core metrics (sample data)</h3>
+            <div class="grid g4">
+                <div class="kpi">
+                    <div class="label">Clicks</div>
+                    <div class="value">12,480</div>
+                    <div class="delta up">▲ 8.4%</div>
+                    <div class="bar"><i style="width:72%;background:var(--blue)"></i></div>
+                </div>
+                <div class="kpi">
+                    <div class="label">Impressions</div>
+                    <div class="value">318,200</div>
+                    <div class="delta up">▲ 5.1%</div>
+                    <div class="bar"><i style="width:86%;background:var(--purple)"></i></div>
+                </div>
+                <div class="kpi">
+                    <div class="label">Average CTR</div>
+                    <div class="value">3.92%</div>
+                    <div class="delta up">▲ 0.3 pts</div>
+                    <div class="bar"><i style="width:39%;background:var(--green)"></i></div>
+                </div>
+                <div class="kpi">
+                    <div class="label">Average Position</div>
+                    <div class="value">11.6</div>
+                    <div class="delta up">▲ 1.2</div>
+                    <div class="bar"><i style="width:58%;background:var(--amber)"></i></div>
+                </div>
+            </div>
+
+            <div class="grid g2" style="margin-top:16px">
+                <div class="card">
+                    <h3>Top search queries (sample)</h3>
+                    <table>
+                        <tr>
+                            <th>Query</th>
+                            <th class="num">Clicks</th>
+                            <th class="num">Impr.</th>
+                            <th class="num">CTR</th>
+                            <th class="num">Pos.</th>
+                        </tr>
+                        <tr>
+                            <td>wireless widget pro</td>
+                            <td class="num">1,840</td>
+                            <td class="num">22,400</td>
+                            <td class="num">8.2%</td>
+                            <td class="num">3.4</td>
+                        </tr>
+                        <tr>
+                            <td>widget accessories</td>
+                            <td class="num">1,205</td>
+                            <td class="num">31,800</td>
+                            <td class="num">3.8%</td>
+                            <td class="num">6.1</td>
+                        </tr>
+                        <tr>
+                            <td>best widget 2025</td>
+                            <td class="num">980</td>
+                            <td class="num">48,200</td>
+                            <td class="num">2.0%</td>
+                            <td class="num">9.7</td>
+                        </tr>
+                        <tr>
+                            <td>widget setup guide</td>
+                            <td class="num">612</td>
+                            <td class="num">9,100</td>
+                            <td class="num">6.7%</td>
+                            <td class="num">4.2</td>
+                        </tr>
+                        <tr>
+                            <td>widget vs gadget</td>
+                            <td class="num">410</td>
+                            <td class="num">14,600</td>
+                            <td class="num">2.8%</td>
+                            <td class="num">12.0</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="card">
+                    <h3>Metric definitions</h3>
+                    <div class="grid" style="gap:10px">
+                        <div><strong>Clicks</strong>
+                            <p class="hint" style="margin:2px 0 0">Count of user clicks on your result for a query.</p>
+                        </div>
+                        <div><strong>Impressions</strong>
+                            <p class="hint" style="margin:2px 0 0">Count of times a link to your site appeared in
+                                results.</p>
+                        </div>
+                        <div><strong>Average CTR</strong>
+                            <p class="hint" style="margin:2px 0 0">Clicks ÷ impressions, expressed as a percentage.</p>
+                        </div>
+                        <div><strong>Average position</strong>
+                            <p class="hint" style="margin:2px 0 0">Mean ranking of your URL for the queries it appeared
+                                for (1 = top).</p>
+                        </div>
+                        <div><strong>Search queries</strong>
+                            <p class="hint" style="margin:2px 0 0">The terms users typed that triggered your pages in
+                                results.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= ANALYTICS ================= -->
+        <section id="ga">
+            <h2>Google Analytics — Learning Section</h2>
+            <p class="sub">Traffic sources, engagement, landing pages, and conversion tracking with sample reports.</p>
+            <div class="note">All Analytics values are fabricated sample data for the fictional property
+                <code>example-store.com</code>.</div>
+
+            <div class="grid g4">
+                <div class="kpi">
+                    <div class="label">Sessions</div>
+                    <div class="value">10,540</div>
+                    <div class="delta up">▲ 6.2%</div>
+                    <div class="bar"><i style="width:80%;background:var(--blue)"></i></div>
+                </div>
+                <div class="kpi">
+                    <div class="label">Engaged sessions</div>
+                    <div class="value">6,790</div>
+                    <div class="delta up">▲ 4.8%</div>
+                    <div class="bar"><i style="width:64%;background:var(--green)"></i></div>
+                </div>
+                <div class="kpi">
+                    <div class="label">Engagement rate</div>
+                    <div class="value">64.4%</div>
+                    <div class="delta up">▲ 1.1 pts</div>
+                    <div class="bar"><i style="width:64%;background:var(--purple)"></i></div>
+                </div>
+                <div class="kpi">
+                    <div class="label">Conversions</div>
+                    <div class="value">412</div>
+                    <div class="delta up">▲ 9.3%</div>
+                    <div class="bar"><i style="width:41%;background:var(--amber)"></i></div>
+                </div>
+            </div>
+
+            <div class="grid g2" style="margin-top:16px">
+                <div class="card">
+                    <h3>Traffic sources (sample)</h3>
+                    <p>Where sessions originate. Channel groupings in GA4:</p>
+                    <table>
+                        <tr>
+                            <th>Channel</th>
+                            <th class="num">Sessions</th>
+                            <th class="num">Share</th>
+                            <th class="num">Engagement</th>
+                        </tr>
+                        <tr>
+                            <td>Organic Search</td>
+                            <td class="num">5,120</td>
+                            <td class="num">48.6%</td>
+                            <td class="num">66%</td>
+                        </tr>
+                        <tr>
+                            <td>Direct</td>
+                            <td class="num">3,680</td>
+                            <td class="num">34.9%</td>
+                            <td class="num">61%</td>
+                        </tr>
+                        <tr>
+                            <td>Referral</td>
+                            <td class="num">1,120</td>
+                            <td class="num">10.6%</td>
+                            <td class="num">72%</td>
+                        </tr>
+                        <tr>
+                            <td>Organic Social</td>
+                            <td class="num">620</td>
+                            <td class="num">5.9%</td>
+                            <td class="num">54%</td>
+                        </tr>
+                    </table>
+                    <div class="chart" id="gaChart"></div>
+                    <div class="legend">
+                        <span><i style="background:var(--green)"></i>Organic</span>
+                        <span><i style="background:var(--blue)"></i>Direct</span>
+                        <span><i style="background:var(--purple)"></i>Referral</span>
+                        <span><i style="background:var(--amber)"></i>Social</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Organic traffic</h3>
+                    <p>Sessions from search engines. In GA4:
+                        <code>Session default channel group = Organic Search</code>.</p>
+                    <table>
+                        <tr>
+                            <th>Landing page</th>
+                            <th class="num">Organic sessions</th>
+                            <th class="num">Engaged</th>
+                            <th class="num">Conv.</th>
+                        </tr>
+                        <tr>
+                            <td>/</td>
+                            <td class="num">1,640</td>
+                            <td class="num">68%</td>
+                            <td class="num">74</td>
+                        </tr>
+                        <tr>
+                            <td>/products/widget-pro</td>
+                            <td class="num">1,120</td>
+                            <td class="num">71%</td>
+                            <td class="num">96</td>
+                        </tr>
+                        <tr>
+                            <td>/blog/widget-setup</td>
+                            <td class="num">880</td>
+                            <td class="num">63%</td>
+                            <td class="num">31</td>
+                        </tr>
+                        <tr>
+                            <td>/pricing</td>
+                            <td class="num">540</td>
+                            <td class="num">77%</td>
+                            <td class="num">58</td>
+                        </tr>
+                    </table>
+                    <p class="hint">Organic is usually your highest-quality, lowest-cost acquisition channel.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Direct traffic</h3>
+                    <p>Users who typed your URL, used a bookmark, or arrived from untagged sources. In GA4:
+                        <code>Direct</code>.</p>
+                    <table>
+                        <tr>
+                            <th>Landing page</th>
+                            <th class="num">Direct sessions</th>
+                            <th class="num">Engaged</th>
+                        </tr>
+                        <tr>
+                            <td>/</td>
+                            <td class="num">1,980</td>
+                            <td class="num">62%</td>
+                        </tr>
+                        <tr>
+                            <td>/account</td>
+                            <td class="num">720</td>
+                            <td class="num">81%</td>
+                        </tr>
+                        <tr>
+                            <td>/pricing</td>
+                            <td class="num">480</td>
+                            <td class="num">70%</td>
+                        </tr>
+                        <tr>
+                            <td>/support</td>
+                            <td class="num">500</td>
+                            <td class="num">58%</td>
+                        </tr>
+                    </table>
+                    <p class="hint">High direct share can indicate strong brand recall — or missing UTM tags on
+                        campaigns.</p>
+                </div>
+
+                <div class="card">
+                    <h3>Referral traffic</h3>
+                    <p>Sessions from other sites via links. In GA4: <code>Referral</code>.</p>
+                    <table>
+                        <tr>
+                            <th>Source</th>
+                            <th class="num">Sessions</th>
+                            <th class="num">Engaged</th>
+                            <th class="num">Conv.</th>
+                        </tr>
+                        <tr>
+                            <td>partner-blog.example</td>
+                            <td class="num">420</td>
+                            <td class="num">74%</td>
+                            <td class="num">22</td>
+                        </tr>
+                        <tr>
+                            <td>reviews.example</td>
+                            <td class="num">310</td>
+                            <td class="num">69%</td>
+                            <td class="num">18</td>
+                        </tr>
+                        <tr>
+                            <td>deals.example</td>
+                            <td class="num">240</td>
+                            <td class="num">65%</td>
+                            <td class="num">9</td>
+                        </tr>
+                        <tr>
+                            <td>news.example</td>
+                            <td class="num">150</td>
+                            <td class="num">81%</td>
+                            <td class="num">12</td>
+                        </tr>
+                    </table>
+                    <p class="hint">Review referral spam periodically; filter known junk domains.</p>
+                </div>
+
+                <div class="card">
+                    <h3>User engagement</h3>
+                    <p>GA4 defines an <strong>engaged session</strong> as one lasting 10s+, with a conversion, or 2+
+                        pageviews.</p>
+                    <table>
+                        <tr>
+                            <th>Metric</th>
+                            <th class="num">Sample value</th>
+                        </tr>
+                        <tr>
+                            <td>Engaged sessions</td>
+                            <td class="num">6,790</td>
+                        </tr>
+                        <tr>
+                            <td>Engagement rate</td>
+                            <td class="num">64.4%</td>
+                        </tr>
+                        <tr>
+                            <td>Avg. engagement time</td>
+                            <td class="num">1m 42s</td>
+                        </tr>
+                        <tr>
+                            <td>Engaged sessions / user</td>
+                            <td class="num">1.9</td>
+                        </tr>
+                        <tr>
+                            <td>Bounce rate (inverse)</td>
+                            <td class="num">35.6%</td>
+                        </tr>
+                    </table>
+                    <div class="funnel" style="margin-top:10px">
+                        <div style="width:100%;background:var(--blue)">Sessions 10,540</div>
+                        <div style="width:64%;background:var(--green)">Engaged 6,790</div>
+                        <div style="width:26%;background:var(--purple)">Key events 2,740</div>
+                        <div style="width:10%;background:var(--amber)">Conversions 412</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Landing pages</h3>
+                    <p>The first page a session sees. Useful to judge which entries drive engagement and conversions.
+                    </p>
+                    <table>
+                        <tr>
+                            <th>Landing page</th>
+                            <th class="num">Sessions</th>
+                            <th class="num">Engaged</th>
+                            <th class="num">Conv. rate</th>
+                        </tr>
+                        <tr>
+                            <td>/</td>
+                            <td class="num">3,620</td>
+                            <td class="num">64%</td>
+                            <td class="num">4.6%</td>
+                        </tr>
+                        <tr>
+                            <td>/products/widget-pro</td>
+                            <td class="num">2,180</td>
+                            <td class="num">72%</td>
+                            <td class="num">6.1%</td>
+                        </tr>
+                        <tr>
+                            <td>/pricing</td>
+                            <td class="num">1,340</td>
+                            <td class="num">78%</td>
+                            <td class="num">9.2%</td>
+                        </tr>
+                        <tr>
+                            <td>/blog/widget-setup</td>
+                            <td class="num">1,120</td>
+                            <td class="num">61%</td>
+                            <td class="num">2.4%</td>
+                        </tr>
+                        <tr>
+                            <td>/support</td>
+                            <td class="num">880</td>
+                            <td class="num">55%</td>
+                            <td class="num">0.8%</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="card">
+                    <h3>Conversion tracking</h3>
+                    <p>Configure <strong>key events</strong> in GA4 (Admin → Events → Mark as key event) or define
+                        conversions in Google Ads import.</p>
+                    <table>
+                        <tr>
+                            <th>Conversion event</th>
+                            <th class="num">Count</th>
+                            <th class="num">Rate</th>
+                            <th class="num">Value</th>
+                        </tr>
+                        <tr>
+                            <td>purchase</td>
+                            <td class="num">212</td>
+                            <td class="num">2.0%</td>
+                            <td class="num">$21,240</td>
+                        </tr>
+                        <tr>
+                            <td>begin_checkout</td>
+                            <td class="num">480</td>
+                            <td class="num">4.6%</td>
+                            <td class="num">—</td>
+                        </tr>
+                        <tr>
+                            <td>sign_up</td>
+                            <td class="num">164</td>
+                            <td class="num">1.6%</td>
+                            <td class="num">—</td>
+                        </tr>
+                        <tr>
+                            <td>generate_lead</td>
+                            <td class="num">36</td>
+                            <td

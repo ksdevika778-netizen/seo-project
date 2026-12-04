@@ -1,0 +1,980 @@
+Here is the HTML code for an interactive Kerala destination discovery system. It's a single-page application that lets you search, filter, and browse destinations across all 14 districts.
+ ```html < !DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Kerala discovery · interactive destination explorer</title>< !-- Font Awesome for icons --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><style>* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+body {
+    background: #f0f7f0;
+    color: #1e2f1e;
+    padding: 1.5rem;
+}
+
+.app {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* header */
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+}
+
+.header h1 {
+    font-size: 2rem;
+    font-weight: 600;
+    color: #1b4d1b;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.header h1 i {
+    color: #2e7d32;
+    font-size: 2rem;
+}
+
+.view-toggle {
+    display: flex;
+    gap: 0.5rem;
+    background: #d9e8d9;
+    padding: 0.25rem;
+    border-radius: 40px;
+}
+
+.view-toggle button {
+    background: transparent;
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 30px;
+    font-weight: 500;
+    cursor: pointer;
+    color: #2a3e2a;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.view-toggle button.active {
+    background: white;
+    box-shadow: 0 2px 6px rgba(0, 30, 0, 0.1);
+    color: #0f3b0f;
+}
+
+/* search bar & suggestions */
+.search-section {
+    background: white;
+    border-radius: 60px;
+    padding: 0.25rem 1.5rem 0.25rem 1.5rem;
+    box-shadow: 0 6px 18px rgba(0, 40, 0, 0.08);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.search-box {
+    flex: 2;
+    min-width: 240px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.6rem 0;
+}
+
+.search-box i {
+    color: #4b7a4b;
+    font-size: 1.2rem;
+}
+
+.search-box input {
+    width: 100%;
+    border: none;
+    outline: none;
+    font-size: 1.1rem;
+    background: transparent;
+    padding: 0.4rem 0;
+}
+
+.search-box input::placeholder {
+    color: #7e9a7e;
+    font-weight: 400;
+}
+
+.suggestions-container {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+}
+
+.suggestions-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 16px 30px rgba(0, 30, 0, 0.15);
+    list-style: none;
+    margin-top: 0.6rem;
+    max-height: 260px;
+    overflow-y: auto;
+    z-index: 100;
+    padding: 0.4rem;
+    border: 1px solid #cfdec9;
+}
+
+.suggestions-dropdown li {
+    padding: 0.7rem 1rem;
+    border-radius: 40px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    transition: 0.1s;
+}
+
+.suggestions-dropdown li:hover {
+    background: #e2f0e2;
+}
+
+.suggestions-dropdown li .tag {
+    font-size: 0.75rem;
+    background: #c8e0c8;
+    padding: 0.15rem 0.6rem;
+    border-radius: 30px;
+    color: #1b4d1b;
+}
+
+.recent-searches {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 1rem 0 1.2rem 0;
+    font-size: 0.9rem;
+}
+
+.recent-label {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: #3c5e3c;
+}
+
+.recent-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.recent-tag {
+    background: white;
+    border: 1px solid #b8d0b0;
+    padding: 0.3rem 1rem;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: #204d20;
+    transition: 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.recent-tag:hover {
+    background: #d9ebd9;
+}
+
+.clear-recent {
+    background: none;
+    border: none;
+    color: #7b3e3e;
+    font-size: 0.8rem;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0.3rem 0.5rem;
+}
+
+/* filters panel */
+.filters-panel {
+    background: white;
+    border-radius: 28px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 40, 0, 0.04);
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.filter-group label {
+    font-weight: 500;
+    color: #2c4a2c;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+select,
+.filter-group input {
+    padding: 0.6rem 1.2rem;
+    border-radius: 40px;
+    border: 1px solid #c2d9c2;
+    background: white;
+    font-size: 0.9rem;
+    outline: none;
+    cursor: pointer;
+    color: #1d331d;
+}
+
+select:focus,
+.filter-group input:focus {
+    border-color: #2e7d32;
+    box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.15);
+}
+
+.clear-filters-btn {
+    background: #f0f7f0;
+    border: 1px solid #b8cfb0;
+    padding: 0.6rem 1.4rem;
+    border-radius: 40px;
+    font-weight: 500;
+    color: #1e3b1e;
+    cursor: pointer;
+    transition: 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.clear-filters-btn:hover {
+    background: #dfecdf;
+}
+
+/* cards */
+.destinations-container {
+    margin: 1rem 0 2rem;
+}
+
+.grid-view {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.list-view {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.destination-card {
+    background: white;
+    border-radius: 24px;
+    padding: 1.4rem 1.2rem;
+    box-shadow: 0 8px 20px rgba(0, 30, 0, 0.04);
+    transition: 0.15s ease;
+    border: 1px solid #e2efe2;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.list-view .destination-card {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 0.8rem;
+}
+
+.list-view .card-header {
+    margin-bottom: 0;
+    flex: 2;
+    min-width: 200px;
+}
+
+.card-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #154015;
+    line-height: 1.3;
+}
+
+.list-view .card-title {
+    font-size: 1.1rem;
+}
+
+.badge {
+    background: #e1f0e1;
+    border-radius: 40px;
+    padding: 0.3rem 0.9rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #1d4d1d;
+    white-space: nowrap;
+}
+
+.card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem 1.2rem;
+    margin: 0.6rem 0;
+    font-size: 0.85rem;
+    color: #436743;
+}
+
+.list-view .card-meta {
+    margin: 0;
+    flex: 2;
+    justify-content: flex-start;
+}
+
+.card-meta span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.card-budget {
+    font-weight: 600;
+    color: #1b5e1b;
+}
+
+.card-actions {
+    margin-top: auto;
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.list-view .card-actions {
+    margin-top: 0;
+    margin-left: auto;
+}
+
+.btn-view {
+    background: #2e7d32;
+    border: none;
+    color: white;
+    padding: 0.5rem 1.2rem;
+    border-radius: 40px;
+    font-weight: 500;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    transition: 0.15s;
+    text-decoration: none;
+    border: 1px solid #2e7d32;
+}
+
+.btn-view:hover {
+    background: #1b5e1b;
+}
+
+/* pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 2rem 0 1rem;
+    flex-wrap: wrap;
+}
+
+.page-btn {
+    background: white;
+    border: 1px solid #b8d0b0;
+    color: #1e3b1e;
+    width: 42px;
+    height: 42px;
+    border-radius: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.1s;
+}
+
+.page-btn.active {
+    background: #2e7d32;
+    border-color: #2e7d32;
+    color: white;
+}
+
+.page-btn:hover:not(.active) {
+    background: #e2f0e2;
+}
+
+.page-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.page-info {
+    margin-left: 1rem;
+    font-size: 0.9rem;
+    color: #2f4a2f;
+}
+
+/* empty state */
+.empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: white;
+    border-radius: 40px;
+    color: #4c6b4c;
+}
+
+/* responsive */
+@media (max-width: 700px) {
+    body {
+        padding: 0.8rem;
+    }
+
+    .filters-panel {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .clear-filters-btn {
+        margin-left: 0;
+    }
+
+    .list-view .destination-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .list-view .card-actions {
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+</style></head><body><div class="app">< !-- Header --><div class="header"><h1><i class="fas fa-leaf"></i>Kerala · discover</h1><div class="view-toggle"><button id="gridViewBtn" class="active"><i class="fas fa-th"></i>Grid</button><button id="listViewBtn"><i class="fas fa-list"></i>List</button></div></div>< !-- Search+autocomplete+suggestions --><div class="search-section"><div class="search-box"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search destination, district, category..." autocomplete="off"></div><div class="suggestions-container"><ul id="suggestionsList" class="suggestions-dropdown" style="display: none;"></ul></div></div>< !-- Recent searches --><div class="recent-searches" id="recentSearchesContainer"><span class="recent-label"><i class="fas fa-clock"></i>Recent:</span><div class="recent-tags" id="recentTags"></div><button class="clear-recent" id="clearRecentBtn">clear</button></div>< !-- Filters --><div class="filters-panel"><div class="filter-group"><label><i class="fas fa-map-marker-alt"></i>District</label><select id="districtFilter"><option value="">All districts</option></select></div><div class="filter-group"><label><i class="fas fa-tag"></i>Category</label><select id="categoryFilter"><option value="">All categories</option></select></div><div class="filter-group"><label><i class="fas fa-rupee-sign"></i>Budget</label><select id="budgetFilter"><option value="">Any budget</option><option value="low">Budget (≤ ₹1500)</option><option value="mid">Mid (₹1501 – ₹3000)</option><option value="high">Premium (₹3001+)</option></select></div><div class="filter-group"><label><i class="fas fa-compass"></i>Type</label><select id="typeFilter"><option value="">All types</option><option value="hill station">Hill station</option><option value="beach">Beach</option><option value="backwater">Backwater</option><option value="wildlife">Wildlife</option><option value="heritage">Heritage</option><option value="pilgrimage">Pilgrimage</option><option value="city">City</option></select></div><button class="clear-filters-btn" id="clearFiltersBtn"><i class="fas fa-undo-alt"></i>Clear all filters</button></div>< !-- Destination display --><div id="destinationsContainer" class="destinations-container grid-view"></div>< !-- Pagination --><div class="pagination" id="pagination"></div>< !-- Sort control (alphabetical) --><div style="display: flex; justify-content: flex-end; margin: 0.5rem 0 1rem;"><button id="sortAlphabetBtn" class="clear-filters-btn" style="background: white;"><i class="fas fa-sort-alpha-down"></i>Sort A–Z</button></div></div><script>(function() {
+        // ---------- DATA: 14 Kerala districts & destinations ----------
+        const destinations=[ // Thiruvananthapuram
+
+            {
+            id: 'tvm1', name: 'Kovalam Beach', district: 'Thiruvananthapuram', category: 'Beach', type: 'beach', budget: 1200, description: 'Lighthouse beach & crescent shores'
+        }
+
+        ,
+        {
+        id: 'tvm2', name: 'Padmanabhaswamy Temple', district: 'Thiruvananthapuram', category: 'Pilgrimage', type: 'heritage', budget: 0, description: 'Richest temple, Dravidian architecture'
+    }
+
+    ,
+    {
+    id: 'tvm3', name: 'Napier Museum', district: 'Thiruvananthapuram', category: 'Heritage', type: 'heritage', budget: 200, description: 'Indo-Saracenic art & natural history'
+}
+
+,
+// Kollam
+    {
+    id: 'klm1', name: 'Ashtamudi Lake', district: 'Kollam', category: 'Backwater', type: 'backwater', budget: 1800, description: 'Gateway to backwaters, houseboats'
+}
+
+,
+{
+id: 'klm2', name: 'Thangassery Lighthouse', district: 'Kollam', category: 'Beach', type: 'beach', budget: 500, description: 'Colonial lighthouse & beach'
+}
+
+,
+// Pathanamthitta
+    {
+    id: 'pta1', name: 'Sabarimala', district: 'Pathanamthitta', category: 'Pilgrimage', type: 'pilgrimage', budget: 800, description: 'Hilltop Ayyappa temple'
+}
+
+,
+{
+id: 'pta2', name: 'Perunthenaruvi Falls', district: 'Pathanamthitta', category: 'Nature', type: 'hill station', budget: 300, description: 'Waterfalls on Pamba river'
+}
+
+,
+// Alappuzha
+    {
+    id: 'alp1', name: 'Alappuzha Backwaters', district: 'Alappuzha', category: 'Backwater', type: 'backwater', budget: 2500, description: 'Venice of the East, houseboats'
+}
+
+,
+{
+id: 'alp2', name: 'Marari Beach', district: 'Alappuzha', category: 'Beach', type: 'beach', budget: 1500, description: 'Quiet fishing village beach'
+}
+
+,
+// Kottayam
+    {
+    id: 'ktm1', name: 'Kumarakom Bird Sanctuary', district: 'Kottayam', category: 'Wildlife', type: 'wildlife', budget: 600, description: 'Migratory birds, Vembanad lake'
+}
+
+,
+{
+id: 'ktm2', name: 'Illikkal Kallu', district: 'Kottayam', category: 'Hill station', type: 'hill station', budget: 400, description: 'Trekking & panoramic views'
+}
+
+,
+// Idukki
+    {
+    id: 'idk1', name: 'Munnar', district: 'Idukki', category: 'Hill station', type: 'hill station', budget: 2800, description: 'Tea gardens & misty peaks'
+}
+
+,
+{
+id: 'idk2', name: 'Thekkady (Periyar)', district: 'Idukki', category: 'Wildlife', type: 'wildlife', budget: 2000, description: 'Periyar Tiger Reserve, boat safari'
+}
+
+,
+// Ernakulam
+    {
+    id: 'ekm1', name: 'Fort Kochi', district: 'Ernakulam', category: 'Heritage', type: 'heritage', budget: 900, description: 'Chinese nets, colonial charm'
+}
+
+,
+{
+id: 'ekm2', name: 'Cherai Beach', district: 'Ernakulam', category: 'Beach', type: 'beach', budget: 700, description: 'Golden sands & backwater blend'
+}
+
+,
+// Thrissur
+    {
+    id: 'tsr1', name: 'Athirappilly Falls', district: 'Thrissur', category: 'Nature', type: 'wildlife', budget: 800, description: 'Largest waterfall in Kerala'
+}
+
+,
+{
+id: 'tsr2', name: 'Vadakkunnathan Temple', district: 'Thrissur', category: 'Pilgrimage', type: 'heritage', budget: 0, description: 'UNESCO heritage, Shiva temple'
+}
+
+,
+// Palakkad
+    {
+    id: 'pkd1', name: 'Palakkad Fort', district: 'Palakkad', category: 'Heritage', type: 'heritage', budget: 200, description: '18th century granite fort'
+}
+
+,
+{
+id: 'pkd2', name: 'Silent Valley National Park', district: 'Palakkad', category: 'Wildlife', type: 'wildlife', budget: 1000, description: 'Lion-tailed macaque, rainforest'
+}
+
+,
+// Malappuram
+    {
+    id: 'mlp1', name: 'Kottakkunnu', district: 'Malappuram', category: 'Nature', type: 'hill station', budget: 150, description: 'Hill garden & historical ruins'
+}
+
+,
+// Kozhikode
+    {
+    id: 'kkd1', name: 'Kozhikode Beach', district: 'Kozhikode', category: 'Beach', type: 'beach', budget: 400, description: 'Sunset & seafood'
+}
+
+,
+{
+id: 'kkd2', name: 'Beypore', district: 'Kozhikode', category: 'Heritage', type: 'heritage', budget: 500, description: 'Ancient port, shipbuilding'
+}
+
+,
+// Wayanad
+    {
+    id: 'wyd1', name: 'Chembra Peak', district: 'Wayanad', category: 'Hill station', type: 'hill station', budget: 1200, description: 'Heart-shaped lake, trekking'
+}
+
+,
+{
+id: 'wyd2', name: 'Edakkal Caves', district: 'Wayanad', category: 'Heritage', type: 'heritage', budget: 700, description: 'Neolithic petroglyphs'
+}
+
+,
+// Kannur
+    {
+    id: 'knr1', name: 'Muzhappilangad Drive-in Beach', district: 'Kannur', category: 'Beach', type: 'beach', budget: 300, description: 'Longest drive-in beach in India'
+}
+
+,
+{
+id: 'knr2', name: 'St. Angelo Fort', district: 'Kannur', category: 'Heritage', type: 'heritage', budget: 250, description: 'Portuguese fort by the sea'
+}
+
+,
+// Kasaragod
+    {
+    id: 'ksd1', name: 'Bekal Fort', district: 'Kasaragod', category: 'Heritage', type: 'heritage', budget: 400, description: 'Largest fort in Kerala, sea views'
+}
+
+,
+{
+id: 'ksd2', name: 'Ranipuram', district: 'Kasaragod', category: 'Hill station', type: 'hill station', budget: 600, description: 'Trekking & shola forests'
+}
+
+];
+
+// Ensure all 14 districts appear (some may have been covered, but make sure)
+const allDistricts=[ 'Thiruvananthapuram', 'Kollam', 'Pathanamthitta', 'Alappuzha', 'Kottayam',
+'Idukki', 'Ernakulam', 'Thrissur', 'Palakkad', 'Malappuram',
+'Kozhikode', 'Wayanad', 'Kannur', 'Kasaragod'
+];
+
+// ---------- STATE ----------
+let currentFilters= {
+    search: '',
+    district: '',
+    category: '',
+    budget: '',
+    type: '',
+    sortAlpha: false // toggle
+}
+
+;
+let currentPage=1;
+const itemsPerPage=6;
+let viewMode='grid'; // 'grid' or 'list'
+
+// ---------- DOM elements ----------
+const searchInput=document.getElementById('searchInput');
+const suggestionsList=document.getElementById('suggestionsList');
+const districtFilter=document.getElementById('districtFilter');
+const categoryFilter=document.getElementById('categoryFilter');
+const budgetFilter=document.getElementById('budgetFilter');
+const typeFilter=document.getElementById('typeFilter');
+const clearFiltersBtn=document.getElementById('clearFiltersBtn');
+const destinationsContainer=document.getElementById('destinationsContainer');
+const paginationDiv=document.getElementById('pagination');
+const gridViewBtn=document.getElementById('gridViewBtn');
+const listViewBtn=document.getElementById('listViewBtn');
+const sortAlphabetBtn=document.getElementById('sortAlphabetBtn');
+const recentTags=document.getElementById('recentTags');
+const clearRecentBtn=document.getElementById('clearRecentBtn');
+
+// ---------- LocalStorage for recent searches ----------
+let recentSearches=JSON.parse(localStorage.getItem('keralaRecentSearches')) || [];
+
+function saveRecentSearch(term) {
+    if ( !term || term.trim()==='') return;
+    const trimmed=term.trim();
+    recentSearches=recentSearches.filter(t=> t.toLowerCase() !==trimmed.toLowerCase());
+    recentSearches.unshift(trimmed);
+    if (recentSearches.length > 6) recentSearches.pop();
+    localStorage.setItem('keralaRecentSearches', JSON.stringify(recentSearches));
+    renderRecentSearches();
+}
+
+function renderRecentSearches() {
+    recentTags.innerHTML='';
+
+    if (recentSearches.length===0) {
+        recentTags.innerHTML='<span style="color:#7f9a7f; font-style:italic;">no recent searches</span>';
+        return;
+    }
+
+    recentSearches.forEach(term=> {
+            const tag=document.createElement('span');
+            tag.className='recent-tag';
+
+            tag.innerHTML=`$ {
+                term
+            }
+
+            <i class="fas fa-times" style="font-size:0.7rem; opacity:0.6;" ></i>`;
+
+            tag.addEventListener('click', (e)=> {
+                    if (e.target.classList.contains('fa-times')) {
+                        // remove this term
+                        recentSearches=recentSearches.filter(t=> t !==term);
+                        localStorage.setItem('keralaRecentSearches', JSON.stringify(recentSearches));
+                        renderRecentSearches();
+                    }
+
+                    else {
+                        // use term as search
+                        searchInput.value=term;
+                        currentFilters.search=term;
+                        saveRecentSearch(term);
+                        currentPage=1;
+                        applyFiltersAndRender();
+                        searchInput.focus();
+                    }
+                });
+            recentTags.appendChild(tag);
+        });
+}
+
+// Clear recent
+clearRecentBtn.addEventListener('click', ()=> {
+        recentSearches=[];
+        localStorage.removeItem('keralaRecentSearches');
+        renderRecentSearches();
+    });
+
+// ---------- Populate dropdown filters ----------
+function populateFilters() {
+
+    // districts
+    allDistricts.forEach(d=> {
+            const opt=document.createElement('option');
+            opt.value=d;
+            opt.textContent=d;
+            districtFilter.appendChild(opt);
+        });
+    // categories (unique)
+    const categories=[...new Set(destinations.map(d=> d.category))].sort();
+
+    categories.forEach(c=> {
+            const opt=document.createElement('option');
+            opt.value=c;
+            opt.textContent=c;
+            categoryFilter.appendChild(opt);
+        });
+}
+
+// ---------- Suggestions / autocomplete ----------
+function showSuggestions(query) {
+    if ( !query || query.length < 1) {
+        suggestionsList.style.display='none';
+        return;
+    }
+
+    const lowerQ=query.toLowerCase();
+    const matches=destinations.filter(d=> d.name.toLowerCase().includes(lowerQ) || d.district.toLowerCase().includes(lowerQ) || d.category.toLowerCase().includes(lowerQ) || d.type.toLowerCase().includes(lowerQ)).slice(0, 8);
+
+    if (matches.length===0) {
+        suggestionsList.style.display='none';
+        return;
+    }
+
+    suggestionsList.innerHTML='';
+
+    matches.forEach(d=> {
+            const li=document.createElement('li');
+
+            li.innerHTML=`<span>$ {
+                d.name
+            }
+
+            <span style="color:#5e7e5e; font-size:0.8rem;" >· $ {
+                d.district
+            }
+
+            </span></span> <span class="tag" >$ {
+                d.category
+            }
+
+            </span>`;
+
+            li.addEventListener('click', ()=> {
+                    searchInput.value=d.name;
+                    currentFilters.search=d.name;
+                    saveRecentSearch(d.name);
+                    currentPage=1;
+                    applyFiltersAndRender();
+                    suggestionsList.style.display='none';
+                });
+            suggestionsList.appendChild(li);
+        });
+    suggestionsList.style.display='block';
+}
+
+// hide suggestions on outside click
+document.addEventListener('click', (e)=> {
+        if ( !e.target.closest('.search-section')) {
+            suggestionsList.style.display='none';
+        }
+    });
+
+// ---------- apply filters & render ----------
+function getFilteredDestinations() {
+    let filtered=[...destinations];
+
+    // search across name, district, category, type
+    if (currentFilters.search.trim() !=='') {
+        const q=currentFilters.search.trim().toLowerCase();
+        filtered=filtered.filter(d=> d.name.toLowerCase().includes(q) || d.district.toLowerCase().includes(q) || d.category.toLowerCase().includes(q) || d.type.toLowerCase().includes(q));
+    }
+
+    if (currentFilters.district) {
+        filtered=filtered.filter(d=> d.district===currentFilters.district);
+    }
+
+    if (currentFilters.category) {
+        filtered=filtered.filter(d=> d.category===currentFilters.category);
+    }
+
+    if (currentFilters.budget) {
+        if (currentFilters.budget==='low') {
+            filtered=filtered.filter(d=> d.budget <=1500);
+        }
+
+        else if (currentFilters.budget==='mid') {
+            filtered=filtered.filter(d=> d.budget > 1500 && d.budget <=3000);
+        }
+
+        else if (currentFilters.budget==='high') {
+            filtered=filtered.filter(d=> d.budget > 3000);
+        }
+    }
+
+    if (currentFilters.type) {
+        filtered=filtered.filter(d=> d.type===currentFilters.type);
+    }
+
+    // sorting
+    if (currentFilters.sortAlpha) {
+        filtered.sort((a, b)=> a.name.localeCompare(b.name));
+    }
+
+    else {
+        // default order: original id order? but we can sort by name by default to make it nice
+        filtered.sort((a, b)=> a.name.localeCompare(b.name));
+    }
+
+    return filtered;
+}
+
+function renderDestinations() {
+    const filtered=getFilteredDestinations();
+    const total=filtered.length;
+    const totalPages=Math.ceil(total / itemsPerPage) || 1;
+    if (currentPage > totalPages) currentPage=totalPages;
+
+    const start=(currentPage - 1) * itemsPerPage;
+    const pageItems=filtered.slice(start, start + itemsPerPage);
+
+    // build html
+    destinationsContainer.innerHTML='';
+    destinationsContainer.className=viewMode==='grid' ? 'destinations-container grid-view' : 'destinations-container list-view';
+
+    if (pageItems.length===0) {
+        destinationsContainer.innerHTML=`<div class="empty-state" ><i class="fas fa-map-signs fa-2x" ></i><p style="margin-top:1rem;" >No destinations match. Try clearing filters.</p></div>`;
+        paginationDiv.innerHTML='';
+        return;
+    }
+
+    pageItems.forEach(d=> {
+            const card=document.createElement('div');
+            card.className='destination-card';
+
+            const budgetDisplay=d.budget===0 ? 'Free' : `₹$ {
+                d.budget
+            }
+
+            `;
+            const badgeClass=d.budget > 3000 ? 'badge premium' : (d.budget > 1500 ? 'badge mid' : 'badge');
+
+            // create card content
+            card.innerHTML=` <div class="card-header" > <div class="card-title" >$ {
+                d.name
+            }
+
+            </div> <div class="${badgeClass}" >$ {
+                d.category
+            }
+
+            </div> </div> <div class="card-meta" > <span><i class="fas fa-map-pin" ></i> $ {
+                d.district
+            }
+
+            </span> <span><i class="fas fa-compass" ></i> $ {
+                d.type
+            }
+
+            </span> <span class="card-budget" ><i class="fas fa-rupee-sign" ></i> $ {
+                budgetDisplay
+            }
+
+            </span> </div> <div style="font-size:0.9rem; color:#3e5e3e; margin:0.4rem 0;" >$ {
+                d.description
+            }
+
+            </div> <div class="card-actions" > <a href="#" class="btn-view" onclick="event.preventDefault(); alert('Static page for ${d.name} would open (demo)');" ><i class="fas fa-eye" ></i> View page</a> </div> `;
+            destinationsContainer.appendChild(card);
+        });
+
+    // pagination
+    renderPagination(totalPages);
+}
+
+function renderPagination(totalPages) {
+    paginationDiv.innerHTML='';
+
+    if (totalPages <=1) {
+        // still show info
+        const info=document.createElement('span');
+        info.className='page-info';
+        info.textContent=`Page 1 of 1`;
+        paginationDiv.appendChild(info);
+        return;
+    }
+
+    const prevBtn=document.createElement('button');
+    prevBtn.className='page-btn';
+    prevBtn.innerHTML='<i class="fas fa-chevron-left"></i>';
+    prevBtn.disabled=currentPage===1;
+
+    prevBtn.addEventListener('click', ()=> {
+            if (currentPage > 1) {
+                currentPage--;
+                renderDestinations();
+            }
+        });
+    paginationDiv.appendChild(prevBtn);
+
+    for (let i=1; i <=totalPages; i++) {
+        if (i===1 || i===totalPages || (i >=currentPage - 1 && i <=currentPage + 1)) {
+            const btn=document.createElement('button');
+
+            btn.className=`page-btn $ {
+                i===currentPage ? 'active' : ''
+            }
+
+            `;
+            btn.textContent=i;
+
+            btn.addEventListener('click', ()=> {
+                    currentPage=i;
+                    renderDestinations();
+                });
+            paginationDiv.appendChild(btn);
+        }
+
+        else if (i===currentPage - 2 || i===currentPage + 2) {
+            const dots=document.createElement('span');
+            dots.textContent='…';
+            dots.style.padding='0 0.3rem';
+            paginationDiv.appendChild(dots);
+        }
+    }
+
+    const nextBtn=document.createElement('button');
+    nextBtn.className='page-btn';
+    nextBtn.innerHTML='<i class="fas

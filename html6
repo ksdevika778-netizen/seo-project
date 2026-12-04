@@ -1,0 +1,449 @@
+< !DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Tourism Content Marketing Platform · Demo</title>< !-- Font Awesome for icons (optional but adds visual polish) --><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><style>* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+body {
+    background: #f7f9fc;
+    color: #1e2b3c;
+    padding: 2rem 1.5rem;
+}
+
+.platform {
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+/* header */
+.main-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.logo h1 {
+    font-size: 1.9rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #0b6e4f, #14967c);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.logo p {
+    color: #4f6f7f;
+    font-size: 0.9rem;
+    margin-top: 0.2rem;
+}
+
+.demo-badge {
+    background: #e2f0ea;
+    color: #0b6e4f;
+    font-weight: 600;
+    padding: 0.4rem 1rem;
+    border-radius: 40px;
+    font-size: 0.8rem;
+    letter-spacing: 0.3px;
+    border: 1px solid #b8dfd2;
+}
+
+/* dashboard grid */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 1.5rem 1.2rem;
+    box-shadow: 0 6px 18px rgba(0, 30, 20, 0.04);
+    border: 1px solid #e8f0f2;
+    transition: all 0.15s ease;
+}
+
+.card:hover {
+    box-shadow: 0 12px 26px rgba(0, 70, 50, 0.06);
+    border-color: #cbe3dc;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+}
+
+.card-header h3 {
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #4b6f7a;
+    font-weight: 600;
+}
+
+.card-header i {
+    color: #14967c;
+    font-size: 1.3rem;
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #0b3b2f;
+    line-height: 1.2;
+}
+
+.metric-label {
+    font-size: 0.8rem;
+    color: #6b8a94;
+    margin-top: 0.2rem;
+}
+
+.keyword-list {
+    margin-top: 1rem;
+    list-style: none;
+}
+
+.keyword-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed #d7e6e6;
+    font-size: 0.9rem;
+}
+
+.keyword-list li:last-child {
+    border-bottom: none;
+}
+
+.kw-primary {
+    font-weight: 600;
+    color: #0e3d30;
+    background: #d9f0e9;
+    padding: 0.15rem 0.5rem;
+    border-radius: 30px;
+    font-size: 0.75rem;
+}
+
+.kw-secondary {
+    font-size: 0.85rem;
+    color: #345e6b;
+}
+
+.badge-intent {
+    font-size: 0.65rem;
+    background: #f0f4f8;
+    padding: 0.2rem 0.6rem;
+    border-radius: 30px;
+    color: #2f5e6b;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+/* Section titles */
+.section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 2rem 0 1.2rem;
+}
+
+.section-title h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    color: #1e4a3b;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.section-title h2 i {
+    color: #14967c;
+    font-size: 1.3rem;
+}
+
+.section-sub {
+    font-size: 0.9rem;
+    color: #607e8a;
+    background: #eef5f3;
+    padding: 0.2rem 0.8rem;
+    border-radius: 40px;
+}
+
+/* content calendar & topic cluster row */
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.8rem;
+    margin-bottom: 2.2rem;
+}
+
+.calendar-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.calendar-table th {
+    text-align: left;
+    color: #3b6b61;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid #cddfda;
+}
+
+.calendar-table td {
+    padding: 0.7rem 0.2rem;
+    border-bottom: 1px solid #e3efec;
+    vertical-align: top;
+}
+
+.status-pill {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.2rem 0.7rem;
+    border-radius: 30px;
+    background: #e4f3ee;
+    color: #0b6e4f;
+    white-space: nowrap;
+}
+
+.status-pill.draft {
+    background: #fef3d9;
+    color: #a06b0b;
+}
+
+.status-pill.optimize {
+    background: #ffe6de;
+    color: #b1402a;
+}
+
+.cluster-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+}
+
+.pill {
+    background: #eaf2f0;
+    padding: 0.3rem 1rem;
+    border-radius: 40px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #1f5e4b;
+    border: 1px solid #c4ddd6;
+}
+
+.pill i {
+    margin-right: 0.3rem;
+    font-size: 0.7rem;
+    color: #14967c;
+}
+
+/* category / tag row */
+.badge-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin: 1rem 0 1.8rem;
+}
+
+.cat-badge {
+    background: #ffffff;
+    border: 1px solid #c2dbd4;
+    padding: 0.4rem 1rem;
+    border-radius: 40px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: #2a5a4b;
+}
+
+.tag-badge {
+    background: #f2f7f6;
+    border: 1px solid #d2e3df;
+    padding: 0.4rem 1rem;
+    border-radius: 40px;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #2e5f53;
+}
+
+/* article grid */
+.article-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.article-card {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 1.3rem 1.2rem 1.2rem;
+    border: 1px solid #e2efeb;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+}
+
+.article-card:hover {
+    border-color: #a8d5c7;
+    box-shadow: 0 10px 20px rgba(0, 70, 50, 0.04);
+}
+
+.article-cat {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 700;
+    color: #14967c;
+    margin-bottom: 0.5rem;
+}
+
+.article-card h4 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: #133a2e;
+    margin-bottom: 0.6rem;
+}
+
+.article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.7rem;
+    color: #4f7770;
+    margin-bottom: 0.8rem;
+}
+
+.article-meta i {
+    margin-right: 0.2rem;
+    color: #7fa79b;
+}
+
+.seo-score {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 0.7rem;
+    border-top: 1px dashed #d3e6e0;
+}
+
+.seo-meter {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #1f5a4a;
+}
+
+.score-bar {
+    width: 60px;
+    height: 6px;
+    background: #e0ede8;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.score-fill {
+    height: 6px;
+    background: #14967c;
+    border-radius: 10px;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin: 0.8rem 0;
+    font-size: 0.8rem;
+}
+
+.check-item {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: #f4fbf8;
+    padding: 0.2rem 0.7rem;
+    border-radius: 30px;
+    border: 1px solid #cde3db;
+}
+
+.check-item i {
+    color: #14967c;
+    font-size: 0.7rem;
+}
+
+/* responsive */
+@media (max-width: 1200px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .article-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 800px) {
+    .two-col {
+        grid-template-columns: 1fr;
+    }
+
+    .article-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body {
+        padding: 1.2rem;
+    }
+}
+
+/* demo data notice */
+.demo-note {
+    font-size: 0.7rem;
+    color: #8b9f9a;
+    margin-left: 0.5rem;
+    font-weight: 400;
+}
+
+/* small helpers */
+.flex-between {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.mt-1 {
+    margin-top: 0.5rem;
+}
+
+.mt-2 {
+    margin-top: 1rem;
+}
+
+.op-6 {
+    opacity: 0.8;
+}
+
+</style></head><body><div class="platform">< !-- header --><div class="main-header"><div class="logo"><h1><i class="fas fa-umbrella-beach" style="color: #14967c;"></i>Kerala Tourism Content Hub</h1><p>Blog · Keyword intelligence · Content optimization · Topic clusters</p></div><div class="demo-badge"><i class="fas fa-flask"></i>Demo data · estimated metrics</div></div>< !-- dashboard cards: keyword research+search intent+primary/secondary --><div class="dashboard-grid">< !-- Keyword research dashboard --><div class="card"><div class="card-header"><h3><i class="fas fa-search"></i>Keyword research</h3><i class="fas fa-chart-line"></i></div><div class="metric-value">2.4k</div><div class="metric-label">Monthly search volume (demo)</div><ul class="keyword-list"><li><span class="kw-primary">best tourist places in kerala</span><span class="badge-intent">informational</span></li><li><span class="kw-primary">munnar travel guide</span><span class="badge-intent">informational</span></li><li><span class="kw-secondary">alleppey houseboat price</span><span class="badge-intent">commercial</span></li><li><span class="kw-secondary">kerala beach tourism</span><span class="badge-intent">informational</span></li></ul><div class="mt-1 demo-note"><i class="fas fa-info-circle"></i>volume,
+difficulty & CPC are estimated demo</div></div>< !-- Search intent classification --><div class="card"><div class="card-header"><h3><i class="fas fa-bullseye"></i>Search intent</h3><i class="fas fa-tags"></i></div><div class="flex-between"><span class="badge-intent" style="background:#d1f0e6; font-size:0.8rem;"><i class="fas fa-info-circle"></i>Informational</span><span style="font-weight:700; color:#0b6e4f;">64%</span></div><div class="flex-between mt-1"><span class="badge-intent" style="background:#fef1d6; font-size:0.8rem;"><i class="fas fa-shopping-cart"></i>Commercial</span><span style="font-weight:700;">23%</span></div><div class="flex-between mt-1"><span class="badge-intent" style="background:#e6eef7; font-size:0.8rem;"><i class="fas fa-compass"></i>Navigational</span><span style="font-weight:700;">9%</span></div><div class="flex-between mt-1"><span class="badge-intent" style="background:#f1e6fe; font-size:0.8rem;"><i class="fas fa-exchange-alt"></i>Transactional</span><span style="font-weight:700;">4%</span></div><div class="mt-2 demo-note">classified from 1.2k demo keywords</div></div>< !-- Primary & secondary keywords --><div class="card"><div class="card-header"><h3><i class="fas fa-key"></i>Primary & secondary</h3><i class="fas fa-clone"></i></div><div style="font-size:0.8rem; font-weight:600; color:#0e3d30;">Primary keywords</div><ul class="keyword-list" style="margin-top:0.2rem;"><li>kerala tourism <span class="kw-secondary">(vol: 1.9k)</span></li><li>munnar sightseeing <span class="kw-secondary">(vol: 880)</span></li><li>alleppey houseboat <span class="kw-secondary">(vol: 1.1k)</span></li></ul><div style="font-size:0.8rem; font-weight:600; color:#0e3d30; margin-top:0.8rem;">Secondary keywords</div><ul class="keyword-list"><li>budget kerala trip <span class="kw-secondary">(vol: 540)</span></li><li>monsoon kerala <span class="kw-secondary">(vol: 720)</span></li><li>kerala beach resorts <span class="kw-secondary">(vol: 610)</span></li></ul></div>< !-- Article SEO score summary --><div class="card"><div class="card-header"><h3><i class="fas fa-chart-simple"></i>Article SEO health</h3><i class="fas fa-star"></i></div><div class="metric-value">78<span style="font-size:1.2rem;">/100</span></div><div class="metric-label">avg. SEO score across 15 articles</div><div style="margin-top:1rem;"><div class="flex-between" style="font-size:0.8rem;"><span>Content optimization</span><span>84%</span></div><div class="score-bar" style="width:100%; margin:0.3rem 0;"><div class="score-fill" style="width:84%"></div></div><div class="flex-between" style="font-size:0.8rem;"><span>Keyword usage</span><span>76%</span></div><div class="score-bar" style="width:100%; margin:0.3rem 0;"><div class="score-fill" style="width:76%"></div></div><div class="flex-between" style="font-size:0.8rem;"><span>Readability</span><span>73%</span></div><div class="score-bar" style="width:100%; margin:0.3rem 0;"><div class="score-fill" style="width:73%"></div></div></div></div></div>< !-- Content calendar+Topic cluster planner --><div class="two-col">< !-- content calendar --><div class="card" style="padding:1.5rem 1.2rem;"><div class="card-header"><h3><i class="fas fa-calendar-alt"></i>Content calendar</h3><i class="fas fa-clock"></i></div><table class="calendar-table"><thead><tr><th>Date</th><th>Article</th><th>Status</th></tr></thead><tbody><tr><td>Dec 02</td><td>Best tourist places in Kerala</td><td><span class="status-pill">Published</span></td></tr><tr><td>Dec 05</td><td>Munnar in 3 days</td><td><span class="status-pill draft">Draft</span></td></tr><tr><td>Dec 09</td><td>Alleppey houseboat guide</td><td><span class="status-pill">Published</span></td></tr><tr><td>Dec 12</td><td>Kerala beach tourism</td><td><span class="status-pill optimize">Optimize</span></td></tr><tr><td>Dec 16</td><td>Budget-friendly Kerala trips</td><td><span class="status-pill draft">Draft</span></td></tr><tr><td>Dec 19</td><td>Monsoon tourism in Kerala</td><td><span class="status-pill">Scheduled</span></td></tr></tbody></table><div class="demo-note mt-1"><i class="fas fa-calendar-check"></i>6 of 15 articles listed · all demo</div></div>< !-- topic cluster planner --><div class="card" style="padding:1.5rem 1.2rem;"><div class="card-header"><h3><i class="fas fa-sitemap"></i>Topic cluster planner</h3><i class="fas fa-link"></i></div><div><span class="pill"><i class="fas fa-star"></i>Pillar: Kerala tourism</span></div><div class="cluster-pills"><span class="pill"><i class="fas fa-tree"></i>Munnar</span><span class="pill"><i class="fas fa-ship"></i>Alleppey</span><span class="pill"><i class="fas fa-umbrella-beach"></i>Beaches</span><span class="pill"><i class="fas fa-coins"></i>Budget</span><span class="pill"><i class="fas fa-cloud-rain"></i>Monsoon</span></div><div style="margin-top:1rem; font-size:0.9rem;"><div class="flex-between"><span><i class="fas fa-file-alt" style="color:#14967c;"></i>Cluster articles:</span><span>11</span></div><div class="flex-between mt-1"><span><i class="fas fa-check-circle" style="color:#14967c;"></i>Internal links:</span><span>24</span></div><div class="flex-between mt-1"><span><i class="fas fa-chart-pie" style="color:#14967c;"></i>Coverage:</span><span>78%</span></div></div><div class="mt-2 demo-note">clusters auto-suggested by demo AI</div></div></div>< !-- Content optimization checklist & categories/tags --><div class="two-col" style="margin-top: 0.5rem;"><div class="card"><div class="card-header"><h3><i class="fas fa-list-check"></i>Content optimization checklist</h3><i class="fas fa-check-double"></i></div><div class="checkbox-group"><span class="check-item"><i class="fas fa-check-circle"></i>Primary keyword in H1</span><span class="check-item"><i class="fas fa-check-circle"></i>Meta description</span><span class="check-item"><i class="fas fa-check-circle"></i>3+internal links</span><span class="check-item"><i class="fas fa-check-circle"></i>Image alt text</span><span class="check-item"><i class="fas fa-check-circle"></i>FAQ schema</span><span class="check-item"><i class="fas fa-check-circle"></i>Readability>60</span><span class="check-item"><i class="fas fa-check-circle"></i>Keyword in first 100 words</span><span class="check-item"><i class="fas fa-check-circle"></i>Secondary keywords used</span></div><div class="demo-note mt-2"><i class="fas fa-check-circle" style="color:#14967c;"></i>8/8 checks passed for 12 articles</div></div>< !-- categories & tags --><div class="card"><div class="card-header"><h3><i class="fas fa-folder-tree"></i>Blog categories</h3><i class="fas fa-hashtag"></i></div><div class="badge-row"><span class="cat-badge">Destinations</span><span class="cat-badge">Travel guides</span><span class="cat-badge">Budget travel</span><span class="cat-badge">Beaches</span><span class="cat-badge">Hill stations</span><span class="cat-badge">Monsoon</span><span class="cat-badge">Houseboats</span><span class="cat-badge">Food & culture</span></div><div style="margin-top: 1rem;"><h3 style="font-size:0.9rem; color:#3b6b61; margin-bottom:0.5rem;"><i class="fas fa-tag"></i>Popular tags</h3><div class="badge-row"><span class="tag-badge">#kerala</span><span class="tag-badge">#munnar</span><span class="tag-badge">#alleppey</span><span class="tag-badge">#houseboat</span><span class="tag-badge">#backwaters</span><span class="tag-badge">#budget</span><span class="tag-badge">#monsoon</span><span class="tag-badge">#beach</span><span class="tag-badge">#nature</span><span class="tag-badge">#itinerary</span><span class="tag-badge">#keralafood</span></div></div></div></div>< !-- Blog article grid: 15 sample tourism articles --><div class="section-title"><h2><i class="fas fa-newspaper"></i>Tourism blog · latest articles</h2><span class="section-sub"><i class="fas fa-file"></i>15 sample articles (demo)</span></div><div class="article-grid" id="articleGrid">< !-- 1 --><div class="article-card"><div class="article-cat">Destinations</div><h4>Best Tourist Places in Kerala</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#kerala</span><span><i class="fas fa-tag"></i>#destinations</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>84</span><div class="score-bar"><div class="score-fill" style="width:84%"></div></div></div></div>< !-- 2 --><div class="article-card"><div class="article-cat">Hill stations</div><h4>Best Places to Visit in Munnar</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#munnar</span><span><i class="fas fa-tag"></i>#tea gardens</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>79</span><div class="score-bar"><div class="score-fill" style="width:79%"></div></div></div></div>< !-- 3 --><div class="article-card"><div class="article-cat">Travel guides</div><h4>Alleppey Houseboat Travel Guide</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#alleppey</span><span><i class="fas fa-tag"></i>#houseboat</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>91</span><div class="score-bar"><div class="score-fill" style="width:91%"></div></div></div></div>< !-- 4 --><div class="article-card"><div class="article-cat">Beaches</div><h4>Kerala Beach Tourism: Top Coastal Escapes</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#beach</span><span><i class="fas fa-tag"></i>#kovalam</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>77</span><div class="score-bar"><div class="score-fill" style="width:77%"></div></div></div></div>< !-- 5 --><div class="article-card"><div class="article-cat">Budget travel</div><h4>Budget-Friendly Kerala Trips</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#budget</span><span><i class="fas fa-tag"></i>#backpacking</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>82</span><div class="score-bar"><div class="score-fill" style="width:82%"></div></div></div></div>< !-- 6 --><div class="article-card"><div class="article-cat">Monsoon</div><h4>Kerala Monsoon Tourism: A Different Charm</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#monsoon</span><span><i class="fas fa-tag"></i>#rainyseason</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>73</span><div class="score-bar"><div class="score-fill" style="width:73%"></div></div></div></div>< !-- 7 --><div class="article-card"><div class="article-cat">Destinations</div><h4>Munnar Tea Gardens & Viewpoints</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#munnar</span><span><i class="fas fa-tag"></i>#nature</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>80</span><div class="score-bar"><div class="score-fill" style="width:80%"></div></div></div></div>< !-- 8 --><div class="article-card"><div class="article-cat">Houseboats</div><h4>Alleppey vs Kumarakom: Houseboat Comparison</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#backwaters</span><span><i class="fas fa-tag"></i>#kumarakom</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>88</span><div class="score-bar"><div class="score-fill" style="width:88%"></div></div></div></div>< !-- 9 --><div class="article-card"><div class="article-cat">Beaches</div><h4>Kovalam & Varkala: Which Beach is Better?</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#kovalam</span><span><i class="fas fa-tag"></i>#varkala</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>75</span><div class="score-bar"><div class="score-fill" style="width:75%"></div></div></div></div>< !-- 10 --><div class="article-card"><div class="article-cat">Travel guides</div><h4>7-Day Kerala Itinerary for First-Timers</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#itinerary</span><span><i class="fas fa-tag"></i>#travelplan</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>86</span><div class="score-bar"><div class="score-fill" style="width:86%"></div></div></div></div>< !-- 11 --><div class="article-card"><div class="article-cat">Budget travel</div><h4>Kerala Street Food & Budget Eats</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#keralafood</span><span><i class="fas fa-tag"></i>#budget</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>72</span><div class="score-bar"><div class="score-fill" style="width:72%"></div></div></div></div>< !-- 12 --><div class="article-card"><div class="article-cat">Monsoon</div><h4>Best Monsoon Getaways in Kerala</h4><div class="article-meta"><span><i class="fas fa-tag"></i>#monsoon</span><span><i class="fas fa-tag"></i>#waterfalls</span></div><div class="seo-score"><span class="seo-meter"><i class="fas fa-chart-simple"></i>SEO score</span><span>81</span><div class="score-bar"><div class="score-fill" style="width:81%"></div></div></div></div>< !-- 13 --><div class="article-card"><div class="article-cat">Hill stations</div><h4>Munnar vs Thekkady: Which Hill Station?</h4><div class="article-meta"><span
